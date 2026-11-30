@@ -58,7 +58,23 @@ async function syncBiomoleculesJEE() {
       chapterId = insCh.rows[0].id;
     }
 
-    // 3. Remove old JEE records for Biomolecules if any exist (leaving NEET intact!)
+    // 3. Check if JEE records for Biomolecules already exist to preserve user edits
+    const existingRes = await client.query(`
+      SELECT count(*) as count FROM question_bank 
+      WHERE exam_type = 'JEE' 
+        AND (
+          chapter_id = $1 
+          OR LOWER(chapter) = 'biomolecules'
+          OR LOWER(chapter) LIKE '%biomolecule%'
+        )
+    `, [chapterId]);
+    const existingCount = parseInt(existingRes.rows[0].count, 10);
+    if (existingCount >= ALL_QUESTIONS.length) {
+      console.log(`Preserving user edits: Chapter Biomolecules already has ${existingCount} questions in DB. Skipping destructive wipe.`);
+      await client.query('COMMIT');
+      return;
+    }
+
     const delRes = await client.query(`
       DELETE FROM question_bank 
       WHERE exam_type = 'JEE' 

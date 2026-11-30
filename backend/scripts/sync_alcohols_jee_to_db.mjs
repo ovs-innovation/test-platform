@@ -99,7 +99,23 @@ async function syncAlcoholsJEE() {
     }
     console.log(`Final Chapter: "Alcohols, Phenols and Ethers" (ID: ${chapterId})`);
 
-    // 3. Remove old records for JEE Alcohols, Phenols and Ethers (keep NEET intact!)
+    // 3. Check if JEE records for Alcohols, Phenols and Ethers already exist to preserve user edits
+    const existingAlcRes = await client.query(`
+      SELECT count(*) as count FROM question_bank 
+      WHERE exam_type = 'JEE' 
+        AND (
+          chapter_id = $1 
+          OR LOWER(chapter) LIKE '%alcohol%'
+          OR LOWER(chapter) LIKE '%phenol%'
+        )
+    `, [chapterId]);
+    const existingAlcCount = parseInt(existingAlcRes.rows[0].count, 10);
+    if (existingAlcCount >= ALL_QUESTIONS.length) {
+      console.log(`Preserving user edits: Chapter Alcohols already has ${existingAlcCount} questions in DB. Skipping destructive wipe.`);
+      await client.query('COMMIT');
+      return;
+    }
+
     const delRes = await client.query(`
       DELETE FROM question_bank 
       WHERE exam_type = 'JEE' 

@@ -491,10 +491,9 @@ jobs:
               execute_rollback
             fi
 
-            # Execute database migrations, sync complete JEE Chemistry chapters, and clear server cache
-            log "Executing database migrations, JEE Chemistry sync, and clearing server cache..."
+            # Execute database migrations and clear server cache (do NOT run destructive question sync on deploy to preserve admin edits)
+            log "Executing database migrations and clearing server cache..."
             docker compose exec -T backend node src/db/migrate.js || true
-            docker compose exec -T backend node scripts/sync_all_jee_chemistry.mjs || true
             docker compose exec -T redis redis-cli flushall || true
 
             # Restart frontend container to refresh Docker internal DNS mapping

@@ -58,7 +58,23 @@ async function syncHaloJEE() {
       console.log(`Found existing chapter ID ${chapterId} ("${chapterName}").`);
     }
 
-    // 3. Remove old JEE records for Haloalkanes and Haloarenes if any exist
+    // 3. Check if JEE records for Haloalkanes already exist to preserve user edits
+    const existingHaloRes = await client.query(`
+      SELECT count(*) as count FROM question_bank 
+      WHERE exam_type = 'JEE' 
+        AND (
+          chapter_id = $1 
+          OR LOWER(chapter) = 'haloalkanes and haloarenes'
+          OR LOWER(chapter) LIKE '%haloalkane%'
+        )
+    `, [chapterId]);
+    const existingHaloCount = parseInt(existingHaloRes.rows[0].count, 10);
+    if (existingHaloCount >= ALL_QUESTIONS.length) {
+      console.log(`Preserving user edits: Chapter Haloalkanes already has ${existingHaloCount} questions in DB. Skipping destructive wipe.`);
+      await client.query('COMMIT');
+      return;
+    }
+
     const delRes = await client.query(`
       DELETE FROM question_bank 
       WHERE exam_type = 'JEE' 

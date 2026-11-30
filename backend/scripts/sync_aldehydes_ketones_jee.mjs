@@ -66,7 +66,19 @@ async function syncAldehydesKetones() {
     const chapterName = chRes.rows[0].name;
     console.log(`Resolved Chapter ID ${chapterId} ("${chapterName}").`);
 
-    // 3. Remove old JEE records for this chapter (keeping NEET intact)
+    // 3. Check if JEE records for this chapter already exist to preserve user edits
+    const existingAldRes = await client.query(`
+      SELECT count(*) as count FROM question_bank 
+      WHERE exam_type = 'JEE' 
+        AND chapter_id = $1
+    `, [chapterId]);
+    const existingAldCount = parseInt(existingAldRes.rows[0].count, 10);
+    if (existingAldCount >= questions.length) {
+      console.log(`Preserving user edits: Chapter Aldehydes already has ${existingAldCount} questions in DB. Skipping destructive wipe.`);
+      await client.query('COMMIT');
+      return;
+    }
+
     const delRes = await client.query(`
       DELETE FROM question_bank 
       WHERE exam_type = 'JEE' 

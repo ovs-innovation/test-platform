@@ -71,7 +71,24 @@ async function syncAminesJEE() {
     const neetCount = parseInt(neetRes.rows[0].count, 10);
     console.log(`Found ${neetCount} NEET questions for chapter ${chapterId}. Preserving all of them.`);
 
-    // 4. Delete existing JEE questions for this chapter
+    // 4. Check if JEE questions for this chapter already exist to preserve user edits
+    const existingJeeRes = await client.query(`
+      SELECT count(*) as count FROM question_bank 
+      WHERE exam_type = 'JEE' 
+        AND (
+          chapter_id = $1 
+          OR LOWER(chapter) = 'amines'
+          OR LOWER(chapter) LIKE '%amine%'
+          OR LOWER(chapter) LIKE '%nitrogen%'
+        )
+    `, [chapterId]);
+    const existingJeeCount = parseInt(existingJeeRes.rows[0].count, 10);
+    if (existingJeeCount >= questions.length) {
+      console.log(`Preserving user edits: Chapter Amines already has ${existingJeeCount} questions in DB. Skipping destructive wipe.`);
+      await client.query('COMMIT');
+      return;
+    }
+
     const delRes = await client.query(`
       DELETE FROM question_bank 
       WHERE exam_type = 'JEE' 
