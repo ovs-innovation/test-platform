@@ -2197,9 +2197,17 @@ export default function AdminQuestionBank() {
     try {
       await questionBankService.remove(targetId);
       setQuestions((prev) => prev.filter((q) => q.id !== targetId));
-      await persistentCache.delete('qb');
-      clearCache('qb');
-      clearCache();
+      try {
+        if (typeof persistentCache !== 'undefined' && persistentCache?.delete) {
+          await persistentCache.delete('qb');
+        }
+        if (typeof clearCache === 'function') {
+          clearCache('qb');
+          clearCache();
+        }
+      } catch (cacheErr) {
+        console.warn('Delete cache clear notice:', cacheErr);
+      }
       toast.success('Question deleted from bank');
       setDeleteQuestionId(null);
       await load(true);
@@ -2220,8 +2228,16 @@ export default function AdminQuestionBank() {
     try {
       const res = await questionBankService.deleteAll(category, deleteAllScope, examType);
       setQuestions([]);
-      await persistentCache.clear();
-      clearCache();
+      try {
+        if (typeof persistentCache !== 'undefined' && persistentCache?.clear) {
+          await persistentCache.clear();
+        }
+        if (typeof clearCache === 'function') {
+          clearCache();
+        }
+      } catch (cacheErr) {
+        console.warn('Clear all cache notice:', cacheErr);
+      }
       toast.success(
         deleteAllScope === 'all'
           ? `Deleted all questions in ${examType} question bank (${res.count ?? 0} removed)`
@@ -2346,7 +2362,13 @@ export default function AdminQuestionBank() {
           setQuestions((prev) =>
             prev.map((item) => item.id === updated.id ? { ...item, ...mergedFields } : item)
           );
-          await persistentCache.updateQuestionItem(updated.id, mergedFields);
+          try {
+            if (typeof persistentCache !== 'undefined' && persistentCache?.updateQuestionItem) {
+              await persistentCache.updateQuestionItem(updated.id, mergedFields);
+            }
+          } catch (cacheErr) {
+            console.warn('Update question item cache notice:', cacheErr);
+          }
         }
       } else {
         const res = await questionBankService.create(payload);
@@ -2358,9 +2380,17 @@ export default function AdminQuestionBank() {
       }
       setModalOpen(false);
       setEditing(null);
-      await persistentCache.delete('qb');
-      clearCache('qb');
-      clearCache();
+      try {
+        if (typeof persistentCache !== 'undefined' && persistentCache?.delete) {
+          await persistentCache.delete('qb');
+        }
+        if (typeof clearCache === 'function') {
+          clearCache('qb');
+          clearCache();
+        }
+      } catch (cacheErr) {
+        console.warn('Save question cache clear notice:', cacheErr);
+      }
       await load(true);
     } catch (err) {
       toast.error(err.message || 'Save failed');
@@ -2403,14 +2433,24 @@ export default function AdminQuestionBank() {
 
     try {
       await questionBankService.updateStatus(q.id, newStatus);
-      await persistentCache.updateQuestionItem(q.id, {
-        status: newStatus,
-        test_count: newStatus === 'normal' ? 0 : q.test_count,
-        used_in_tests: newStatus === 'normal' ? [] : q.used_in_tests,
-      });
-      await persistentCache.delete('qb');
-      clearCache('qb');
-      clearCache();
+      try {
+        if (typeof persistentCache !== 'undefined' && persistentCache?.updateQuestionItem) {
+          await persistentCache.updateQuestionItem(q.id, {
+            status: newStatus,
+            test_count: newStatus === 'normal' ? 0 : q.test_count,
+            used_in_tests: newStatus === 'normal' ? [] : q.used_in_tests,
+          });
+        }
+        if (typeof persistentCache !== 'undefined' && persistentCache?.delete) {
+          await persistentCache.delete('qb');
+        }
+        if (typeof clearCache === 'function') {
+          clearCache('qb');
+          clearCache();
+        }
+      } catch (cacheErr) {
+        console.warn('Toggle status cache notice:', cacheErr);
+      }
       toast.success(
         newStatus === 'already_chosen'
           ? `Question #${q.serialNumber || q.id} marked as Selected for Test`
@@ -2518,14 +2558,24 @@ export default function AdminQuestionBank() {
         difficulty: q.difficulty || 'medium',
       });
       const letter = ['A', 'B', 'C', 'D', 'E'][optionIndex] || (optionIndex + 1);
-      await persistentCache.updateQuestionItem(q.id, {
-        correct_index: optionIndex,
-        correct_indices: [optionIndex],
-        options: updatedOpts
-      });
-      await persistentCache.delete('qb');
-      clearCache('qb');
-      clearCache();
+      try {
+        if (typeof persistentCache !== 'undefined' && persistentCache?.updateQuestionItem) {
+          await persistentCache.updateQuestionItem(q.id, {
+            correct_index: optionIndex,
+            correct_indices: [optionIndex],
+            options: updatedOpts
+          });
+        }
+        if (typeof persistentCache !== 'undefined' && persistentCache?.delete) {
+          await persistentCache.delete('qb');
+        }
+        if (typeof clearCache === 'function') {
+          clearCache('qb');
+          clearCache();
+        }
+      } catch (cacheErr) {
+        console.warn('Set answer key cache notice:', cacheErr);
+      }
       toast.success(`Option ${letter} set as correct answer key for Question #${q.serialNumber || q.id}`);
     } catch {
       toast.error('Failed to update answer key');

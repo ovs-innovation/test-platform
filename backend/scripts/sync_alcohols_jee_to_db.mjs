@@ -7,51 +7,59 @@ import { delCache } from '../src/config/redis.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Rebuild final dataset with all diagram URLs
-const draft = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'alcohols_jee_full_draft.json'), 'utf8'));
-const urlCacheFile = path.resolve(__dirname, 'alcohols_jee_diagram_urls.json');
-let urlCache = {};
-if (fs.existsSync(urlCacheFile)) {
-  try {
-    urlCache = JSON.parse(fs.readFileSync(urlCacheFile, 'utf8'));
-  } catch (_) {}
-}
+// Load final dataset directly if present, or rebuild from draft
+const finalFile = path.resolve(__dirname, 'alcohols_jee_final_190.json');
+let ALL_QUESTIONS;
 
-const ALL_QUESTIONS = draft.map((q) => {
-  const qNum = q.question_number;
-  const diagramKey = `alcohols_jee_q${qNum}`;
-  const diagramUrl = urlCache[diagramKey] || null;
-
-  let formattedOptions = [];
-  if (q.question_type !== 'numerical') {
-    formattedOptions = q.options.map((optText, idx) => {
-      const key = String.fromCharCode(65 + idx);
-      let text = optText;
-      if (!text || text === `(${key})` || text.trim() === '') {
-        text = `Structure (${key})`;
-      }
-      return {
-        key,
-        text,
-        image_url: ''
-      };
-    });
+if (fs.existsSync(finalFile)) {
+  ALL_QUESTIONS = JSON.parse(fs.readFileSync(finalFile, 'utf8'));
+} else {
+  const draftFile = path.resolve(__dirname, 'alcohols_jee_full_draft.json');
+  const draft = JSON.parse(fs.readFileSync(draftFile, 'utf8'));
+  const urlCacheFile = path.resolve(__dirname, 'alcohols_jee_diagram_urls.json');
+  let urlCache = {};
+  if (fs.existsSync(urlCacheFile)) {
+    try {
+      urlCache = JSON.parse(fs.readFileSync(urlCacheFile, 'utf8'));
+    } catch (_) {}
   }
 
-  return {
-    ...q,
-    options: formattedOptions,
-    image_url: diagramUrl,
-    solution_image_url: null,
-    difficulty: 'medium',
-    status: 'available',
-    is_approved: true
-  };
-});
+  ALL_QUESTIONS = draft.map((q) => {
+    const qNum = q.question_number;
+    const diagramKey = `alcohols_jee_q${qNum}`;
+    const diagramUrl = urlCache[diagramKey] || null;
 
-// Save final 190 questions
-fs.writeFileSync(path.resolve(__dirname, 'alcohols_jee_final_190.json'), JSON.stringify(ALL_QUESTIONS, null, 2));
-console.log(`Saved final 190 questions to alcohols_jee_final_190.json`);
+    let formattedOptions = [];
+    if (q.question_type !== 'numerical') {
+      formattedOptions = q.options.map((optText, idx) => {
+        const key = String.fromCharCode(65 + idx);
+        let text = optText;
+        if (!text || text === `(${key})` || text.trim() === '') {
+          text = `Structure (${key})`;
+        }
+        return {
+          key,
+          text,
+          image_url: ''
+        };
+      });
+    }
+
+    return {
+      ...q,
+      options: formattedOptions,
+      image_url: diagramUrl,
+      solution_image_url: null,
+      difficulty: 'medium',
+      status: 'available',
+      is_approved: true
+    };
+  });
+
+  // Save final 190 questions
+  fs.writeFileSync(finalFile, JSON.stringify(ALL_QUESTIONS, null, 2));
+  console.log(`Saved final 190 questions to alcohols_jee_final_190.json`);
+}
 
 async function syncAlcoholsJEE() {
   console.log('=== SYNCING ALCOHOLS, PHENOLS AND ETHERS JEE QUESTIONS (190) TO NEON DB ===');

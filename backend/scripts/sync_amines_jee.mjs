@@ -35,13 +35,32 @@ async function syncAminesJEE() {
     const subjectId = subRes.rows[0].id;
     console.log(`Resolved Subject: Chemistry (ID: ${subjectId})`);
 
-    // 2. Resolve Chapter ID 118
-    const chRes = await client.query("SELECT id, name FROM chapters WHERE id = 118 LIMIT 1");
+    // 2. Resolve Chapter ID 118 or by name
+    const chRes = await client.query(`
+      SELECT id, name FROM chapters 
+      WHERE subject_id = $1 AND (
+        id = 118
+        OR LOWER(name) = 'amines'
+        OR LOWER(name) LIKE '%amine%'
+        OR LOWER(name) LIKE '%nitrogen%'
+      )
+      ORDER BY id ASC
+      LIMIT 1
+    `, [subjectId]);
+
     let chapterId = 118;
-    let chapterName = 'Organic Compounds Containing Nitrogen';
+    let chapterName = 'Amines';
     if (chRes.rows.length > 0) {
+      chapterId = chRes.rows[0].id;
       chapterName = chRes.rows[0].name;
       console.log(`Found existing chapter ID ${chapterId} ("${chapterName}").`);
+    } else {
+      console.log('Creating new chapter "Amines"...');
+      const insCh = await client.query(
+        "INSERT INTO chapters (subject_id, name) VALUES ($1, 'Amines') RETURNING id",
+        [subjectId]
+      );
+      chapterId = insCh.rows[0].id;
     }
 
     // 3. Check NEET count to preserve
