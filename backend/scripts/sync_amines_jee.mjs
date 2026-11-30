@@ -9,6 +9,12 @@ const __dirname = path.dirname(__filename);
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
+// Hard CI/CD safeguard: Routine deployments must NEVER execute bulk sync scripts
+if (process.env.CI || process.env.GITHUB_ACTIONS) {
+  console.log('[SAFETY] Bulk question sync script automatically skipped in CI/CD environment to protect production admin edits and diagrams.');
+  process.exit(0);
+}
+
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
 async function syncAminesJEE() {
@@ -83,30 +89,54 @@ async function syncAminesJEE() {
         )
     `, [chapterId]);
     const existingJeeCount = parseInt(existingJeeRes.rows[0].count, 10);
-    if (existingJeeCount >= questions.length) {
-      console.log(`Preserving user edits: Chapter Amines already has ${existingJeeCount} questions in DB. Skipping destructive wipe.`);
-      await client.query('COMMIT');
-      return;
+    const ALLOW_DESTRUCTIVE = process.env.ALLOW_DESTRUCTIVE_QUESTION_REPLACE === 'true' || process.argv.includes('--force-replace');
+
+    let questionsToInsert = questions;
+    if (existingJeeCount > 0 && !ALLOW_DESTRUCTIVE) {
+      console.log(`[PROTECTED] Non-destructive mode: Chapter Amines already has ${existingJeeCount} questions in DB.`);
+      console.log(`Preserving all existing admin edits, answer keys, and diagrams. Checking for missing questions only...`);
+
+      const existingRows = await client.query(`
+        SELECT question_text FROM question_bank 
+        WHERE exam_type = 'JEE' 
+          AND (
+            chapter_id = $1 
+            OR LOWER(chapter) = 'amines'
+            OR LOWER(chapter) LIKE '%amine%'
+            OR LOWER(chapter) LIKE '%nitrogen%'
+          )
+      `, [chapterId]);
+
+      const existingSet = new Set(existingRows.rows.map(r => (r.question_text || '').trim().toLowerCase()));
+      questionsToInsert = questions.filter(q => !existingSet.has((q.question_text || '').trim().toLowerCase()));
+
+      if (questionsToInsert.length === 0) {
+        console.log(`All ${questions.length} questions already exist in database. Zero deletions or overwrites performed.`);
+        await client.query('COMMIT');
+        return;
+      }
+      console.log(`Found ${questionsToInsert.length} missing questions to insert safely without modifying existing questions.`);
+    } else if (ALLOW_DESTRUCTIVE) {
+      console.warn(`[AUTHORIZED] Explicit destructive replacement authorized via flag. Deleting previous questions...`);
+      const delRes = await client.query(`
+        DELETE FROM question_bank 
+        WHERE exam_type = 'JEE' 
+          AND (
+            chapter_id = $1 
+            OR LOWER(chapter) = 'amines'
+            OR LOWER(chapter) LIKE '%amine%'
+            OR LOWER(chapter) LIKE '%nitrogen%'
+          )
+      `, [chapterId]);
+      console.log(`Removed ${delRes.rowCount} previous JEE question_bank records for Amines.`);
     }
 
-    const delRes = await client.query(`
-      DELETE FROM question_bank 
-      WHERE exam_type = 'JEE' 
-        AND (
-          chapter_id = $1 
-          OR LOWER(chapter) = 'amines'
-          OR LOWER(chapter) LIKE '%amine%'
-          OR LOWER(chapter) LIKE '%nitrogen%'
-        )
-    `, [chapterId]);
-    console.log(`Removed ${delRes.rowCount} previous JEE question_bank records for Amines.`);
-
-    // 5. Batch insert all 222 questions
+    // 5. Batch insert questions (only missing ones in non-destructive mode)
     const batchSize = 40;
     let totalInserted = 0;
 
-    for (let i = 0; i < questions.length; i += batchSize) {
-      const batch = questions.slice(i, i + batchSize);
+    for (let i = 0; i < questionsToInsert.length; i += batchSize) {
+      const batch = questionsToInsert.slice(i, i + batchSize);
       const values = [];
       const placeholders = [];
       let paramIdx = 1;
@@ -151,11 +181,12 @@ async function syncAminesJEE() {
           'Amines',                          // $18: chapter
           'Amines',                          // $19: topic
           'JEE',                             // $20: exam_type
-          'normal'                           // $21: status
+          'normal',                          // $21: status
+          'Chemistry'                        // $22: subject
         );
 
         const rowPlaceholders = [];
-        for (let p = 0; p < 21; p++) {
+        for (let p = 0; p < 22; p++) {
           rowPlaceholders.push(`$${paramIdx++}`);
         }
         placeholders.push(`(${rowPlaceholders.join(', ')})`);
@@ -183,7 +214,8 @@ async function syncAminesJEE() {
           chapter,
           topic,
           exam_type,
-          status
+          status,
+          subject
         ) VALUES ${placeholders.join(', ')}
       `;
 

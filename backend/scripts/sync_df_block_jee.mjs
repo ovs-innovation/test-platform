@@ -7,6 +7,12 @@ import dotenv from 'dotenv';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Hard CI/CD safeguard: Routine deployments must NEVER execute bulk sync scripts
+if (process.env.CI || process.env.GITHUB_ACTIONS) {
+  console.log('[SAFETY] Bulk question sync script automatically skipped in CI/CD environment to protect production admin edits and diagrams.');
+  process.exit(0);
+}
+
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
@@ -58,9 +64,9 @@ async function syncDFBlock() {
       console.log(`Found existing chapter ID ${chapterId} ("${chapterName}").`);
     }
 
-    // 3. Remove old JEE records for The d- and f-Block Elements if any exist
-    const delRes = await client.query(`
-      DELETE FROM question_bank 
+    // 3. Check existing questions to preserve user edits
+    const existingRes = await client.query(`
+      SELECT count(*) as count FROM question_bank 
       WHERE exam_type = 'JEE' 
         AND (
           chapter_id = $1 
@@ -69,14 +75,55 @@ async function syncDFBlock() {
           OR LOWER(chapter) = 'd and f block elements'
         )
     `, [chapterId]);
-    console.log(`Removed ${delRes.rowCount} previous JEE question_bank records for The d- and f-Block Elements.`);
+    const existingCount = parseInt(existingRes.rows[0].count, 10);
+    const ALLOW_DESTRUCTIVE = process.env.ALLOW_DESTRUCTIVE_QUESTION_REPLACE === 'true' || process.argv.includes('--force-replace');
 
-    // 4. Batch insert all 267 questions
+    let questionsToInsert = ALL_QUESTIONS;
+    if (existingCount > 0 && !ALLOW_DESTRUCTIVE) {
+      console.log(`[PROTECTED] Non-destructive mode: Chapter The d- and f-Block Elements already has ${existingCount} questions in DB.`);
+      console.log(`Preserving all existing admin edits, answer keys, and diagrams. Checking for missing questions only...`);
+
+      const existingRows = await client.query(`
+        SELECT question_text FROM question_bank 
+        WHERE exam_type = 'JEE' 
+          AND (
+            chapter_id = $1 
+            OR LOWER(chapter) = 'the d- and f-block elements'
+            OR LOWER(chapter) = 'd- and f-block elements'
+            OR LOWER(chapter) = 'd and f block elements'
+          )
+      `, [chapterId]);
+
+      const existingSet = new Set(existingRows.rows.map(r => (r.question_text || '').trim().toLowerCase()));
+      questionsToInsert = ALL_QUESTIONS.filter(q => !existingSet.has((q.question_text || '').trim().toLowerCase()));
+
+      if (questionsToInsert.length === 0) {
+        console.log(`All ${ALL_QUESTIONS.length} questions already exist in database. Zero deletions or overwrites performed.`);
+        await client.query('COMMIT');
+        return;
+      }
+      console.log(`Found ${questionsToInsert.length} missing questions to insert safely without modifying existing questions.`);
+    } else if (ALLOW_DESTRUCTIVE) {
+      console.warn(`[AUTHORIZED] Explicit destructive replacement authorized via flag. Deleting previous questions...`);
+      const delRes = await client.query(`
+        DELETE FROM question_bank 
+        WHERE exam_type = 'JEE' 
+          AND (
+            chapter_id = $1 
+            OR LOWER(chapter) = 'the d- and f-block elements'
+            OR LOWER(chapter) = 'd- and f-block elements'
+            OR LOWER(chapter) = 'd and f block elements'
+          )
+      `, [chapterId]);
+      console.log(`Removed ${delRes.rowCount} previous JEE question_bank records for The d- and f-Block Elements.`);
+    }
+
+    // 4. Batch insert questions (only missing ones in non-destructive mode)
     const batchSize = 40;
     let totalInserted = 0;
 
-    for (let i = 0; i < ALL_QUESTIONS.length; i += batchSize) {
-      const batch = ALL_QUESTIONS.slice(i, i + batchSize);
+    for (let i = 0; i < questionsToInsert.length; i += batchSize) {
+      const batch = questionsToInsert.slice(i, i + batchSize);
       const values = [];
       const placeholders = [];
       let paramIdx = 1;
@@ -110,11 +157,12 @@ async function syncDFBlock() {
           chapterName,                       // $18: chapter
           chapterName,                       // $19: topic
           'JEE',                             // $20: exam_type
-          'available'                        // $21: status
+          'available',                       // $21: status
+          'Chemistry'                        // $22: subject
         );
 
         const rowPlaceholders = [];
-        for (let p = 0; p < 21; p++) {
+        for (let p = 0; p < 22; p++) {
           rowPlaceholders.push(`$${paramIdx++}`);
         }
         placeholders.push(`(${rowPlaceholders.join(', ')})`);
@@ -125,13 +173,13 @@ async function syncDFBlock() {
           category, question_type, question_text, options, correct_index,
           correct_indices, numeric_answer, numerical_tolerance, assertion_text,
           reason_text, marks, solution, subject_id, chapter_id, difficulty,
-          image_url, solution_image_url, chapter, topic, exam_type, status
+          image_url, solution_image_url, chapter, topic, exam_type, status, subject
         ) VALUES ${placeholders.join(', ')}
       `;
 
       const insRes = await client.query(insertQuery, values);
       totalInserted += insRes.rowCount;
-      console.log(`Inserted batch ${i + 1}-${i + batch.length} (${totalInserted}/${ALL_QUESTIONS.length})`);
+      console.log(`Inserted batch ${i + 1}-${i + batch.length} (${totalInserted}/${questionsToInsert.length})`);
     }
 
     await client.query('COMMIT');

@@ -5,6 +5,12 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Hard CI/CD safeguard: Routine deployments must NEVER execute bulk sync scripts
+if (process.env.CI || process.env.GITHUB_ACTIONS) {
+  console.log('[SAFETY] Bulk question sync script automatically skipped in CI/CD environment to protect production admin edits and diagrams.');
+  process.exit(0);
+}
+
 const scripts = [
   'sync_biomolecules_jee.mjs',
   'sync_amines_jee.mjs',

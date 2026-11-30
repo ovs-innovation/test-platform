@@ -7,6 +7,12 @@ import { delCache } from '../src/config/redis.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Hard CI/CD safeguard: Routine deployments must NEVER execute bulk sync scripts
+if (process.env.CI || process.env.GITHUB_ACTIONS) {
+  console.log('[SAFETY] Bulk question sync script automatically skipped in CI/CD environment to protect production admin edits and diagrams.');
+  process.exit(0);
+}
+
 // Load final dataset directly if present, or rebuild from draft
 const finalFile = path.resolve(__dirname, 'alcohols_jee_final_190.json');
 let ALL_QUESTIONS;
@@ -110,29 +116,52 @@ async function syncAlcoholsJEE() {
         )
     `, [chapterId]);
     const existingAlcCount = parseInt(existingAlcRes.rows[0].count, 10);
-    if (existingAlcCount >= ALL_QUESTIONS.length) {
-      console.log(`Preserving user edits: Chapter Alcohols already has ${existingAlcCount} questions in DB. Skipping destructive wipe.`);
-      await client.query('COMMIT');
-      return;
+    const ALLOW_DESTRUCTIVE = process.env.ALLOW_DESTRUCTIVE_QUESTION_REPLACE === 'true' || process.argv.includes('--force-replace');
+
+    let questionsToInsert = ALL_QUESTIONS;
+    if (existingAlcCount > 0 && !ALLOW_DESTRUCTIVE) {
+      console.log(`[PROTECTED] Non-destructive mode: Chapter Alcohols already has ${existingAlcCount} questions in DB.`);
+      console.log(`Preserving all existing admin edits, answer keys, and diagrams. Checking for missing questions only...`);
+
+      const existingRows = await client.query(`
+        SELECT question_text FROM question_bank 
+        WHERE exam_type = 'JEE' 
+          AND (
+            chapter_id = $1 
+            OR LOWER(chapter) LIKE '%alcohol%'
+            OR LOWER(chapter) LIKE '%phenol%'
+          )
+      `, [chapterId]);
+
+      const existingSet = new Set(existingRows.rows.map(r => (r.question_text || '').trim().toLowerCase()));
+      questionsToInsert = ALL_QUESTIONS.filter(q => !existingSet.has((q.question_text || '').trim().toLowerCase()));
+
+      if (questionsToInsert.length === 0) {
+        console.log(`All ${ALL_QUESTIONS.length} questions already exist in database. Zero deletions or overwrites performed.`);
+        await client.query('COMMIT');
+        return;
+      }
+      console.log(`Found ${questionsToInsert.length} missing questions to insert safely without modifying existing questions.`);
+    } else if (ALLOW_DESTRUCTIVE) {
+      console.warn(`[AUTHORIZED] Explicit destructive replacement authorized via flag. Deleting previous questions...`);
+      const delRes = await client.query(`
+        DELETE FROM question_bank 
+        WHERE exam_type = 'JEE' 
+          AND (
+            chapter_id = $1 
+            OR LOWER(chapter) LIKE '%alcohol%'
+            OR LOWER(chapter) LIKE '%phenol%'
+          )
+      `, [chapterId]);
+      console.log(`Removed ${delRes.rowCount} previous JEE question_bank records for Alcohols, Phenols and Ethers.`);
     }
 
-    const delRes = await client.query(`
-      DELETE FROM question_bank 
-      WHERE exam_type = 'JEE' 
-        AND (
-          chapter_id = $1 
-          OR LOWER(chapter) LIKE '%alcohol%'
-          OR LOWER(chapter) LIKE '%phenol%'
-        )
-    `, [chapterId]);
-    console.log(`Removed ${delRes.rowCount} previous JEE question_bank records for Alcohols, Phenols and Ethers.`);
-
-    // 4. Batch insert all 190 questions
+    // 4. Batch insert questions (only missing ones in non-destructive mode)
     const batchSize = 40;
     let totalInserted = 0;
 
-    for (let i = 0; i < ALL_QUESTIONS.length; i += batchSize) {
-      const batch = ALL_QUESTIONS.slice(i, i + batchSize);
+    for (let i = 0; i < questionsToInsert.length; i += batchSize) {
+      const batch = questionsToInsert.slice(i, i + batchSize);
       const values = [];
       const placeholders = [];
       let paramIdx = 1;
@@ -166,11 +195,12 @@ async function syncAlcoholsJEE() {
           'Alcohols, Phenols and Ethers',             // $18: chapter
           'Alcohols, Phenols and Ethers',             // $19: topic
           'JEE',                                     // $20: exam_type
-          'available'                                // $21: status
+          'available',                               // $21: status
+          'Chemistry'                                // $22: subject
         );
 
         const rowPlaceholders = [];
-        for (let p = 0; p < 21; p++) {
+        for (let p = 0; p < 22; p++) {
           rowPlaceholders.push(`$${paramIdx++}`);
         }
         placeholders.push(`(${rowPlaceholders.join(', ')})`);
@@ -182,13 +212,13 @@ async function syncAlcoholsJEE() {
           correct_indices, numeric_answer, numerical_tolerance,
           assertion_text, reason_text, marks, solution, subject_id,
           chapter_id, difficulty, image_url, solution_image_url,
-          chapter, topic, exam_type, status
+          chapter, topic, exam_type, status, subject
         ) VALUES ${placeholders.join(', ')}
       `;
 
       await client.query(insertQuery, values);
       totalInserted += batch.length;
-      console.log(`Inserted batch: ${totalInserted}/${ALL_QUESTIONS.length} questions...`);
+      console.log(`Inserted batch: ${totalInserted}/${questionsToInsert.length} questions...`);
     }
 
     await client.query('COMMIT');

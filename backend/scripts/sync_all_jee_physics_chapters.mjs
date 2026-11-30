@@ -15,6 +15,12 @@ import { ALL_ATOMIC_QUESTIONS } from './atomic_jee_questions_data.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// Hard CI/CD safeguard: Routine deployments must NEVER execute bulk sync scripts
+if (process.env.CI || process.env.GITHUB_ACTIONS) {
+  console.log('[SAFETY] Bulk question sync script automatically skipped in CI/CD environment to protect production admin edits and diagrams.');
+  process.exit(0);
+}
 const ALL_NUCLEAR_QUESTIONS = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'nuclear_jee_final_170.json'), 'utf8')
 );
@@ -131,9 +137,9 @@ export async function syncAllJeePhysicsChapters(clientOrPool = pool) {
       console.log(`Found existing chapter: "${chRes.rows[0].name}" (ID: ${chapterId})`);
     }
 
-    // 3. Clean up existing records for this chapter in JEE Physics
-    const delRes = await clientOrPool.query(`
-      DELETE FROM question_bank 
+    // 3. Check existing questions to preserve user edits
+    const existingRes = await clientOrPool.query(`
+      SELECT count(*) as count FROM question_bank 
       WHERE exam_type = 'JEE' 
         AND (
           chapter_id = $1 
@@ -141,14 +147,52 @@ export async function syncAllJeePhysicsChapters(clientOrPool = pool) {
           OR (${chData.aliases.map((_, i) => `LOWER(chapter) = $${i + 3}`).join(' OR ')})
         )
     `, [chapterId, chData.name.toLowerCase(), ...chData.aliases.map(a => a.toLowerCase())]);
-    console.log(`Removed ${delRes.rowCount} previous question_bank records for "${chData.name}".`);
+    const existingCount = parseInt(existingRes.rows[0].count, 10);
+    const ALLOW_DESTRUCTIVE = process.env.ALLOW_DESTRUCTIVE_QUESTION_REPLACE === 'true' || process.argv.includes('--force-replace');
 
-    // 4. Insert questions in batches
+    let questionsToInsert = chData.questions;
+    if (existingCount > 0 && !ALLOW_DESTRUCTIVE) {
+      console.log(`[PROTECTED] Non-destructive mode: Chapter "${chData.name}" already has ${existingCount} questions in DB.`);
+      console.log(`Preserving all existing admin edits, answer keys, and diagrams. Checking for missing questions only...`);
+
+      const existingRows = await clientOrPool.query(`
+        SELECT question_text FROM question_bank 
+        WHERE exam_type = 'JEE' 
+          AND (
+            chapter_id = $1 
+            OR LOWER(chapter) = $2
+            OR (${chData.aliases.map((_, i) => `LOWER(chapter) = $${i + 3}`).join(' OR ')})
+          )
+      `, [chapterId, chData.name.toLowerCase(), ...chData.aliases.map(a => a.toLowerCase())]);
+
+      const existingSet = new Set(existingRows.rows.map(r => (r.question_text || '').trim().toLowerCase()));
+      questionsToInsert = chData.questions.filter(q => !existingSet.has((q.question_text || '').trim().toLowerCase()));
+
+      if (questionsToInsert.length === 0) {
+        console.log(`All ${chData.questions.length} questions for "${chData.name}" already exist in database. Zero deletions performed.`);
+        continue;
+      }
+      console.log(`Found ${questionsToInsert.length} missing questions for "${chData.name}" to insert safely.`);
+    } else if (ALLOW_DESTRUCTIVE) {
+      console.warn(`[AUTHORIZED] Explicit destructive replacement authorized via flag. Deleting previous questions for "${chData.name}"...`);
+      const delRes = await clientOrPool.query(`
+        DELETE FROM question_bank 
+        WHERE exam_type = 'JEE' 
+          AND (
+            chapter_id = $1 
+            OR LOWER(chapter) = $2
+            OR (${chData.aliases.map((_, i) => `LOWER(chapter) = $${i + 3}`).join(' OR ')})
+          )
+      `, [chapterId, chData.name.toLowerCase(), ...chData.aliases.map(a => a.toLowerCase())]);
+      console.log(`Removed ${delRes.rowCount} previous question_bank records for "${chData.name}".`);
+    }
+
+    // 4. Insert questions in batches (only missing ones in non-destructive mode)
     const batchSize = 40;
     let chapterInserted = 0;
 
-    for (let i = 0; i < chData.questions.length; i += batchSize) {
-      const batch = chData.questions.slice(i, i + batchSize);
+    for (let i = 0; i < questionsToInsert.length; i += batchSize) {
+      const batch = questionsToInsert.slice(i, i + batchSize);
       const values = [];
       const placeholders = [];
       let paramIdx = 1;
