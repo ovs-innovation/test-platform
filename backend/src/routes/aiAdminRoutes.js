@@ -29,6 +29,12 @@ import {
   getDiagramAsset,
   listDiagramAssets,
   extractDiagramFromPdf,
+  createQuestionGenerationJob,
+  createTestGenerationJob,
+  getGenerationJobStatus,
+  listGenerationJobs,
+  retryGenerationJob,
+  cancelGenerationJob,
 } from '../controllers/aiQuestionAdminController.js';
 
 const router = Router();
@@ -39,6 +45,14 @@ router.use(authenticate, authorize('admin'));
 // AI Question Generation & Staging
 router.post('/generate-questions', generateQuestions);
 router.post('/generate-test', generateTest);
+
+// Generation Job Management & Resilient Processing
+router.post('/jobs/generate-questions', createQuestionGenerationJob);
+router.post('/jobs/generate-test', createTestGenerationJob);
+router.get('/jobs', listGenerationJobs);
+router.get('/jobs/:jobId', getGenerationJobStatus);
+router.post('/jobs/:jobId/retry', retryGenerationJob);
+router.post('/jobs/:jobId/cancel', cancelGenerationJob);
 router.get('/drafts', getDraftsList);
 router.get('/drafts/:id', getDraftDetail);
 router.get('/drafts/:draftId/preview-test', getTestDraftPreview);

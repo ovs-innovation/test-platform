@@ -43,6 +43,8 @@ import { useToast } from '../../context/ToastContext.jsx';
 import Modal from '../../components/Modal.jsx';
 import AiQuestionReviewWorkspace from '../../components/admin/AiQuestionReviewWorkspace.jsx';
 import TestPaperPreviewModal from '../../components/admin/TestPaperPreviewModal.jsx';
+import GenerationJobMonitorModal from '../../components/admin/GenerationJobMonitorModal.jsx';
+import GenerationJobsHistoryTab from '../../components/admin/GenerationJobsHistoryTab.jsx';
 
 // -----------------------------------------------------------------------------
 // STANDARD CURRICULUM DATA DEFAULTS (NEET & JEE)
@@ -225,8 +227,12 @@ export default function AiQuestionGenerator() {
   const { push: showToast } = useToast();
 
   // Active Top Tab
-  const [activeTab, setActiveTab] = useState('question-generator'); // 'question-generator' | 'test-generator' | 'drafts'
+  const [activeTab, setActiveTab] = useState('question-generator'); // 'question-generator' | 'test-generator' | 'drafts' | 'jobs'
   const [selectedDraftId, setSelectedDraftId] = useState(null);
+
+  // Background Generation Job Monitoring
+  const [monitoredJobId, setMonitoredJobId] = useState(null);
+  const [jobMonitorOpen, setJobMonitorOpen] = useState(false);
 
   // Loading & Generation states
   const [isGenerating, setIsGenerating] = useState(false);
@@ -515,28 +521,19 @@ export default function AiQuestionGenerator() {
   // ---------------------------------------------------------------------------
   const handleStartGeneration = async () => {
     setPreviewModalOpen(false);
-    setIsGenerating(true);
-    setGenerationProgress(10);
 
     const isQuestionGen = activeTab === 'question-generator';
 
     try {
       if (isQuestionGen) {
-        setGenerationStep('Formatting prompt & curriculum schemas...');
-        setGenerationProgress(25);
-
         // Upload reference PDF if present
         let fileRef = null;
         if (qForm.reference_file) {
-          setGenerationStep('Extracting reference context from PDF...');
           fileRef = await aiGeneratorService.uploadReferencePdf(qForm.reference_file).catch((err) => {
             console.warn('PDF upload placeholder note:', err.message);
             return { file_url: null };
           });
         }
-
-        setGenerationStep('Synthesizing questions via Gemini 3.8 Flash...');
-        setGenerationProgress(55);
 
         const payload = {
           exam_type: qForm.exam_type,
@@ -553,32 +550,19 @@ export default function AiQuestionGenerator() {
           target_destination: qForm.target_destination,
         };
 
-        setGenerationStep('Validating KaTeX formulas & diagrams (0 answer leakages)...');
-        setGenerationProgress(85);
+        // Dispatch background generation job
+        const res = await aiGeneratorService.createQuestionJob(payload);
+        const jobId = res?.job?.job_id;
 
-        // Call structured API placeholder
-        const res = await aiGeneratorService.generateQuestions(payload);
-
-        setGenerationProgress(100);
-        showToast(
-          res?.message ||
-          `Successfully dispatched request for ${qForm.count} questions. Saved to ${qForm.target_destination === 'bank' ? 'Question Bank' : 'Staging Drafts'
-          }.`,
-          'success'
-        );
-
-        if (res?.draft_id && qForm.target_destination !== 'bank') {
-          setSelectedDraftId(res.draft_id);
-          setActiveTab('drafts');
+        if (jobId) {
+          setMonitoredJobId(jobId);
+          setJobMonitorOpen(true);
+          showToast(`Background question generation job "${jobId}" queued.`, 'success');
+        } else {
+          showToast('Job queued successfully.', 'success');
         }
       } else {
         // Test generation flow
-        setGenerationStep('Verifying exam blueprint & section distributions...');
-        setGenerationProgress(20);
-
-        setGenerationStep('Dividing test into concurrent batch pipelines...');
-        setGenerationProgress(45);
-
         const payload = {
           title: testForm.title,
           exam_type: testForm.exam_type,
@@ -596,26 +580,15 @@ export default function AiQuestionGenerator() {
           auto_publish: testForm.auto_publish,
         };
 
-        setGenerationStep('Validating blueprint, checking Question Bank & batch generating...');
-        setGenerationProgress(50);
+        const res = await aiGeneratorService.createTestJob(payload);
+        const jobId = res?.job?.job_id;
 
-        const res = await aiGeneratorService.generateTest(payload);
-
-        setGenerationProgress(100);
-        if (res?.draft_id) {
-          setTestPreviewData(res);
-          setTestPreviewOpen(true);
-          showToast(
-            res?.message ||
-              `Test paper "${testForm.title}" assembled! ${res.total_questions} questions verified and ready for review.`,
-            'success'
-          );
-          fetchDrafts();
+        if (jobId) {
+          setMonitoredJobId(jobId);
+          setJobMonitorOpen(true);
+          showToast(`Background test generation job "${jobId}" queued.`, 'success');
         } else {
-          showToast(
-            res?.message || `Successfully generated test for "${testForm.title}".`,
-            'success'
-          );
+          showToast('Test generation job queued.', 'success');
         }
       }
     } catch (err) {
@@ -623,12 +596,8 @@ export default function AiQuestionGenerator() {
       const errMsg =
         err?.response?.data?.message ||
         err?.message ||
-        'Failed to generate test. Please verify blueprint configuration.';
+        'Failed to start generation job. Please check configuration.';
       showToast(errMsg, 'error');
-    } finally {
-      setIsGenerating(false);
-      setGenerationStep('');
-      setGenerationProgress(0);
     }
   };
 
@@ -865,6 +834,18 @@ export default function AiQuestionGenerator() {
         >
           <Clock className="h-4 w-4" />
           <span>Generation Queue & Drafts</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('jobs')}
+          className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${activeTab === 'jobs'
+            ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20'
+            : 'bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-400'
+            }`}
+        >
+          <Cpu className="h-4 w-4" />
+          <span>Generation Jobs & History</span>
         </button>
       </div>
 
@@ -2277,6 +2258,27 @@ export default function AiQuestionGenerator() {
         </div>
       )}
 
+      {/* ===================================================================== */}
+      {/* TAB 5: GENERATION JOBS & HISTORY                                      */}
+      {/* ===================================================================== */}
+      {activeTab === 'jobs' && (
+        <GenerationJobsHistoryTab
+          onSelectJob={(id) => {
+            setMonitoredJobId(id);
+            setJobMonitorOpen(true);
+          }}
+          onViewDraft={(draftId) => {
+            setSelectedDraftId(draftId);
+            setActiveTab('drafts');
+          }}
+          onViewTestPreview={async (draftId) => {
+            const preview = await aiGeneratorService.getTestDraftPreview(draftId);
+            setTestPreviewData(preview);
+            setTestPreviewOpen(true);
+          }}
+        />
+      )}
+
       {/* Diagram Refine Modal */}
       {showRefineModal && (
         <Modal
@@ -2419,6 +2421,26 @@ export default function AiQuestionGenerator() {
         previewData={testPreviewData}
         onApprove={handleApproveTestDraft}
         isApproving={isApprovingTest}
+      />
+
+      {/* ===================================================================== */}
+      {/* BACKGROUND GENERATION JOB MONITOR DIALOG                              */}
+      {/* ===================================================================== */}
+      <GenerationJobMonitorModal
+        isOpen={jobMonitorOpen}
+        jobId={monitoredJobId}
+        onClose={() => setJobMonitorOpen(false)}
+        onViewDraft={(draftId) => {
+          setJobMonitorOpen(false);
+          setSelectedDraftId(draftId);
+          setActiveTab('drafts');
+        }}
+        onViewTestPreview={async (draftId) => {
+          setJobMonitorOpen(false);
+          const preview = await aiGeneratorService.getTestDraftPreview(draftId);
+          setTestPreviewData(preview);
+          setTestPreviewOpen(true);
+        }}
       />
     </div>
   );

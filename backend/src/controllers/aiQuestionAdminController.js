@@ -27,6 +27,7 @@ import {
   validateGeneratedQuestionsAgainstBlueprint,
   buildAiBlueprintPromptContext,
 } from '../services/blueprintValidatorService.js';
+import { AiJobManager, JOB_TYPES } from '../services/ai/aiJobManager.js';
 
 /**
  * POST /api/admin/ai/generate-questions
@@ -592,4 +593,138 @@ export const extractDiagramFromPdf = asyncHandler(async (req, res) => {
     message: 'Diagram extracted successfully from source',
     result,
   });
+});
+
+/**
+ * POST /api/admin/ai/jobs/generate-questions
+ * Creates an asynchronous background job for question generation.
+ */
+export const createQuestionGenerationJob = asyncHandler(async (req, res) => {
+  const {
+    class_level = '12',
+    exam_type = 'NEET',
+    subject,
+    chapter,
+    chapters,
+    topic,
+    difficulty = 'Medium',
+    count = 10,
+    question_types,
+    diagram_req = 'Optional',
+    explanation_req = 'Detailed Step-by-Step',
+    additional_instructions = '',
+    reference_file_url = null,
+    target_destination = 'draft',
+    model,
+  } = req.body;
+
+  if (!subject) {
+    throw ApiError.badRequest('Subject is required for question generation');
+  }
+
+  const primaryChapter = Array.isArray(chapters) && chapters.length ? chapters[0] : chapter;
+  if (!primaryChapter) {
+    throw ApiError.badRequest('At least one chapter must be specified');
+  }
+
+  const numCount = Math.max(1, Math.min(100, Number(count) || 10));
+  const idempotencyKey = req.headers['idempotency-key'] || req.body.idempotency_key || null;
+
+  const job = await AiJobManager.createJob({
+    jobType: JOB_TYPES.QUESTION_GENERATION,
+    input: {
+      class_level,
+      exam_type: String(exam_type).toUpperCase(),
+      subject,
+      chapter: primaryChapter,
+      chapters: Array.isArray(chapters) ? chapters : [primaryChapter],
+      topic,
+      difficulty,
+      count: numCount,
+      question_types: Array.isArray(question_types) && question_types.length ? question_types : ['Single MCQ'],
+      diagram_req,
+      explanation_req,
+      additional_instructions,
+      reference_file_url,
+      target_destination,
+      model,
+    },
+    userId: req.user?.id,
+    idempotencyKey,
+  });
+
+  res.status(202).json({
+    success: true,
+    message: `Background question generation job "${job.job_id}" queued.`,
+    job,
+  });
+});
+
+/**
+ * POST /api/admin/ai/jobs/generate-test
+ * Creates an asynchronous background job for exam-blueprint driven test generation.
+ */
+export const createTestGenerationJob = asyncHandler(async (req, res) => {
+  const idempotencyKey = req.headers['idempotency-key'] || req.body.idempotency_key || null;
+
+  const job = await AiJobManager.createJob({
+    jobType: JOB_TYPES.TEST_GENERATION,
+    input: req.body,
+    userId: req.user?.id,
+    idempotencyKey,
+  });
+
+  res.status(202).json({
+    success: true,
+    message: `Background test generation job "${job.job_id}" queued.`,
+    job,
+  });
+});
+
+/**
+ * GET /api/admin/ai/jobs/:jobId
+ * Returns the current status, progress, batch manifest, and metrics of a job.
+ */
+export const getGenerationJobStatus = asyncHandler(async (req, res) => {
+  const { jobId } = req.params;
+  const job = await AiJobManager.getJob(jobId);
+  res.json({ success: true, job });
+});
+
+/**
+ * GET /api/admin/ai/jobs
+ * Returns paginated generation job history with filtering.
+ */
+export const listGenerationJobs = asyncHandler(async (req, res) => {
+  const { limit, offset, status, job_type, search } = req.query;
+  const result = await AiJobManager.listJobs({
+    limit,
+    offset,
+    status,
+    jobType: job_type,
+    search,
+  });
+  res.json({ success: true, ...result });
+});
+
+/**
+ * POST /api/admin/ai/jobs/:jobId/retry
+ * Retries failed batches of a job idempotently.
+ */
+export const retryGenerationJob = asyncHandler(async (req, res) => {
+  const { jobId } = req.params;
+  const { force_all } = req.body || {};
+  const result = await AiJobManager.retryJob(jobId, { forceAll: Boolean(force_all) });
+  res.json({ success: true, ...result });
+});
+
+/**
+ * POST /api/admin/ai/jobs/:jobId/cancel
+ * Cancels a running job and preserves generated draft questions.
+ */
+export const cancelGenerationJob = asyncHandler(async (req, res) => {
+  const { jobId } = req.params;
+  const { reason } = req.body || {};
+  const result = await AiJobManager.cancelJob(jobId, reason);
+  res.json({ success: true, ...result });
 });

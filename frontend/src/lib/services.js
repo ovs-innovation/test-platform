@@ -1206,6 +1206,50 @@ export const aiGeneratorService = {
   },
 
   /**
+   * Create background question generation job
+   */
+  createQuestionJob: (payload, idempotencyKey = null) => {
+    const headers = idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {};
+    return api.post('/admin/ai/jobs/generate-questions', payload, { headers }).then((r) => r.data);
+  },
+
+  /**
+   * Create background test generation job
+   */
+  createTestJob: (payload, idempotencyKey = null) => {
+    const headers = idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {};
+    return api.post('/admin/ai/jobs/generate-test', payload, { headers }).then((r) => r.data);
+  },
+
+  /**
+   * Get single generation job real-time status and metrics
+   */
+  getJobStatus: (jobId) => {
+    return api.get(`/admin/ai/jobs/${jobId}`).then((r) => r.data);
+  },
+
+  /**
+   * List generation jobs history with filtering
+   */
+  listJobs: (params = {}) => {
+    return api.get('/admin/ai/jobs', { params }).then((r) => r.data);
+  },
+
+  /**
+   * Retry failed batches of a generation job
+   */
+  retryJob: (jobId, options = {}) => {
+    return api.post(`/admin/ai/jobs/${jobId}/retry`, options).then((r) => r.data);
+  },
+
+  /**
+   * Cancel an active generation job
+   */
+  cancelJob: (jobId, reason = '') => {
+    return api.post(`/admin/ai/jobs/${jobId}/cancel`, { reason }).then((r) => r.data);
+  },
+
+  /**
    * List AI generation staging drafts
    */
   getDrafts: (params = {}) => {

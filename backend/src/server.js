@@ -5,6 +5,7 @@ import { pool } from './config/db.js';
 import { verifySmtpConnection } from './utils/email.js';
 import { initScheduler } from './jobs/scheduler.js';
 import { startPaymentReconciliationCron } from './jobs/reconcilePayments.js';
+import { AiJobManager } from './services/ai/aiJobManager.js';
 
 const LISTEN_RETRIES = 15;
 const LISTEN_RETRY_MS = 400;
@@ -117,6 +118,10 @@ const start = async () => {
     initScheduler();
     // Initialize background payment reconciliation cron
     startPaymentReconciliationCron();
+    // Recover any interrupted AI generation jobs from prior server restarts
+    AiJobManager.recoverStaleJobs().catch((err) => {
+      console.warn('[AiJobManager] Stale jobs recovery notice:', err.message);
+    });
     // Enforce 4 marks and ensure question_bank exam_type exists for NEET / JEE separation
     pool.query(`
       ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS exam_type VARCHAR(50) DEFAULT 'NEET';
