@@ -177,6 +177,10 @@ export const updateTestSeries = asyncHandler(async (req, res) => {
   if ('planned_tests' in fields && !('test_count' in fields)) {
     fields.test_count = fields.planned_tests;
   }
+  const existingRes = fields.title !== undefined
+    ? await query('SELECT title FROM test_series WHERE id = $1', [id])
+    : null;
+
   const keys = Object.keys(fields);
   if (!keys.length) throw ApiError.badRequest('No fields to update');
   const set = keys.map((k, i) => `${k} = $${i + 1}`);
@@ -187,6 +191,16 @@ export const updateTestSeries = asyncHandler(async (req, res) => {
     values
   );
   if (!result.rowCount) throw ApiError.notFound('Test series not found');
+
+  if (existingRes?.rowCount && fields.title && existingRes.rows[0].title !== fields.title) {
+    await query(
+      `UPDATE test_packages
+       SET package_name = $1
+       WHERE LOWER(TRIM(package_name)) = LOWER(TRIM($2))`,
+      [String(fields.title).trim(), existingRes.rows[0].title]
+    ).catch(() => {});
+  }
+
   await delCache('cache:public_test_series:*').catch(() => {});
   res.json({ test_series: result.rows[0] });
 });
@@ -290,6 +304,9 @@ export const deleteTestSeries = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
   await withTransaction(async (client) => {
+    const existingSeries = await client.query('SELECT title FROM test_series WHERE id = $1', [id]);
+    const deletedTitle = existingSeries.rows[0]?.title || null;
+
     // Delete dependent references in join tables & enrollments to prevent foreign key errors
     await client.query('DELETE FROM test_series_tests WHERE series_id = $1', [id]);
     await client.query('DELETE FROM test_series_assessments WHERE test_series_id = $1', [id]);
@@ -300,6 +317,13 @@ export const deleteTestSeries = asyncHandler(async (req, res) => {
 
     const result = await client.query('DELETE FROM test_series WHERE id = $1 RETURNING id', [id]);
     if (!result.rowCount) throw ApiError.notFound('Test series not found');
+
+    if (deletedTitle) {
+      await client.query(
+        'DELETE FROM test_packages WHERE LOWER(TRIM(package_name)) = LOWER(TRIM($1))',
+        [deletedTitle]
+      ).catch(() => {});
+    }
   });
 
   await delCache('cache:public_test_series:*').catch(() => {});

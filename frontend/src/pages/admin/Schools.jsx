@@ -94,12 +94,15 @@ export default function Schools() {
     }
   }, [selectedLead]);
 
-  // Fetch assigned school packages when editing a school
+  // Fetch assigned school packages & latest admin test series when editing a school
   useEffect(() => {
     if (editingSchool?.id) {
       adminService.getSchoolPackages(editingSchool.id)
         .then((data) => setSchoolPackages(data.packages || []))
         .catch(() => setSchoolPackages([]));
+      adminService.listPackages()
+        .then((data) => setAvailablePackages(data.packages || []))
+        .catch(() => {});
     }
   }, [editingSchool]);
 
@@ -1474,7 +1477,7 @@ export default function Schools() {
               <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-3">
                 <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                   <Package className="h-4 w-4 text-blue-500" />
-                  <span>Assigned Test Packages ({schoolPackages.length})</span>
+                  <span>Assigned Test Series ({schoolPackages.length})</span>
                 </h4>
 
                 <div className="space-y-1.5">
@@ -1486,14 +1489,14 @@ export default function Schools() {
                           type="button"
                           onClick={() => handleRemovePackage(pkg.packageId)}
                           className="p-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded"
-                          title="Remove Package"
+                          title="Remove Test Series"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     ))
                   ) : (
-                    <p className="text-xs text-slate-400 italic">No specific packages assigned yet.</p>
+                    <p className="text-xs text-slate-400 italic">No test series assigned yet.</p>
                   )}
                 </div>
 
@@ -1503,7 +1506,7 @@ export default function Schools() {
                     onChange={(e) => setSelectedPackageToAssign(e.target.value)}
                     className="flex-1 rounded-xl border border-slate-300 bg-white dark:border-slate-800 dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-900 dark:text-white"
                   >
-                    <option value="">-- Select Test Package to Assign --</option>
+                    <option value="">-- Select Test Series to Assign --</option>
                     {availablePackages.map((p) => (
                       <option key={p.id} value={p.id}>{p.package_name || p.packageName || p.title}</option>
                     ))}
