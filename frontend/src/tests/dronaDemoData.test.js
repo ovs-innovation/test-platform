@@ -7,6 +7,7 @@ import {
   DRONA_RANKINGS,
   getFilteredDronaAnalytics,
   getFilteredDronaRankings,
+  isDronaDemoInstitution,
 } from '../data/dronaAcademyDemoData.js';
 
 describe('Drona Academy Demo Dataset & Performance Analyzer', () => {
@@ -97,5 +98,14 @@ describe('Drona Academy Demo Dataset & Performance Analyzer', () => {
     expect(DRONA_INSTITUTION.used_licenses).toBe(20);
     expect(DRONA_INSTITUTION.available_licenses).toBe(180);
     expect(DRONA_INSTITUTION.package_name).toBe('NEET Class 12 Personalised Test Series');
+  });
+
+  it('should identify Drona Academy strictly and return false for other institutions', () => {
+    expect(isDronaDemoInstitution({ code: 'DRON-2026', name: 'Drona Acadmy' })).toBe(true);
+    expect(isDronaDemoInstitution({ code: 'ABC-2026', name: 'ABC' })).toBe(false);
+    expect(isDronaDemoInstitution({ code: 'SS C-2026', name: 'SS Classes' })).toBe(false);
+    expect(isDronaDemoInstitution({ code: 'APEX-2026', name: 'Apex Scholars Academy' })).toBe(false);
+    expect(isDronaDemoInstitution(null, 28)).toBe(false);
+    expect(isDronaDemoInstitution(null, 'drona')).toBe(true);
   });
 });

@@ -13,9 +13,10 @@ import {
 } from 'lucide-react';
 import { CustomSelectDropdown } from '../../ui.jsx';
 import { institutionDashboardService } from '../../../lib/services.js';
-import { DRONA_RANKINGS, getFilteredDronaRankings, getDronaSummaryMetrics } from '../../../data/dronaAcademyDemoData.js';
+import { DRONA_RANKINGS, getFilteredDronaRankings, getDronaSummaryMetrics, isDronaDemoInstitution } from '../../../data/dronaAcademyDemoData.js';
 
 export default function RankingsTab({
+  institution = null,
   rankings = [],
   batches = [],
   students = [],
@@ -27,26 +28,31 @@ export default function RankingsTab({
   const safeStudents = Array.isArray(students) ? students : [];
   const safeTests = Array.isArray(availableTests) ? availableTests : [];
 
+  const resolveInstMeta = () => {
+    if (institution) return institution;
+    try {
+      const saved = localStorage.getItem('edvedum_active_institution') || localStorage.getItem('edvedum_active_school');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return null;
+  };
+  const activeInstMeta = resolveInstMeta();
+  const isDronaDemo = isDronaDemoInstitution(activeInstMeta, instId);
+
   const [selectedBatch, setSelectedBatch] = useState('All');
   const [selectedTest, setSelectedTest] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
   const [currentRankings, setCurrentRankings] = useState(
-    Array.isArray(rankings) && rankings.length > 0 ? rankings : DRONA_RANKINGS
+    Array.isArray(rankings) && rankings.length > 0 ? rankings : (isDronaDemo ? DRONA_RANKINGS : [])
   );
   const [currentSummary, setCurrentSummary] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const resolveInstId = () => {
     if (instId && !isNaN(Number(instId))) return Number(instId);
-    try {
-      const saved = localStorage.getItem('edvedum_active_institution') || localStorage.getItem('edvedum_active_school');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        const savedId = Number(parsed?.id || parsed?.institution_id);
-        if (savedId && !isNaN(savedId) && savedId > 0) return savedId;
-      }
-    } catch (e) {}
+    const savedId = Number(activeInstMeta?.id || activeInstMeta?.institution_id);
+    if (savedId && !isNaN(savedId) && savedId > 0) return savedId;
     return 1;
   };
   const activeInstId = resolveInstId();
@@ -55,10 +61,12 @@ export default function RankingsTab({
   useEffect(() => {
     if (Array.isArray(rankings) && rankings.length > 0) {
       setCurrentRankings(rankings);
-    } else {
+    } else if (isDronaDemo) {
       setCurrentRankings(DRONA_RANKINGS);
+    } else {
+      setCurrentRankings([]);
     }
-  }, [rankings]);
+  }, [rankings, isDronaDemo]);
 
   // Fetch rankings when filter parameters change
   const fetchFilteredRankings = async (testVal, batchVal) => {
@@ -75,20 +83,26 @@ export default function RankingsTab({
         } catch (_) {}
       }
 
-      if (res?.rankings && res.rankings.length > 0) {
+      if (res?.rankings && (res.rankings.length > 0 || !isDronaDemo)) {
         setCurrentRankings(res.rankings);
         if (res?.summary) {
           setCurrentSummary(res.summary);
         }
-      } else {
+      } else if (isDronaDemo) {
         const filtered = getFilteredDronaRankings(testVal, batchVal, searchQuery);
         setCurrentRankings(filtered);
         setCurrentSummary(getDronaSummaryMetrics());
+      } else {
+        setCurrentRankings([]);
       }
     } catch (err) {
-      const filtered = getFilteredDronaRankings(testVal, batchVal, searchQuery);
-      setCurrentRankings(filtered);
-      setCurrentSummary(getDronaSummaryMetrics());
+      if (isDronaDemo) {
+        const filtered = getFilteredDronaRankings(testVal, batchVal, searchQuery);
+        setCurrentRankings(filtered);
+        setCurrentSummary(getDronaSummaryMetrics());
+      } else {
+        setCurrentRankings([]);
+      }
     } finally {
       setLoading(false);
     }

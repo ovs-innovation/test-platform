@@ -897,3 +897,18 @@ export function getDronaSummaryMetrics() {
     ranked_cohort: 20,
   };
 }
+
+/**
+ * Returns true strictly when the active institution is Drona Academy demo account
+ * (code 'DRON-2026', name containing 'drona', or Drona demo identifier).
+ * All other partner institutions receive strictly their own database records.
+ */
+export function isDronaDemoInstitution(institution, instId = null) {
+  const code = String(institution?.code || institution?.schoolId || '').trim().toUpperCase();
+  const name = String(institution?.name || '').trim().toLowerCase();
+  const email = String(institution?.email || '').trim().toLowerCase();
+  if (code || name || email) {
+    return code === 'DRON-2026' || name.includes('drona') || email.includes('dronaacademy');
+  }
+  return String(instId || '').trim().toLowerCase() === 'drona';
+}

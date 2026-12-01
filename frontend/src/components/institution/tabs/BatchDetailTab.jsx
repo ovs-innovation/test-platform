@@ -26,15 +26,18 @@ import {
   DRONA_BATCHES,
   DRONA_STUDENTS,
   DRONA_TESTS,
+  isDronaDemoInstitution,
 } from '../../../data/dronaAcademyDemoData.js';
 
 export default function BatchDetailTab({
+  institution = null,
   instId,
   masterStudents = [],
   allTestSeries = [],
   allAvailableTests = [],
   isDarkMode = true,
 }) {
+  const isDronaDemo = isDronaDemoInstitution(institution, instId);
   const { batchId } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -84,7 +87,9 @@ export default function BatchDetailTab({
         institutionDashboardService.batchPerformance(instId, batchId).catch(() => null),
       ]);
 
-      const foundBatch = DRONA_BATCHES.find((b) => String(b.id) === String(batchId)) || DRONA_BATCHES[0];
+      const foundBatch = isDronaDemo
+        ? (DRONA_BATCHES.find((b) => String(b.id) === String(batchId)) || DRONA_BATCHES[0])
+        : null;
 
       if (detailRes?.batch) {
         setBatch(detailRes.batch);
@@ -95,38 +100,40 @@ export default function BatchDetailTab({
       if (Array.isArray(studentsRes?.students)) {
         setBatchStudents(studentsRes.students);
       } else {
-        const pool = masterStudents.length > 0 ? masterStudents : DRONA_STUDENTS;
+        const pool = masterStudents.length > 0 ? masterStudents : (isDronaDemo ? DRONA_STUDENTS : []);
         const targetStudents = pool.filter(
           (s) =>
             String(s.batch_id) === String(batchId) ||
             (batchId === '101' && String(s.batch_name).includes('Achievers')) ||
             (batchId === '102' && String(s.batch_name).includes('Super 30'))
         );
-        setBatchStudents(targetStudents.length > 0 ? targetStudents : pool.slice(0, 10));
+        setBatchStudents(isDronaDemo ? (targetStudents.length > 0 ? targetStudents : pool.slice(0, 10)) : targetStudents);
       }
 
-      if (testsRes?.tests && testsRes.tests.length > 0) {
+      if (testsRes?.tests && (testsRes.tests.length > 0 || !isDronaDemo)) {
         setBatchTests(testsRes.tests);
       } else {
-        setBatchTests(allAvailableTests.length > 0 ? allAvailableTests : DRONA_TESTS);
+        setBatchTests(allAvailableTests.length > 0 ? allAvailableTests : (isDronaDemo ? DRONA_TESTS : []));
       }
 
       if (perfRes?.performance) {
         setPerformance(perfRes.performance);
       } else {
         setPerformance({
-          avg_score: foundBatch?.average_score || 82.5,
-          highest_score: foundBatch?.highest_score || 95.1,
-          total_students: foundBatch?.student_count || 10,
-          active_students: foundBatch?.active_students || 10,
+          avg_score: foundBatch?.average_score || 0,
+          highest_score: foundBatch?.highest_score || 0,
+          total_students: foundBatch?.student_count || 0,
+          active_students: foundBatch?.active_students || 0,
         });
       }
     } catch (err) {
       console.warn('Batch detail fallback engaged:', err);
-      const foundBatch = DRONA_BATCHES.find((b) => String(b.id) === String(batchId)) || DRONA_BATCHES[0];
-      setBatch(foundBatch);
-      setBatchStudents(DRONA_STUDENTS.filter((s) => String(s.batch_id) === String(batchId)));
-      setBatchTests(DRONA_TESTS);
+      if (isDronaDemo) {
+        const foundBatch = DRONA_BATCHES.find((b) => String(b.id) === String(batchId)) || DRONA_BATCHES[0];
+        setBatch(foundBatch);
+        setBatchStudents(DRONA_STUDENTS.filter((s) => String(s.batch_id) === String(batchId)));
+        setBatchTests(DRONA_TESTS);
+      }
     } finally {
       setLoading(false);
     }

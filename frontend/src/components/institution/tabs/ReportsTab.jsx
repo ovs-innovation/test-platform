@@ -114,14 +114,12 @@ export default function ReportsTab({
             ).join('\n');
         } else {
           csv = 'Institutional Metric,Value\n' +
-            `Institution Name,"${institution?.name || 'Drona Acadmy'}"\n` +
-            `Institution Code,"${institution?.code || institution?.schoolId || 'DRON-2026'}"\n` +
-            `Active Subscription,"NEET Class 12 Personalised Test Series"\n` +
-            `Total Enrolled Students,${cohortStudents.length || 20}\n` +
-            `Total Active Batches,${cohortBatches.length || 2}\n` +
-            `Mean Institute Accuracy,82.9%\n` +
-            `Top Individual Mock Score,95.1% (685 / 720)\n` +
-            `Top All India Rank,#142 AIR\n` +
+            `Institution Name,"${institution?.name || 'Partner Institution'}"\n` +
+            `Institution Code,"${institution?.code || institution?.schoolId || `INST-${activeInstId}`}"\n` +
+            `Active Subscription,"${institution?.package_name || 'Standard AIETS Institutional Package'}"\n` +
+            `Total Enrolled Students,${cohortStudents.length}\n` +
+            `Total Active Batches,${cohortBatches.length}\n` +
+            `Mean Institute Accuracy,${overallSummary?.average_score ?? 0}%\n` +
             `Report Generation Timestamp,"${new Date().toISOString()}"\n`;
         }
 
@@ -129,8 +127,9 @@ export default function ReportsTab({
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         const cleanTitle = title.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        const cleanInst = (institution?.name || 'institution').toLowerCase().replace(/[^a-z0-9]+/g, '_');
         link.href = url;
-        link.setAttribute('download', `drona_academy_${cleanTitle}_${Date.now()}.csv`);
+        link.setAttribute('download', `${cleanInst}_${cleanTitle}_${Date.now()}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);

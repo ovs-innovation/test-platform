@@ -34,6 +34,7 @@ import {
   DRONA_ANALYTICS,
   DRONA_RANKINGS,
   DRONA_TESTS,
+  isDronaDemoInstitution,
 } from '../../data/dronaAcademyDemoData.js';
 
 export default function InstitutionDashboard() {
@@ -100,12 +101,17 @@ export default function InstitutionDashboard() {
   const loadDashboardData = async () => {
     try {
       const saved = localStorage.getItem('edvedum_active_institution') || localStorage.getItem('edvedum_active_school');
+      let savedProfile = null;
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          setProfile(parsed);
-          if (Array.isArray(parsed?.students) && parsed.students.length > 0) {
-            setStudents(parsed.students);
+          const parsedId = parsed?.id || parsed?.institution_id;
+          if (!parsedId || String(parsedId) === String(instId)) {
+            savedProfile = parsed;
+            setProfile(parsed);
+            if (isDronaDemoInstitution(parsed, instId) && Array.isArray(parsed?.students) && parsed.students.length > 0) {
+              setStudents(parsed.students);
+            }
           }
         } catch (_) {}
       }
@@ -140,7 +146,7 @@ export default function InstitutionDashboard() {
       }).catch(() => null);
 
       const analyticsPromise = institutionDashboardService.analytics(instId).then((analRes) => {
-        if (analRes?.analytics && analRes.analytics.total_attempts > 0) setAnalytics(analRes.analytics);
+        if (analRes?.analytics) setAnalytics(analRes.analytics);
         return analRes;
       }).catch(() => null);
 
@@ -154,10 +160,8 @@ export default function InstitutionDashboard() {
         institutionDashboardService.notifications(instId).catch(() => null),
       ]).then(([seriesRes, testsRes, ebooksRes, rankRes, invRes, notifRes]) => {
         if (seriesRes?.packages) setAvailableSeries(seriesRes.packages);
-        if (testsRes?.tests && testsRes.tests.length > 0) {
+        if (testsRes && Array.isArray(testsRes.tests)) {
           setAvailableTests(testsRes.tests);
-        } else {
-          setAvailableTests(DRONA_TESTS);
         }
         if (ebooksRes?.ebooks) {
           const uniqueMap = new Map();
@@ -166,10 +170,8 @@ export default function InstitutionDashboard() {
           }
           setAvailableEbooks(Array.from(uniqueMap.values()));
         }
-        if (rankRes?.rankings && rankRes.rankings.length > 0) {
+        if (rankRes && Array.isArray(rankRes.rankings)) {
           setRankings(rankRes.rankings);
-        } else {
-          setRankings(DRONA_RANKINGS);
         }
         if (invRes?.invoices) setInvoices(invRes.invoices);
         if (notifRes?.notifications) {
@@ -178,7 +180,7 @@ export default function InstitutionDashboard() {
         }
       });
 
-      const [profRes, studRes, batchRes, analRes] = await Promise.all([
+      const [profRes, studRes] = await Promise.all([
         profilePromise,
         studentsPromise,
         batchesPromise,
@@ -186,9 +188,12 @@ export default function InstitutionDashboard() {
         secondaryPromise,
       ]);
 
-      // Only populate offline Drona demo fallback if backend API is unreachable (not when a real institute has 0 enrolled students)
+      const resolvedInst = profRes?.profile || savedProfile;
+      const isDronaAccount = isDronaDemoInstitution(resolvedInst, instId);
       const apiReachable = Boolean(profRes?.profile) || Array.isArray(studRes?.students);
-      if (!apiReachable) {
+
+      // Show Drona demo dataset ONLY for Drona Academy when it has no DB rows or is offline
+      if (isDronaAccount && (!apiReachable || !studRes?.students?.length)) {
         setStudents((prev) => (prev && prev.length > 0 ? prev : DRONA_STUDENTS));
         setBatches((prev) => (prev && prev.length > 0 ? prev : DRONA_BATCHES));
         setAnalytics((prev) => (prev && prev.total_attempts > 0 ? prev : DRONA_ANALYTICS));
@@ -206,8 +211,8 @@ export default function InstitutionDashboard() {
             code,
             schoolId: code,
             total_licenses: existing.total_licenses || 200,
-            used_licenses: 20,
-            available_licenses: 180,
+            used_licenses: existing.used_licenses ?? 20,
+            available_licenses: Math.max(0, (existing.total_licenses || 200) - (existing.used_licenses ?? 20)),
             package_name: existing.package_name || 'NEET Class 12 Personalised Test Series',
             validity_date: existing.validity_date || 'Active Subscription',
             is_active: true,
@@ -216,21 +221,23 @@ export default function InstitutionDashboard() {
       }
     } catch (err) {
       console.warn('Backend API connection warning, retaining current session:', err);
-      setStudents(DRONA_STUDENTS);
-      setBatches(DRONA_BATCHES);
-      setAnalytics(DRONA_ANALYTICS);
-      setRankings(DRONA_RANKINGS);
-      setAvailableTests(DRONA_TESTS);
-      setProfile((prev) => ({
-        ...DRONA_INSTITUTION,
-        ...(prev || {}),
-        name: prev?.name || 'Drona Acadmy',
-        code: prev?.code || 'DRON-2026',
-        schoolId: prev?.schoolId || 'DRON-2026',
-        total_licenses: 200,
-        used_licenses: 20,
-        available_licenses: 180,
-      }));
+      if (isDronaDemoInstitution(profile, instId)) {
+        setStudents(DRONA_STUDENTS);
+        setBatches(DRONA_BATCHES);
+        setAnalytics(DRONA_ANALYTICS);
+        setRankings(DRONA_RANKINGS);
+        setAvailableTests(DRONA_TESTS);
+        setProfile((prev) => ({
+          ...DRONA_INSTITUTION,
+          ...(prev || {}),
+          name: prev?.name || 'Drona Acadmy',
+          code: prev?.code || 'DRON-2026',
+          schoolId: prev?.schoolId || 'DRON-2026',
+          total_licenses: 200,
+          used_licenses: 20,
+          available_licenses: 180,
+        }));
+      }
     } finally {
       setLoading(false);
     }
@@ -244,6 +251,10 @@ export default function InstitutionDashboard() {
       loadDashboardData();
       return res;
     } catch (err) {
+      if (!isDronaDemoInstitution(profile, instId)) {
+        toast.error(err?.response?.data?.message || err?.message || 'Failed to enroll student');
+        throw err;
+      }
       const targetBatch = batches.find((b) => String(b.id) === String(studentData.batch_id)) || batches[0] || DRONA_BATCHES[0];
       const newSt = {
         id: Date.now(),
@@ -518,26 +529,43 @@ export default function InstitutionDashboard() {
     } catch (_) {}
   };
 
-  const effectiveStudents = studentsLoaded ? students : (students.length > 0 ? students : DRONA_STUDENTS);
-  const effectiveBatches = batchesLoaded ? batches : (batches.length > 0 ? batches : DRONA_BATCHES);
-  const effectiveAnalytics = (analytics && analytics.total_attempts > 0) ? analytics : DRONA_ANALYTICS;
-  const effectiveRankings = rankings.length > 0 ? rankings : DRONA_RANKINGS;
-  const effectiveTests = availableTests.length > 0 ? availableTests : DRONA_TESTS;
+  const isDronaDemo = isDronaDemoInstitution(profile, instId);
+
+  const effectiveStudents = isDronaDemo
+    ? (studentsLoaded ? students : (students.length > 0 ? students : DRONA_STUDENTS))
+    : students;
+  const effectiveBatches = isDronaDemo
+    ? (batchesLoaded ? batches : (batches.length > 0 ? batches : DRONA_BATCHES))
+    : batches;
+  const effectiveAnalytics = isDronaDemo
+    ? ((analytics && analytics.total_attempts > 0) ? analytics : DRONA_ANALYTICS)
+    : (analytics || { total_students: students.length, total_attempts: 0, average_score: 0, subject_performance: [] });
+  const effectiveRankings = isDronaDemo
+    ? (rankings.length > 0 ? rankings : DRONA_RANKINGS)
+    : rankings;
+  const effectiveTests = isDronaDemo
+    ? (availableTests.length > 0 ? availableTests : DRONA_TESTS)
+    : availableTests;
   const resolvedUsedLicenses = profile?.used_licenses !== undefined
     ? Number(profile.used_licenses)
-    : (studentsLoaded ? students.length : 20);
+    : (studentsLoaded || !isDronaDemo ? students.length : 20);
   const resolvedTotalLicenses = profile?.total_licenses || 200;
+  const baseProfile = isDronaDemo ? { ...DRONA_INSTITUTION, ...(profile || {}) } : (profile || {});
+  const resolvedName = baseProfile?.name || (isDronaDemo ? 'Drona Acadmy' : 'Partner Institution');
+  const resolvedCode = baseProfile?.code || baseProfile?.schoolId || (isDronaDemo ? 'DRON-2026' : `INST-${instId}`);
   const effectiveProfile = {
-    ...DRONA_INSTITUTION,
-    ...(profile || {}),
-    name: profile?.name || 'Drona Acadmy',
-    code: profile?.code || profile?.schoolId || 'DRON-2026',
-    schoolId: profile?.schoolId || profile?.code || 'DRON-2026',
+    ...baseProfile,
+    id: baseProfile?.id || instId,
+    name: resolvedName,
+    code: resolvedCode,
+    schoolId: baseProfile?.schoolId || resolvedCode,
+    logoBadge: baseProfile?.logoBadge || baseProfile?.logo_badge || resolvedName.trim().substring(0, 3).toUpperCase(),
+    logo_url: baseProfile?.logo_url || '',
     total_licenses: resolvedTotalLicenses,
     used_licenses: resolvedUsedLicenses,
     available_licenses: Math.max(0, resolvedTotalLicenses - resolvedUsedLicenses),
-    package_name: profile?.package_name || 'NEET Class 12 Personalised Test Series',
-    validity_date: profile?.validity_date || 'Active Subscription',
+    package_name: baseProfile?.package_name || (isDronaDemo ? 'NEET Class 12 Personalised Test Series' : null),
+    validity_date: baseProfile?.valid_until || baseProfile?.validity_date || 'Active Subscription',
   };
 
   const outletContext = {
@@ -597,7 +625,7 @@ export default function InstitutionDashboard() {
 
   return (
     <InstitutionPortalLayout
-      institutionData={profile}
+      institutionData={effectiveProfile}
       unreadNotificationsCount={unreadCount}
       notifications={notifications}
       onMarkNotificationRead={handleMarkNotificationRead}
@@ -834,6 +862,7 @@ export function InstAnalyticsTabWrapper() {
   const ctx = useOutletContext();
   return (
     <AnalyticsTab
+      institution={ctx.profile || ctx.institution}
       analytics={ctx.analytics}
       rankings={ctx.rankings}
       batches={ctx.batches}
@@ -848,6 +877,7 @@ export function InstRankingsTabWrapper() {
   const ctx = useOutletContext();
   return (
     <RankingsTab
+      institution={ctx.profile || ctx.institution}
       rankings={ctx.rankings}
       batches={ctx.batches}
       students={ctx.students}
@@ -951,6 +981,7 @@ export function InstBatchDetailTabWrapper() {
   const ctx = useOutletContext();
   return (
     <BatchDetailTab
+      institution={ctx.profile || ctx.institution}
       instId={ctx.instId || ctx.profile?.id || ctx.institution?.id || 1}
       masterStudents={ctx.students}
       allTestSeries={ctx.availableSeries}
