@@ -94,7 +94,8 @@ const parseOptions = (value) => {
 import { resolveStandardChapter } from './chapterResolver.js';
 
 export const normalizeQuestionBankPayload = (payload = {}) => {
-    const questionType = payload.question_type || 'mcq';
+    const rawType = String(payload.question_type || 'mcq').trim().toLowerCase().replace(/-/g, '_');
+    const questionType = rawType || 'mcq';
     const isIntegerType = questionType === 'integer' || questionType === 'numerical' || questionType === 'numeric';
     const singleValue = payload.correct_index ?? payload.correct_option ?? payload.correctOption ?? null;
 

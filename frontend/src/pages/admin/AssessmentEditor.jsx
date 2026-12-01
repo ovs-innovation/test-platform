@@ -42,7 +42,7 @@ const ASSERTION_REASON_OPTIONS = [
 ];
 
 export const isSingleChoiceType = (type) =>
-  type === 'mcq' || type === 'single_choice' || type === 'single_correct';
+  type === 'mcq' || type === 'single_choice' || type === 'single_correct' || type === 'match_the_following';
 
 export const isMultiChoiceType = (type) =>
   type === 'multi_select' || type === 'multiple_choice' || type === 'multiple_correct';
@@ -55,7 +55,8 @@ const QUESTION_TYPES = [
   { id: 'multi_select', label: 'Multiple correct MCQ', aliases: ['multi_select', 'multiple_choice', 'multiple_correct'] },
   { id: 'integer', label: 'Integer type', aliases: ['integer'] },
   { id: 'numerical', label: 'Numerical answer type', aliases: ['numerical'] },
-  { id: 'assertion_reason', label: 'Assertion-reason type', aliases: ['assertion_reason'] },
+  { id: 'assertion_reason', label: 'Assertion-reason type', aliases: ['assertion_reason', 'assertion-reason'] },
+  { id: 'match_the_following', label: 'Match the following', aliases: ['match_the_following', 'match-the-following'] },
   { id: 'coding', label: 'Coding', aliases: ['coding'] },
   { id: 'subjective', label: 'Subjective', aliases: ['subjective'] },
 ];

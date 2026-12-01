@@ -309,7 +309,7 @@ const optionsSchema = z
 const questionBaseSchema = z.object({
   question_text: z.string().trim().min(3),
   question_type: z
-    .enum(['mcq', 'single_choice', 'multi_select', 'integer', 'numerical', 'assertion_reason', 'coding', 'subjective'])
+    .enum(['mcq', 'single_choice', 'multi_select', 'integer', 'numerical', 'assertion_reason', 'match_the_following', 'coding', 'subjective'])
     .default('mcq'),
   section_id: z.number().int().positive().nullable().optional(),
   options: optionsSchema.nullable().optional(),
@@ -343,8 +343,8 @@ const questionBaseSchema = z.object({
 });
 
 export const questionSchema = questionBaseSchema.superRefine((data, ctx) => {
-  if (data.question_type === 'mcq' || data.question_type === 'single_choice' || data.question_type === 'assertion_reason') {
-    if ((data.question_type === 'mcq' || data.question_type === 'single_choice') && (!data.options || data.options.length < 2)) {
+  if (data.question_type === 'mcq' || data.question_type === 'single_choice' || data.question_type === 'assertion_reason' || data.question_type === 'match_the_following') {
+    if ((data.question_type === 'mcq' || data.question_type === 'single_choice' || data.question_type === 'match_the_following') && (!data.options || data.options.length < 2)) {
       ctx.addIssue({ code: 'custom', message: 'MCQ requires at least 2 options', path: ['options'] });
     }
     if (data.correct_index === undefined || (data.options && data.correct_index >= data.options.length)) {
@@ -368,7 +368,7 @@ export const questionSchema = questionBaseSchema.superRefine((data, ctx) => {
 });
 
 export const questionUpdateSchema = questionBaseSchema.partial().superRefine((data, ctx) => {
-  if (data.question_type === 'mcq' || data.question_type === 'single_choice' || data.question_type === 'assertion_reason') {
+  if (data.question_type === 'mcq' || data.question_type === 'single_choice' || data.question_type === 'assertion_reason' || data.question_type === 'match_the_following') {
     if (data.options !== undefined && (!data.options || data.options.length < 2)) {
       ctx.addIssue({ code: 'custom', message: 'MCQ requires at least 2 options', path: ['options'] });
     }

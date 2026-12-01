@@ -3605,6 +3605,7 @@ export default function AdminQuestionBank() {
                     numerical: 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/15 border-cyan-500/30',
                     multi_select: 'text-purple-700 dark:text-purple-300 bg-purple-500/15 border-purple-500/30',
                     assertion_reason: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+                    match_the_following: 'text-teal-700 dark:text-teal-300 bg-teal-500/15 border-teal-500/30',
                     coding: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
                     subjective: 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border-rose-500/30',
                   };
@@ -3618,6 +3619,7 @@ export default function AdminQuestionBank() {
                     integer: 'Integer',
                     numerical: 'Numerical',
                     assertion_reason: 'Assertion-Reason',
+                    match_the_following: 'Match Following',
                     coding: 'Coding',
                     subjective: 'Subjective',
                   };
@@ -3759,6 +3761,7 @@ export default function AdminQuestionBank() {
                   { value: 'integer', label: 'Integer type' },
                   { value: 'numerical', label: 'Numerical answer type' },
                   { value: 'assertion_reason', label: 'Assertion-reason type' },
+                  { value: 'match_the_following', label: 'Match the following' },
                   { value: 'coding', label: 'Coding' },
                   { value: 'subjective', label: 'Subjective' },
                 ]}
@@ -3902,7 +3905,7 @@ export default function AdminQuestionBank() {
             </div>
           )}
 
-          {(form.question_type === 'mcq' || form.question_type === 'single_choice' || form.question_type === 'multi_select' || form.question_type === 'assertion_reason') && (() => {
+          {(form.question_type === 'mcq' || form.question_type === 'single_choice' || form.question_type === 'multi_select' || form.question_type === 'assertion_reason' || form.question_type === 'match_the_following') && (() => {
             const isMulti = form.question_type === 'multi_select';
             const optsList = Array.isArray(form.options) ? form.options : [];
             const OPT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];

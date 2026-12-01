@@ -1549,7 +1549,7 @@ export default function ExamScreen({ isSimulator = false }) {
               );
             })()}
 
-            {(!isMultiSelectQuestion(q) && (q.question_type === 'mcq' || q.question_type === 'single_choice')) && (
+            {(!isMultiSelectQuestion(q) && (q.question_type === 'mcq' || q.question_type === 'single_choice' || q.question_type === 'match_the_following')) && (
               <div className="mt-5 space-y-2">
                 {(displayOptions || []).map((opt, idx) => {
                   const optText = typeof opt === 'object' ? (opt.text ?? '') : String(opt ?? '');

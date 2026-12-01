@@ -248,7 +248,7 @@ export default function ResultPage() {
     return solutions.map((q, idx) => {
       const isMulti = isMultiSelectQuestion(q);
       let isAttempted = false;
-      if (isMulti || ['mcq', 'single_choice', 'multi_select', 'assertion_reason'].includes(q.question_type)) {
+      if (isMulti || ['mcq', 'single_choice', 'multi_select', 'assertion_reason', 'match_the_following'].includes(q.question_type)) {
         isAttempted = isMulti
           ? (Array.isArray(q.your_answer) && q.your_answer.length > 0)
           : (q.your_answer !== null && q.your_answer !== undefined);
@@ -492,7 +492,7 @@ export default function ResultPage() {
 
       // Classify attempts
       const isMulti = isMultiSelectQuestion(q);
-      if (isMulti || ['mcq', 'single_choice', 'multi_select', 'assertion_reason'].includes(q.question_type)) {
+      if (isMulti || ['mcq', 'single_choice', 'multi_select', 'assertion_reason', 'match_the_following'].includes(q.question_type)) {
         const isAttempted = isMulti
           ? (Array.isArray(q.your_answer) && q.your_answer.length > 0)
           : (q.your_answer !== null && q.your_answer !== undefined);
@@ -571,7 +571,7 @@ export default function ResultPage() {
 
       const isMulti = isMultiSelectQuestion(q);
       let isAttempted = false;
-      if (isMulti || ['mcq', 'single_choice', 'multi_select', 'assertion_reason'].includes(q.question_type)) {
+      if (isMulti || ['mcq', 'single_choice', 'multi_select', 'assertion_reason', 'match_the_following'].includes(q.question_type)) {
         isAttempted = isMulti
           ? (Array.isArray(q.your_answer) && q.your_answer.length > 0)
           : (q.your_answer !== null && q.your_answer !== undefined);
@@ -641,7 +641,7 @@ export default function ResultPage() {
     const isQAttempted = (q) => {
       if (!q) return false;
       if (isMultiSelectQuestion(q)) return Array.isArray(q.your_answer) && q.your_answer.length > 0;
-      if (['mcq', 'single_choice', 'assertion_reason'].includes(q.question_type)) return q.your_answer !== null && q.your_answer !== undefined;
+      if (['mcq', 'single_choice', 'assertion_reason', 'match_the_following'].includes(q.question_type)) return q.your_answer !== null && q.your_answer !== undefined;
       if (['integer', 'numerical'].includes(q.question_type)) return q.your_answer !== null && q.your_answer !== undefined && q.your_answer !== '';
       return q.your_answer !== null && q.your_answer !== undefined;
     };

@@ -69,7 +69,7 @@ const sanitizeQuestion = (q) => {
     chapter: q.chapter || null,
     translations: q.translations || {},
   };
-  if (q.question_type === 'mcq' || q.question_type === 'single_choice' || q.question_type === 'multi_select' || q.question_type === 'assertion_reason' || !q.question_type) {
+  if (q.question_type === 'mcq' || q.question_type === 'single_choice' || q.question_type === 'multi_select' || q.question_type === 'assertion_reason' || q.question_type === 'match_the_following' || !q.question_type) {
     return { ...base, options: cleanOpts };
   }
   if (q.question_type === 'coding') {
@@ -181,7 +181,7 @@ const finalizeAttempt = async (attemptId, status = 'submitted') => {
             wrongCount += 1;
             if (negEnabled) marksObtained -= negPenalty;
           }
-        } else if (type === 'mcq' || type === 'single_choice' || type === 'assertion_reason') {
+        } else if (type === 'mcq' || type === 'single_choice' || type === 'assertion_reason' || type === 'match_the_following') {
           const sel = ans?.selected_index;
           if (sel === undefined || sel === null) unattemptedCount += 1;
           else if (sel === q.correct_index) {
@@ -1009,7 +1009,7 @@ export const getAttemptResult = asyncHandler(async (req, res) => {
       } else {
         questionMarksObtained = negEnabled ? -negPenalty : 0;
       }
-    } else if (q.question_type === 'mcq' || q.question_type === 'single_choice' || q.question_type === 'assertion_reason') {
+    } else if (q.question_type === 'mcq' || q.question_type === 'single_choice' || q.question_type === 'assertion_reason' || q.question_type === 'match_the_following') {
       yourAnswer = ans?.selected_index;
       correct = yourAnswer === q.correct_index;
       if (yourAnswer === undefined || yourAnswer === null) {

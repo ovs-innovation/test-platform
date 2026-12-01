@@ -46,7 +46,7 @@ export const sanitizeQuestion = (q) => {
     chapter: q.chapter || null,
     translations: q.translations || {},
   };
-  if (q.question_type === 'mcq' || q.question_type === 'single_choice' || q.question_type === 'multi_select' || q.question_type === 'assertion_reason' || !q.question_type) {
+  if (q.question_type === 'mcq' || q.question_type === 'single_choice' || q.question_type === 'multi_select' || q.question_type === 'assertion_reason' || q.question_type === 'match_the_following' || !q.question_type) {
     return { ...base, options: cleanOpts };
   }
   if (q.question_type === 'coding') {
