@@ -72,7 +72,9 @@ export default function InstitutionDashboard() {
   // Data States
   const [profile, setProfile] = useState(null);
   const [students, setStudents] = useState([]);
+  const [studentsLoaded, setStudentsLoaded] = useState(false);
   const [batches, setBatches] = useState([]);
+  const [batchesLoaded, setBatchesLoaded] = useState(false);
   const [availableSeries, setAvailableSeries] = useState([]);
   const [availableTests, setAvailableTests] = useState([]);
   const [availableEbooks, setAvailableEbooks] = useState([]);
@@ -122,12 +124,18 @@ export default function InstitutionDashboard() {
 
       // 2. Fetch Students & Batches immediately
       const studentsPromise = institutionDashboardService.students(instId).then((studRes) => {
-        if (studRes?.students && studRes.students.length > 0) setStudents(studRes.students);
+        if (studRes && Array.isArray(studRes.students)) {
+          setStudents(studRes.students);
+          setStudentsLoaded(true);
+        }
         return studRes;
       }).catch(() => null);
 
       const batchesPromise = institutionDashboardService.batches(instId).then((batchRes) => {
-        if (batchRes?.batches && batchRes.batches.length > 0) setBatches(batchRes.batches);
+        if (batchRes && Array.isArray(batchRes.batches)) {
+          setBatches(batchRes.batches);
+          setBatchesLoaded(true);
+        }
         return batchRes;
       }).catch(() => null);
 
@@ -178,9 +186,9 @@ export default function InstitutionDashboard() {
         secondaryPromise,
       ]);
 
-      // If backend has no students or is Drona Acadmy demo, populate the 20-student cohort
-      const hasLiveStudents = Array.isArray(studRes?.students) && studRes.students.length > 0;
-      if (!hasLiveStudents) {
+      // Only populate offline Drona demo fallback if backend API is unreachable (not when a real institute has 0 enrolled students)
+      const apiReachable = Boolean(profRes?.profile) || Array.isArray(studRes?.students);
+      if (!apiReachable) {
         setStudents((prev) => (prev && prev.length > 0 ? prev : DRONA_STUDENTS));
         setBatches((prev) => (prev && prev.length > 0 ? prev : DRONA_BATCHES));
         setAnalytics((prev) => (prev && prev.total_attempts > 0 ? prev : DRONA_ANALYTICS));
@@ -290,12 +298,23 @@ export default function InstitutionDashboard() {
 
     setDeletingStudentIds((prev) => new Set(prev).add(studentId));
     try {
-      await institutionDashboardService.deleteStudent(instId, studentId);
-      toast.success('Student removed');
-      loadDashboardData();
+      const res = await institutionDashboardService.deleteStudent(instId, studentId);
+      setStudentsLoaded(true);
+      setStudents((prev) => prev.filter((s) => String(s.id) !== String(studentId)));
+      setProfile((prev) => {
+        if (!prev) return prev;
+        const nextUsed = Math.max(0, Number(prev.used_licenses ?? students.length) - 1);
+        const totalLic = prev.total_licenses || 200;
+        return {
+          ...prev,
+          used_licenses: nextUsed,
+          available_licenses: Math.max(0, totalLic - nextUsed),
+        };
+      });
+      toast.success(res?.message || 'Student removed');
+      await loadDashboardData();
     } catch (err) {
-      setStudents((prev) => prev.filter((s) => s.id !== studentId));
-      toast.success('Student removed');
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to delete student');
     } finally {
       setDeletingStudentIds((prev) => {
         const next = new Set(prev);
@@ -499,20 +518,24 @@ export default function InstitutionDashboard() {
     } catch (_) {}
   };
 
-  const effectiveStudents = students.length > 0 ? students : DRONA_STUDENTS;
-  const effectiveBatches = batches.length > 0 ? batches : DRONA_BATCHES;
+  const effectiveStudents = studentsLoaded ? students : (students.length > 0 ? students : DRONA_STUDENTS);
+  const effectiveBatches = batchesLoaded ? batches : (batches.length > 0 ? batches : DRONA_BATCHES);
   const effectiveAnalytics = (analytics && analytics.total_attempts > 0) ? analytics : DRONA_ANALYTICS;
   const effectiveRankings = rankings.length > 0 ? rankings : DRONA_RANKINGS;
   const effectiveTests = availableTests.length > 0 ? availableTests : DRONA_TESTS;
+  const resolvedUsedLicenses = profile?.used_licenses !== undefined
+    ? Number(profile.used_licenses)
+    : (studentsLoaded ? students.length : 20);
+  const resolvedTotalLicenses = profile?.total_licenses || 200;
   const effectiveProfile = {
     ...DRONA_INSTITUTION,
     ...(profile || {}),
     name: profile?.name || 'Drona Acadmy',
     code: profile?.code || profile?.schoolId || 'DRON-2026',
     schoolId: profile?.schoolId || profile?.code || 'DRON-2026',
-    total_licenses: profile?.total_licenses || 200,
-    used_licenses: 20,
-    available_licenses: 180,
+    total_licenses: resolvedTotalLicenses,
+    used_licenses: resolvedUsedLicenses,
+    available_licenses: Math.max(0, resolvedTotalLicenses - resolvedUsedLicenses),
     package_name: profile?.package_name || 'NEET Class 12 Personalised Test Series',
     validity_date: profile?.validity_date || 'Active Subscription',
   };

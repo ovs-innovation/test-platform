@@ -292,22 +292,34 @@ export const toggleBlockInstitutionStudent = asyncHandler(async (req, res) => {
 export const deleteInstitutionStudent = asyncHandler(async (req, res) => {
   const instId = req.institution_id;
   const { student_id } = req.params;
+  const targetId = Number(student_id);
+
+  if (!targetId || Number.isNaN(targetId)) {
+    throw ApiError.badRequest('Invalid student ID');
+  }
 
   const result = await withTransaction(async (client) => {
     const delRes = await client.query(
-      `DELETE FROM users WHERE id = $1 AND institution_id = $2 RETURNING id`,
-      [Number(student_id), instId]
+      `DELETE FROM users WHERE id = $1 AND institution_id = $2 AND role = 'candidate' RETURNING id`,
+      [targetId, instId]
     );
     if (delRes.rowCount > 0) {
-      await client.query('UPDATE institutions SET used_licenses = GREATEST(0, used_licenses - 1) WHERE id = $1', [instId]);
+      await client.query(
+        `UPDATE institutions
+         SET used_licenses = (SELECT COUNT(*)::int FROM users WHERE institution_id = $1 AND role = 'candidate')
+         WHERE id = $1`,
+        [instId]
+      );
     }
     return delRes;
   });
 
   if (result.rowCount === 0) {
-    return res.json({ success: true, message: 'Student removed or already deleted.', id: student_id });
+    throw ApiError.notFound('Student not found in this institution');
   }
-  res.json({ success: true, message: 'Student deleted successfully and licence freed.', id: student_id });
+
+  await invalidateUserAuthCache(targetId).catch(() => {});
+  res.json({ success: true, message: 'Student deleted successfully and licence freed.', id: targetId });
 });
 
 export const moveStudentsBatch = asyncHandler(async (req, res) => {

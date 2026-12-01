@@ -92,7 +92,7 @@ export default function BatchDetailTab({
         setBatch(foundBatch);
       }
 
-      if (studentsRes?.students && studentsRes.students.length > 0) {
+      if (Array.isArray(studentsRes?.students)) {
         setBatchStudents(studentsRes.students);
       } else {
         const pool = masterStudents.length > 0 ? masterStudents : DRONA_STUDENTS;

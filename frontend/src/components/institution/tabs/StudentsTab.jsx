@@ -183,6 +183,9 @@ export default function StudentsTab({
 
   // Paginated slice
   const totalPages = Math.ceil(filteredStudents.length / itemsPerPage) || 1;
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
   const paginatedStudents = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
     return filteredStudents.slice(start, start + itemsPerPage);
