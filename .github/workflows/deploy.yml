@@ -361,6 +361,39 @@ jobs:
               fi
             done
 
+            # Sync Cloudinary object storage credentials if provided in GitHub Secrets (retain existing VPS values otherwise)
+            TARGET_CLOUD_NAME="${{ secrets.CLOUDINARY_CLOUD_NAME }}"
+            TARGET_CLOUD_KEY="${{ secrets.CLOUDINARY_API_KEY }}"
+            TARGET_CLOUD_SECRET="${{ secrets.CLOUDINARY_API_SECRET }}"
+            TARGET_CLOUD_URL="${{ secrets.CLOUDINARY_URL }}"
+            if [ -n "$TARGET_CLOUD_NAME" ] && [ -n "$TARGET_CLOUD_KEY" ] && [ -n "$TARGET_CLOUD_SECRET" ]; then
+              for TARGET_ENV in "backend/.env" ".env"; do
+                if [ -f "$TARGET_ENV" ]; then
+                  sed -i '/^CLOUDINARY_CLOUD_NAME=/d' "$TARGET_ENV" 2>/dev/null || true
+                  sed -i '/^CLOUDINARY_API_KEY=/d' "$TARGET_ENV" 2>/dev/null || true
+                  sed -i '/^CLOUDINARY_API_SECRET=/d' "$TARGET_ENV" 2>/dev/null || true
+                  echo "CLOUDINARY_CLOUD_NAME=${TARGET_CLOUD_NAME}" >> "$TARGET_ENV"
+                  echo "CLOUDINARY_API_KEY=${TARGET_CLOUD_KEY}" >> "$TARGET_ENV"
+                  echo "CLOUDINARY_API_SECRET=${TARGET_CLOUD_SECRET}" >> "$TARGET_ENV"
+                  if [ -n "$TARGET_CLOUD_URL" ]; then
+                    sed -i '/^CLOUDINARY_URL=/d' "$TARGET_ENV" 2>/dev/null || true
+                    echo "CLOUDINARY_URL=${TARGET_CLOUD_URL}" >> "$TARGET_ENV"
+                  fi
+                  log "Synced Cloudinary credentials in $TARGET_ENV on VPS"
+                fi
+              done
+            else
+              # Ensure any existing Cloudinary lines in backend/.env are preserved into root .env too
+              if [ -f "backend/.env" ] && grep -q "^CLOUDINARY_CLOUD_NAME=" "backend/.env" && [ -f ".env" ]; then
+                for CKEY in CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET CLOUDINARY_URL; do
+                  if ! grep -q "^${CKEY}=" ".env" && grep -q "^${CKEY}=" "backend/.env"; then
+                    grep "^${CKEY}=" "backend/.env" >> ".env"
+                  fi
+                done
+              fi
+              log "Cloudinary secrets not passed in CI/CD; retaining existing VPS Cloudinary/persistent volume configuration."
+            fi
+
             # Rollback helper function
             execute_rollback() {
               log "CRITICAL FAILURE OCCURRED! Diagnostics:"
@@ -495,6 +528,8 @@ jobs:
             log "Executing database migrations and clearing server cache..."
             docker compose exec -T backend node src/db/migrate.js || true
             docker compose exec -T redis redis-cli flushall || true
+            log "Verifying persistence storage & Cloudinary configuration inside running backend container..."
+            docker compose exec -T backend node -e "const fs = require('fs'); const hasCloud = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET); fs.mkdirSync('/app/uploads/question_images', { recursive: true }); console.log('Persistence check: cloudinary=' + hasCloud + ', uploads_dir_writable=' + fs.existsSync('/app/uploads/question_images'));" || true
 
             # Restart frontend container to refresh Docker internal DNS mapping
             log "Restarting frontend container to refresh Docker internal DNS resolver..."

@@ -3,6 +3,13 @@ import { persistentCache } from './persistentCache.js';
 
 const cache = new Map();
 const inFlight = new Map();
+let qbMutationEpoch = 0;
+
+export const getQbMutationEpoch = () => qbMutationEpoch;
+export const bumpQbMutationEpoch = () => {
+  qbMutationEpoch += 1;
+  return qbMutationEpoch;
+};
 
 export const clearCache = (key) => {
   if (key) {
@@ -353,12 +360,13 @@ export const questionBankService = {
   },
   byCategory: async (category, extraParams = {}, forceRefresh = false) => {
     const key = getQbCacheKey(category, extraParams);
+    const requestEpoch = qbMutationEpoch;
     if (forceRefresh) {
       await persistentCache.delete(key);
       clearCache(key);
     }
 
-    if (inFlight.has(key)) {
+    if (inFlight.has(key) && !forceRefresh) {
       return inFlight.get(key);
     }
 
@@ -372,7 +380,8 @@ export const questionBankService = {
       })
       .then((r) => {
         const questions = r.data.questions || [];
-        if (questions.length > 0) {
+        // Guard against stale in-flight fetches started before an admin edit/upload
+        if (questions.length > 0 && requestEpoch === qbMutationEpoch) {
           persistentCache.set(key, questions, 300000);
         }
         return questions;
@@ -392,11 +401,14 @@ export const questionBankService = {
     return promise;
   },
   clearQuestionBankCache: async () => {
+    bumpQbMutationEpoch();
     await persistentCache.delete('qb');
     clearCache('qb');
     clearCache();
   },
+  audit: (id) => api.get(`/question-bank/${id}/audit`).then((r) => r.data),
   create: async (data) => {
+    bumpQbMutationEpoch();
     const res = await api.post('/question-bank', data);
     await persistentCache.delete('qb');
     clearCache('qb');
@@ -404,6 +416,7 @@ export const questionBankService = {
     return res.data.question;
   },
   update: async (id, data) => {
+    bumpQbMutationEpoch();
     const res = await api.put(`/question-bank/${id}`, data);
     const updated = res.data.question;
     if (updated?.id) {
@@ -415,6 +428,7 @@ export const questionBankService = {
     return updated;
   },
   updateStatus: async (id, status) => {
+    bumpQbMutationEpoch();
     const res = await api.patch(`/question-bank/${id}/status`, { status });
     await persistentCache.updateQuestionItem(id, {
       status,
@@ -427,6 +441,7 @@ export const questionBankService = {
     return res.data;
   },
   remove: async (id) => {
+    bumpQbMutationEpoch();
     const res = await api.delete(`/question-bank/${id}`);
     await persistentCache.delete('qb');
     clearCache('qb');
@@ -434,6 +449,7 @@ export const questionBankService = {
     return res.data;
   },
   delete: async (id) => {
+    bumpQbMutationEpoch();
     const res = await api.delete(`/question-bank/${id}`);
     await persistentCache.delete('qb');
     clearCache('qb');
@@ -441,6 +457,7 @@ export const questionBankService = {
     return res.data;
   },
   deleteAll: async (category, scope = 'category', examType) => {
+    bumpQbMutationEpoch();
     clearCache('qb');
     clearCache();
     await persistentCache.clear();
@@ -452,14 +469,21 @@ export const questionBankService = {
   import: (bankId, assessmentId, section_id) =>
     api.post(`/question-bank/${bankId}/import/${assessmentId}`, { section_id }).then((r) => r.data.question),
   uploadPdf: (data, config = {}) => {
+    bumpQbMutationEpoch();
     clearCache('qb');
     clearCache();
     return api.post('/question-bank/upload-pdf', data, { timeout: 900000, ...config }).then((r) => r.data);
   },
-  bulkUpload: (csv, default_category, exam_type) => {
+  bulkUpload: (csv, default_category, exam_type, authorize_overwrite_manual = false) => {
+    bumpQbMutationEpoch();
     clearCache('qb');
     clearCache();
-    return api.post('/question-bank/bulk', { csv, default_category, ...(exam_type ? { exam_type } : {}) }).then((r) => r.data);
+    return api.post('/question-bank/bulk', {
+      csv,
+      default_category,
+      ...(exam_type ? { exam_type } : {}),
+      authorize_overwrite_manual,
+    }).then((r) => r.data);
   },
   bulkImportToAssessment: (assessmentId, data) =>
     api.post(`/question-bank/bulk-import/${assessmentId}`, data).then((r) => r.data),
@@ -483,10 +507,21 @@ export const sectionService = {
 };
 
 export const questionService = {
-  create: (assessmentId, data) =>
-    api.post(`/assessments/${assessmentId}/questions`, data).then((r) => r.data.question),
-  update: (id, data) => api.put(`/questions/${id}`, data).then((r) => r.data.question),
-  remove: (id) => api.delete(`/questions/${id}`).then((r) => r.data),
+  audit: (id) => api.get(`/questions/${id}/audit`).then((r) => r.data),
+  create: (assessmentId, data) => {
+    bumpQbMutationEpoch();
+    return api.post(`/assessments/${assessmentId}/questions`, data).then((r) => r.data.question);
+  },
+  update: (id, data) => {
+    bumpQbMutationEpoch();
+    clearCache('qb');
+    persistentCache.delete('qb');
+    return api.put(`/questions/${id}`, data).then((r) => r.data.question);
+  },
+  remove: (id) => {
+    bumpQbMutationEpoch();
+    return api.delete(`/questions/${id}`).then((r) => r.data);
+  },
   reorder: (assessmentId, order, client_updated_at) =>
     api.put(`/assessments/${assessmentId}/questions/reorder`, { order, client_updated_at }).then((r) => r.data),
   bulkUpload: (assessmentId, csv) =>
@@ -927,6 +962,7 @@ export const adminService = {
   addPartnerSchool: (data) => api.post('/admin/institutions', data).then((r) => r.data),
   updatePartnerSchool: (id, data) => api.put(`/admin/institutions/${id}`, data).then((r) => r.data),
   updateSchoolPaymentStatus: (id, paymentStatus) => api.patch(`/admin/institutions/${id}/payment-status`, { paymentStatus }).then((r) => r.data),
+  updateSchoolQuestionBankAccess: (id, data) => api.patch(`/admin/institutions/${id}/question-bank-access`, data).then((r) => r.data),
   deletePartnerSchool: (id) => api.delete(`/admin/institutions/${id}`).then((r) => r.data),
   demoLeads: () => api.get('/admin/b2b-enquiries').then((r) => r.data),
   updateLeadStatus: (id, status) => api.patch(`/admin/b2b-enquiries/${id}/status`, { status }).then((r) => r.data),
@@ -987,6 +1023,10 @@ export const institutionDashboardService = {
   updateCustomTestQuestion: (instId, testId, questionId, data) => api.put(`/institution/${instId}/custom-tests/${testId}/questions/${questionId}`, data).then((r) => r.data),
   deleteCustomTestQuestion: (instId, testId, questionId) => api.delete(`/institution/${instId}/custom-tests/${testId}/questions/${questionId}`).then((r) => r.data),
   uploadCustomTestDiagram: (instId, testId, formData) => api.post(`/institution/${instId}/custom-tests/${testId}/questions/upload-diagram`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
+  questionBankMeta: (instId, params) => api.get(`/institution/${instId}/question-bank/meta`, { params }).then((r) => r.data),
+  questionBankQuestions: (instId, params) => api.get(`/institution/${instId}/question-bank/questions`, { params }).then((r) => r.data),
+  questionBankRandomPick: (instId, data) => api.post(`/institution/${instId}/question-bank/random-pick`, data).then((r) => r.data),
+  createCustomTestFromQuestionBank: (instId, data) => api.post(`/institution/${instId}/custom-tests/from-question-bank`, data).then((r) => r.data),
 
 
   availableEbooks: (instId) => api.get(`/institution/${instId}/available-ebooks`).then((r) => r.data),

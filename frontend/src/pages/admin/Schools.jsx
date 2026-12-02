@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { adminService } from '../../lib/services.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { Building2, Plus, Search, Key, Mail, School, Users, CheckCircle2, ExternalLink, Trash2, Copy, Eye, EyeOff, Image as ImageIcon, Sparkles, X, Phone, Inbox, Check, FileText, Pencil, Package, BarChart3 } from 'lucide-react';
+import { Building2, Plus, Search, Key, Mail, School, Users, CheckCircle2, ExternalLink, Trash2, Copy, Eye, EyeOff, Image as ImageIcon, Sparkles, X, Phone, Inbox, Check, FileText, Pencil, Package, BarChart3, BookOpen, ShieldCheck } from 'lucide-react';
 import { Badge, ConfirmModal } from '../../components/ui.jsx';
 import InstituteComparisonModal from '../../components/admin/InstituteComparisonModal.jsx';
 
@@ -57,11 +57,17 @@ export default function Schools() {
     customPrice: '1999',
     paymentStatus: 'Paid',
     accentColor: '#2563eb',
+    questionBankAccess: false,
+    questionBankExams: ['NEET', 'JEE'],
   });
   const [availablePackages, setAvailablePackages] = useState([]);
   const [schoolPackages, setSchoolPackages] = useState([]);
   const [selectedPackageToAssign, setSelectedPackageToAssign] = useState('');
   const [storedInvoices, setStoredInvoices] = useState([]);
+  const [qbModalSchool, setQbModalSchool] = useState(null);
+  const [qbEnabledDraft, setQbEnabledDraft] = useState(false);
+  const [qbExamsDraft, setQbExamsDraft] = useState(['NEET', 'JEE']);
+  const [qbSaving, setQbSaving] = useState(false);
 
   // Sync invoice defaults & stored invoices when modal opens
   useEffect(() => {
@@ -108,7 +114,7 @@ export default function Schools() {
 
   // Lock body scroll when modal is open
   useEffect(() => {
-    if (showAddModal || selectedLead || selectedSchoolInvoice || editingSchool) {
+    if (showAddModal || selectedLead || selectedSchoolInvoice || editingSchool || qbModalSchool) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -116,7 +122,7 @@ export default function Schools() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [showAddModal, selectedLead, selectedSchoolInvoice, editingSchool]);
+  }, [showAddModal, selectedLead, selectedSchoolInvoice, editingSchool, qbModalSchool]);
 
   // Form State for New School
   const [formData, setFormData] = useState({
@@ -133,6 +139,8 @@ export default function Schools() {
     paymentStatus: 'Paid',
     accentColor: '#2563eb',
     leadId: null,
+    questionBankAccess: false,
+    questionBankExams: ['NEET', 'JEE'],
   });
 
   const loadAllData = async () => {
@@ -199,7 +207,57 @@ export default function Schools() {
       customPrice: String(school.customPrice || 1999),
       paymentStatus: school.paymentStatus || 'Paid',
       accentColor: school.accentColor || '#2563eb',
+      questionBankAccess: Boolean(school.questionBankAccess),
+      questionBankExams: Array.isArray(school.questionBankExams) && school.questionBankExams.length > 0 ? school.questionBankExams : ['NEET', 'JEE'],
     });
+  };
+
+  const handleOpenQbModal = (school) => {
+    setQbModalSchool(school);
+    setQbEnabledDraft(Boolean(school.questionBankAccess));
+    setQbExamsDraft(
+      Array.isArray(school.questionBankExams) && school.questionBankExams.length > 0
+        ? school.questionBankExams
+        : ['NEET', 'JEE']
+    );
+  };
+
+  const handleToggleQbExam = (currentList, exam, setter) => {
+    const exists = currentList.includes(exam);
+    if (exists) {
+      const next = currentList.filter((e) => e !== exam);
+      setter(next.length > 0 ? next : [exam]);
+    } else {
+      setter([...currentList, exam]);
+    }
+  };
+
+  const handleSaveQbAccess = async () => {
+    if (!qbModalSchool?.id) return;
+    setQbSaving(true);
+    try {
+      const res = await adminService.updateSchoolQuestionBankAccess(qbModalSchool.id, {
+        enabled: qbEnabledDraft,
+        exams: qbExamsDraft,
+      });
+      toast?.success(res.message || 'Question Bank access updated');
+      setSchools((prev) =>
+        prev.map((s) =>
+          s.id === qbModalSchool.id
+            ? {
+                ...s,
+                questionBankAccess: Boolean(res.institution?.questionBankAccess ?? qbEnabledDraft),
+                questionBankExams: res.institution?.questionBankExams || qbExamsDraft,
+              }
+            : s
+        )
+      );
+      setQbModalSchool(null);
+    } catch (err) {
+      toast?.error(err.message || 'Failed to update Question Bank access');
+    } finally {
+      setQbSaving(false);
+    }
   };
 
   const handleEditSubmit = async (e) => {
@@ -382,6 +440,8 @@ export default function Schools() {
         totalLicenses: '200',
         accentColor: '#2563eb',
         leadId: null,
+        questionBankAccess: false,
+        questionBankExams: ['NEET', 'JEE'],
       });
       setShowAddModal(false);
     } catch (err) {
@@ -665,6 +725,7 @@ export default function Schools() {
                 <th className="py-3.5 px-4 min-w-[200px]">Admin Email</th>
                 <th className="py-3.5 px-4 min-w-[140px]">Password</th>
                 <th className="py-3.5 px-4 min-w-[140px]">License Capacity</th>
+                <th className="py-3.5 px-4 min-w-[150px]">Question Bank</th>
                 <th className="py-3.5 px-4 min-w-[120px]">Payment Status</th>
                 <th className="py-3.5 px-4 text-right min-w-[220px]">Actions</th>
               </tr>
@@ -774,6 +835,27 @@ export default function Schools() {
                       </div>
                     </td>
 
+                    {/* Question Bank Access */}
+                    <td className="py-4 px-4 min-w-[150px] whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenQbModal(school)}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-extrabold transition cursor-pointer ${
+                          school.questionBankAccess
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                            : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-400 dark:border-slate-700'
+                        }`}
+                        title="Manage Question Bank Access for this Institute"
+                      >
+                        <BookOpen className="h-3 w-3" />
+                        <span>
+                          {school.questionBankAccess
+                            ? `Active (${Array.isArray(school.questionBankExams) && school.questionBankExams.length > 0 ? school.questionBankExams.join('+') : 'All'})`
+                            : 'Off • Grant'}
+                        </span>
+                      </button>
+                    </td>
+
                     {/* Payment Status */}
                     <td className="py-4 px-4 min-w-[120px] whitespace-nowrap">
                       <select
@@ -847,7 +929,7 @@ export default function Schools() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400 font-medium">
+                  <td colSpan={9} className="py-10 text-center text-slate-400 font-medium">
                     No partner schools found. Click "+ Add Partner School" to create one.
                   </td>
                 </tr>
@@ -1033,6 +1115,43 @@ export default function Schools() {
                   onChange={(e) => setFormData({ ...formData, maxStudents: e.target.value })}
                   className="w-full rounded-xl border border-slate-300 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
                 />
+              </div>
+
+              {/* Question Bank Access */}
+              <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 space-y-2">
+                <label className="flex items-center justify-between cursor-pointer">
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <BookOpen className="h-3.5 w-3.5 text-emerald-500" />
+                    Grant Master Question Bank Access
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(formData.questionBankAccess)}
+                    onChange={(e) => setFormData({ ...formData, questionBankAccess: e.target.checked })}
+                    className="h-4 w-4 rounded border-slate-300 text-emerald-600 cursor-pointer"
+                  />
+                </label>
+                {formData.questionBankAccess && (
+                  <div className="flex items-center gap-3 pt-1 text-xs">
+                    {['NEET', 'JEE'].map((exam) => (
+                      <label key={exam} className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={(formData.questionBankExams || ['NEET', 'JEE']).includes(exam)}
+                          onChange={() =>
+                            handleToggleQbExam(
+                              formData.questionBankExams || ['NEET', 'JEE'],
+                              exam,
+                              (next) => setFormData((prev) => ({ ...prev, questionBankExams: next }))
+                            )
+                          }
+                          className="rounded border-slate-300 text-emerald-600"
+                        />
+                        <span>{exam} Bank</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Action Buttons */}
@@ -1521,6 +1640,55 @@ export default function Schools() {
                 </div>
               </div>
 
+              {/* Question Bank Access Panel */}
+              <div className="p-3.5 rounded-2xl border border-emerald-200/80 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                      <BookOpen className="h-4 w-4" />
+                      <span>Question Bank Access Control</span>
+                    </h4>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Allow this institute to pick questions from your master Question Bank to build and assign tests.
+                    </p>
+                  </div>
+                  <label className="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editFormData.questionBankAccess)}
+                      onChange={(e) => setEditFormData({ ...editFormData, questionBankAccess: e.target.checked })}
+                      className="h-4 w-4 rounded border-slate-300 text-emerald-600 cursor-pointer"
+                    />
+                    <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200">
+                      {editFormData.questionBankAccess ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </label>
+                </div>
+
+                {editFormData.questionBankAccess && (
+                  <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-emerald-200/60 dark:border-emerald-800/40">
+                    <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">Allowed Exam Streams:</span>
+                    {['NEET', 'JEE'].map((exam) => (
+                      <label key={exam} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={(editFormData.questionBankExams || ['NEET', 'JEE']).includes(exam)}
+                          onChange={() =>
+                            handleToggleQbExam(
+                              editFormData.questionBankExams || ['NEET', 'JEE'],
+                              exam,
+                              (next) => setEditFormData((prev) => ({ ...prev, questionBankExams: next }))
+                            )
+                          }
+                          className="rounded border-slate-300 text-emerald-600 cursor-pointer"
+                        />
+                        <span>{exam}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
                 <button
                   type="button"
@@ -1548,6 +1716,97 @@ export default function Schools() {
           onClose={() => setShowComparisonModal(false)}
           isDarkMode={true}
         />
+      )}
+
+      {qbModalSchool && createPortal(
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827] p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Question Bank Access Control</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{qbModalSchool.name} ({qbModalSchool.schoolId})</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQbModalSchool(null)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <label className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 cursor-pointer">
+                <div>
+                  <span className="text-xs font-extrabold text-slate-900 dark:text-white block">
+                    Allow Question Bank Test Creation
+                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    When enabled, this institute can browse questions and build custom tests for its students.
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={qbEnabledDraft}
+                  onChange={(e) => setQbEnabledDraft(e.target.checked)}
+                  className="h-5 w-5 rounded border-slate-300 text-emerald-600 cursor-pointer shrink-0 ml-3"
+                />
+              </label>
+
+              {qbEnabledDraft && (
+                <div className="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-2.5">
+                  <p className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                    Choose Exam Streams Accessible to {qbModalSchool.name}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {['NEET', 'JEE'].map((exam) => {
+                      const active = qbExamsDraft.includes(exam);
+                      return (
+                        <button
+                          key={exam}
+                          type="button"
+                          onClick={() => handleToggleQbExam(qbExamsDraft, exam, setQbExamsDraft)}
+                          className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
+                            active
+                              ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
+                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
+                          <span>{exam} Bank</span>
+                          {active && <Check className="h-3.5 w-3.5" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setQbModalSchool(null)}
+                className="rounded-xl border border-slate-300 bg-slate-100 dark:border-slate-800 dark:bg-slate-900 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={qbSaving}
+                onClick={handleSaveQbAccess}
+                className="rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-5 py-2 text-xs font-bold text-white shadow-md transition cursor-pointer"
+              >
+                {qbSaving ? 'Saving...' : qbEnabledDraft ? 'Save & Grant Access' : 'Revoke Access'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
 
       <ConfirmModal

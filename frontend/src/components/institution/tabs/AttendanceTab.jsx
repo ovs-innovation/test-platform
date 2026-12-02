@@ -15,8 +15,10 @@ import {
 import { downloadCsv } from '../../../lib/csv.js';
 import { CustomSelectDropdown } from '../../ui.jsx';
 import { institutionDashboardService } from '../../../lib/services.js';
+import { isDronaDemoInstitution } from '../../../data/dronaAcademyDemoData.js';
 
 export default function AttendanceTab({
+  institution = null,
   students = [],
   batches = [],
   availableTests = [],
@@ -45,19 +47,23 @@ export default function AttendanceTab({
     setCurrentPage(1);
   }, [searchQuery, selectedStatus, selectedTest, selectedBatch]);
 
-  const resolveInstId = () => {
-    if (instId && !isNaN(Number(instId))) return Number(instId);
+  const resolveInstMeta = () => {
+    if (institution) return institution;
     try {
       const saved = localStorage.getItem('edvedum_active_institution') || localStorage.getItem('edvedum_active_school');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        const savedId = Number(parsed?.id || parsed?.institution_id);
-        if (savedId && !isNaN(savedId) && savedId > 0) return savedId;
-      }
+      if (saved) return JSON.parse(saved);
     } catch (e) {}
+    return null;
+  };
+  const activeInstMeta = resolveInstMeta();
+  const resolveInstId = () => {
+    if (instId && !isNaN(Number(instId))) return Number(instId);
+    const savedId = Number(activeInstMeta?.id || activeInstMeta?.institution_id);
+    if (savedId && !isNaN(savedId) && savedId > 0) return savedId;
     return 1;
   };
   const activeInstId = resolveInstId();
+  const isDronaDemo = isDronaDemoInstitution(activeInstMeta, activeInstId);
 
   // Fetch live test participation/attendance data
   const fetchAttendance = async (testVal, batchVal) => {
@@ -97,9 +103,10 @@ export default function AttendanceTab({
     fetchAttendance(selectedTest, val);
   };
 
-  // Default to safeStudents participation if currentRecords is empty
+  // Default to Drona demo participation only for Drona Academy when currentRecords is empty
   const effectiveRecords = useMemo(() => {
     if (currentRecords && currentRecords.length > 0) return currentRecords;
+    if (!isDronaDemo) return [];
     return safeStudents.map((st, idx) => ({
       student_id: st.id,
       student_name: st.name,
@@ -113,7 +120,7 @@ export default function AttendanceTab({
       percentage: st.average_score || 80.5,
       duration_minutes: 165,
     }));
-  }, [currentRecords, safeStudents]);
+  }, [currentRecords, safeStudents, isDronaDemo]);
 
   // Local filtering based on search query and status filter
   const filteredParticipation = useMemo(() => {

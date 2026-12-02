@@ -28,6 +28,7 @@ import {
   HelpCircle,
   ShieldCheck,
   Home,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -38,6 +39,7 @@ export const INSTITUTION_NAV_ITEMS = [
   { id: 'students', label: 'Students', icon: Users, path: '/institution/students' },
   { id: 'batches', label: 'Batches', icon: Layers, path: '/institution/batches' },
   { id: 'test-series', label: 'Assign Test Series', icon: FileText, path: '/institution/test-series' },
+  { id: 'question-bank', label: 'Question Bank', icon: Sparkles, path: '/institution/question-bank', requiresQuestionBankAccess: true },
   { id: 'ebooks', label: 'Assigned eBooks', icon: BookOpen, path: '/institution/ebooks' },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, path: '/institution/analytics' },
   { id: 'rankings', label: 'Rankings', icon: Award, path: '/institution/rankings' },
@@ -157,10 +159,15 @@ export default function InstitutionPortalLayout({
   }, []);
 
   // Determine active item from current route
+  const hasQuestionBankAccess = Boolean(institutionData?.question_bank_access ?? currentInst?.question_bank_access);
+  const visibleNavItems = INSTITUTION_NAV_ITEMS.filter(
+    (item) => !item.requiresQuestionBankAccess || hasQuestionBankAccess
+  );
+
   const currentPath = location.pathname;
   const activeNavItem =
-    INSTITUTION_NAV_ITEMS.find((item) => currentPath.startsWith(item.path)) ||
-    INSTITUTION_NAV_ITEMS[0];
+    visibleNavItems.find((item) => currentPath.startsWith(item.path)) ||
+    visibleNavItems[0];
 
   const handleLogout = () => {
     logout();
@@ -232,7 +239,7 @@ export default function InstitutionPortalLayout({
 
         {/* NAVIGATION ITEMS */}
         <nav className={`flex-1 overflow-y-auto ${sidebarCollapsed && !mobileDrawerOpen ? 'px-2 py-4 space-y-2' : 'px-3.5 py-5 space-y-1.5'} custom-scrollbar`}>
-          {INSTITUTION_NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentPath.startsWith(item.path);
 

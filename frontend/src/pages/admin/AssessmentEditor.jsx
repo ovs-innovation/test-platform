@@ -1046,7 +1046,8 @@ function QuestionsTab({ assessmentId, assessment, questions, sections, onReload,
         target_position: insertMeta?.targetPosition || form.target_position || null,
         insert_mode: insertMeta?.mode || form.insert_mode || null,
         reference_question_id: insertMeta?.referenceQuestionId || form.reference_question_id || null,
-        client_updated_at: assessment?.updated_at || null,
+        ...(editing?.version ? { version: editing.version, expected_version: editing.version } : {}),
+        client_updated_at: editing ? (editing.updated_at || null) : (assessment?.updated_at || null),
       };
       if (isChoiceType(payload.question_type) && payload.options.length < 2) {
         toast.error('Need at least 2 options');
@@ -1080,7 +1081,13 @@ function QuestionsTab({ assessmentId, assessment, questions, sections, onReload,
       setInsertMeta(null);
       await onReload();
     } catch (err) {
-      toast.error(err.message || 'Save failed');
+      if (err?.response?.status === 409) {
+        toast.error(err?.response?.data?.message || 'Version conflict detected. Reloading latest question version.');
+        setModalOpen(false);
+        await onReload().catch(() => {});
+      } else {
+        toast.error(err?.response?.data?.message || err.message || 'Save failed');
+      }
     } finally {
       setSaving(false);
     }
@@ -1091,11 +1098,11 @@ function QuestionsTab({ assessmentId, assessment, questions, sections, onReload,
     setBankCategory(targetCat);
     setBankSelectedIds([]);
     try {
-      const res = await questionBankService.categories();
+      const res = await questionBankService.categories(null, true);
       if (res?.categories?.length) {
         setCategories(res.categories.map((c) => (typeof c === 'object' ? c.name : c)));
       }
-      const questionsList = await questionBankService.list(targetCat);
+      const questionsList = await questionBankService.list(targetCat, true);
       setBankQuestions(Array.isArray(questionsList) ? questionsList : (questionsList?.questions || []));
       setBankOpen(true);
     } catch (err) {

@@ -64,7 +64,7 @@ async function backfillChapters() {
 
     if (needsUpdate) {
       await query(
-        'UPDATE question_bank SET chapter = $1, chapter_id = $2, subject_id = $3 WHERE id = $4',
+        'UPDATE question_bank SET chapter = $1, chapter_id = $2, subject_id = $3 WHERE id = $4 AND COALESCE(is_manually_edited, FALSE) = FALSE',
         [resolvedChapter, newChapterId, newSubjectId, q.id]
       );
       updatedCount++;

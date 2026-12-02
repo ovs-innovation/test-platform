@@ -102,9 +102,9 @@ export const persistentCache = {
 
   /**
    * Stores value into memory and persists to IndexedDB.
-   * Default TTL: 24 Hours (86,400,000 ms)
+   * Default TTL: 5 Minutes (300,000 ms) so edits stay fresh across tabs and deployments
    */
-  async set(key, data, ttlMs = 86400000) {
+  async set(key, data, ttlMs = 300000) {
     const now = Date.now();
     const item = {
       data,

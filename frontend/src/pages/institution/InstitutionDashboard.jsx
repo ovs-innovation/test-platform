@@ -17,6 +17,7 @@ import PaymentsTab from '../../components/institution/tabs/PaymentsTab.jsx';
 import NotificationsTab from '../../components/institution/tabs/NotificationsTab.jsx';
 import ProfileTab from '../../components/institution/tabs/ProfileTab.jsx';
 import SettingsTab from '../../components/institution/tabs/SettingsTab.jsx';
+import QuestionBankTestBuilder from '../../components/institution/QuestionBankTestBuilder.jsx';
 
 import AddStudentModal from '../../components/institution/modals/AddStudentModal.jsx';
 import BulkUploadModal from '../../components/institution/modals/BulkUploadModal.jsx';
@@ -539,7 +540,14 @@ export default function InstitutionDashboard() {
     : batches;
   const effectiveAnalytics = isDronaDemo
     ? ((analytics && analytics.total_attempts > 0) ? analytics : DRONA_ANALYTICS)
-    : (analytics || { total_students: students.length, total_attempts: 0, average_score: 0, subject_performance: [] });
+    : (analytics || {
+        total_students: students.length,
+        total_attempts: 0,
+        average_score: 0,
+        highest_score: 0,
+        participation_rate: 0,
+        subject_performance: [],
+      });
   const effectiveRankings = isDronaDemo
     ? (rankings.length > 0 ? rankings : DRONA_RANKINGS)
     : rankings;
@@ -827,6 +835,7 @@ export function InstTestSeriesTabWrapper() {
   const navigate = useNavigate();
   return (
     <TestSeriesTab
+      institution={ctx.profile || ctx.institution}
       availableSeries={ctx.availableSeries}
       availableTests={ctx.availableTests}
       batches={ctx.batches}
@@ -838,6 +847,21 @@ export function InstTestSeriesTabWrapper() {
           navigate('/institution/test-assignments');
         }
       }}
+      isDarkMode={ctx.isDarkMode}
+    />
+  );
+}
+
+export function InstQuestionBankTabWrapper() {
+  const ctx = useOutletContext();
+  const navigate = useNavigate();
+  return (
+    <QuestionBankTestBuilder
+      instId={ctx.instId || ctx.profile?.id || ctx.institution?.id || 1}
+      institution={ctx.profile || ctx.institution}
+      batches={ctx.batches}
+      students={ctx.students}
+      onTestCreated={() => navigate('/institution/test-series')}
       isDarkMode={ctx.isDarkMode}
     />
   );
@@ -921,6 +945,7 @@ export function InstAttendanceTabWrapper() {
   const ctx = useOutletContext();
   return (
     <AttendanceTab
+      institution={ctx.profile || ctx.institution}
       students={ctx.students}
       batches={ctx.batches}
       availableTests={ctx.availableTests}

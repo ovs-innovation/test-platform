@@ -21,6 +21,8 @@ const EMPTY_ANALYTICS = {
   total_students: 0,
   total_attempts: 0,
   average_score: 0,
+  highest_score: 0,
+  participation_rate: 0,
   subject_performance: [],
 };
 
@@ -268,7 +270,7 @@ export default function AnalyticsTab({
           <p className="text-3xl font-black text-indigo-600 dark:text-indigo-400">
             {currentAnalytics.average_score !== undefined
               ? `${currentAnalytics.average_score}%`
-              : '81.2%'}
+              : (isDronaDemo ? '81.2%' : '0%')}
           </p>
           <p className={`text-[11px] mt-1.5 font-medium ${
             isDarkMode ? 'text-slate-400' : 'text-slate-600'
@@ -291,7 +293,7 @@ export default function AnalyticsTab({
           <p className="text-3xl font-black text-indigo-600 dark:text-indigo-400">
             {currentAnalytics.highest_score !== undefined
               ? `${currentAnalytics.highest_score}%`
-              : '95.1%'}
+              : (isDronaDemo ? '95.1%' : '0%')}
           </p>
           <p className={`text-[11px] mt-1.5 font-medium ${
             isDarkMode ? 'text-slate-400' : 'text-slate-600'
@@ -314,7 +316,7 @@ export default function AnalyticsTab({
           <p className="text-3xl font-black text-indigo-600 dark:text-indigo-400">
             {currentAnalytics.participation_rate !== undefined
               ? `${currentAnalytics.participation_rate}%`
-              : '92.4%'}
+              : (isDronaDemo ? '92.4%' : '0%')}
           </p>
           <p className={`text-[11px] mt-1.5 font-medium ${
             isDarkMode ? 'text-slate-400' : 'text-slate-600'

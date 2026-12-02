@@ -26,7 +26,7 @@ async function runBackfill() {
             subject = $1,
             topic = COALESCE(topic, $2),
             bank_category = $1
-           WHERE id = $3`,
+           WHERE id = $3 AND COALESCE(is_manually_edited, FALSE) = FALSE`,
           [correctSub, correctTopic, q.id]
         );
       }

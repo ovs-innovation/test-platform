@@ -199,13 +199,13 @@ export const classifyQuestion = (text = '', category = '', options = []) => {
 export async function runTagCorrection() {
   console.log('[fixQuestionTags] Re-classifying all question subject and topic fields cleanly...');
 
-  const qRes = await pool.query('SELECT id, question_text, bank_category, options FROM questions');
+  const qRes = await pool.query('SELECT id, question_text, bank_category, options FROM questions WHERE COALESCE(is_manually_edited, FALSE) = FALSE');
   let updatedCount = 0;
 
   for (const row of qRes.rows) {
     const { subject, topic } = classifyQuestion(row.question_text, row.bank_category, row.options);
     await pool.query(
-      'UPDATE questions SET subject = $1, topic = $2, bank_category = $1 WHERE id = $3',
+      'UPDATE questions SET subject = $1, topic = $2, bank_category = $1 WHERE id = $3 AND COALESCE(is_manually_edited, FALSE) = FALSE',
       [subject, topic, row.id]
     );
     updatedCount++;
@@ -214,12 +214,12 @@ export async function runTagCorrection() {
   console.log(`[fixQuestionTags] Updated ${updatedCount} questions in questions table.`);
 
   try {
-    const qbRes = await pool.query('SELECT id, question_text, options FROM question_bank');
+    const qbRes = await pool.query('SELECT id, question_text, options FROM question_bank WHERE COALESCE(is_manually_edited, FALSE) = FALSE');
     let qbCount = 0;
     for (const row of qbRes.rows) {
       const { subject, topic } = classifyQuestion(row.question_text, '', row.options);
       await pool.query(
-        'UPDATE question_bank SET subject = $1, topic = $2 WHERE id = $3',
+        'UPDATE question_bank SET subject = $1, topic = $2 WHERE id = $3 AND COALESCE(is_manually_edited, FALSE) = FALSE',
         [subject, topic, row.id]
       );
       qbCount++;

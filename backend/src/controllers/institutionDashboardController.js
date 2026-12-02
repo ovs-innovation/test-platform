@@ -11,6 +11,15 @@ import { createAdminNotification } from '../utils/createAdminNotification.js';
 import { invalidateUserAuthCache } from '../middleware/auth.js';
 import { fileURLToPath } from 'url';
 import { parseInstitutionPdf } from '../utils/institutionPdfParser.js';
+import { resolveStandardChapter } from '../utils/chapterResolver.js';
+import {
+  ensureQuestionPersistenceSchema,
+  diffQuestionFields,
+  mergeModifiedFields,
+  assertOptimisticVersion,
+  recordQuestionAudit,
+  invalidateAllQuestionCaches,
+} from '../services/questionPersistenceService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,15 +30,31 @@ const __dirname = path.dirname(__filename);
  */
 export const getInstitutionProfile = asyncHandler(async (req, res) => {
   const instId = req.institution_id;
-  const result = await query(
+  const runProfileQuery = () => query(
     `SELECT i.id, i.name, i.code, i.email, i.contact_person, i.contact_email, i.contact_mobile,
             i.address, i.city, i.state, i.institution_type, i.total_licenses, i.used_licenses,
             i.logo_badge,
+            COALESCE(i.question_bank_access, FALSE) AS question_bank_access,
+            COALESCE(i.question_bank_exams, '["NEET","JEE"]'::jsonb) AS question_bank_exams,
             CASE WHEN LENGTH(COALESCE(i.logo_url, '')) > 3000000 THEN '' ELSE i.logo_url END AS logo_url
      FROM institutions i
      WHERE i.id = $1`,
     [instId]
   );
+  let result;
+  try {
+    result = await runProfileQuery();
+  } catch (err) {
+    if (err?.code === '42703') {
+      await query(`
+        ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_access BOOLEAN DEFAULT FALSE;
+        ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_exams JSONB DEFAULT '["NEET","JEE"]'::jsonb;
+      `).catch(() => {});
+      result = await runProfileQuery();
+    } else {
+      throw err;
+    }
+  }
   if (result.rowCount === 0) throw ApiError.notFound('Institution not found');
 
   const inst = result.rows[0];
@@ -2694,13 +2719,17 @@ export const listInstitutionCustomTests = asyncHandler(async (req, res) => {
        a.available_from,
        a.available_until,
        COALESCE(q_stat.question_count, 0)::int AS question_count,
+       COALESCE(q_stat.bank_question_count, 0)::int AS bank_question_count,
        COALESCE(q_stat.total_marks, 0)::int AS total_marks,
        COALESCE(att_stat.total_attempts, 0)::int AS total_attempts,
        COALESCE(att_stat.completed_attempts, 0)::int AS completed_attempts,
        ROUND(COALESCE(att_stat.avg_score, 0)::numeric, 1) AS avg_score
      FROM assessments a
      LEFT JOIN (
-       SELECT assessment_id, COUNT(*) AS question_count, SUM(marks) AS total_marks
+       SELECT assessment_id,
+              COUNT(*) AS question_count,
+              COUNT(*) FILTER (WHERE bank_question_id IS NOT NULL) AS bank_question_count,
+              SUM(marks) AS total_marks
        FROM questions
        GROUP BY assessment_id
      ) q_stat ON q_stat.assessment_id = a.id
@@ -3403,6 +3432,27 @@ export const updateInstitutionCustomTestQuestion = asyncHandler(async (req, res)
 
   const targetTopic = req.body.topic !== undefined ? req.body.topic : existingQ.topic;
 
+  await ensureQuestionPersistenceSchema(query);
+  assertOptimisticVersion(existingQ, {
+    version: req.body?.version,
+    expected_version: req.body?.expected_version,
+    client_updated_at: req.body?.client_updated_at,
+  });
+
+  const diff = diffQuestionFields(existingQ, {
+    question_text: targetQuestionText,
+    options: typeof rawOptions === 'string' ? rawOptions : JSON.stringify(rawOptions),
+    correct_index: parsedCorrectIndex,
+    marks: parsedMarks,
+    solution: targetSolution,
+    image_url: finalImageUrl || null,
+    subject: targetSubject || null,
+    topic: targetTopic || null,
+  });
+  const versionBefore = Number(existingQ.version || 1);
+  const versionAfter = versionBefore + 1;
+  const mergedFields = mergeModifiedFields(existingQ.manual_edited_fields, diff.modifiedFields);
+
   const updatedRes = await query(
     `UPDATE questions SET
        question_text = $1,
@@ -3415,8 +3465,14 @@ export const updateInstitutionCustomTestQuestion = asyncHandler(async (req, res)
        image_url = $6,
        media = $7,
        subject = $8,
-       topic = $9
-     WHERE id = $10 AND assessment_id = $11
+       topic = $9,
+       version = $10,
+       is_manually_edited = TRUE,
+       manual_edited_at = NOW(),
+       manual_edited_by = $11,
+       manual_edited_fields = $12::jsonb,
+       updated_at = NOW()
+     WHERE id = $13 AND assessment_id = $14
      RETURNING *`,
     [
       targetQuestionText,
@@ -3428,16 +3484,38 @@ export const updateInstitutionCustomTestQuestion = asyncHandler(async (req, res)
       typeof finalMedia === 'string' ? finalMedia : JSON.stringify(finalMedia || []),
       targetSubject || null,
       targetTopic || null,
+      versionAfter,
+      req.user?.id || null,
+      JSON.stringify(mergedFields),
       questionId,
       testId,
     ]
   );
 
-  // Update assessment updated_at timestamp
+  await recordQuestionAudit(query, {
+    entity_type: 'question',
+    entity_id: Number(questionId),
+    assessment_id: Number(testId),
+    admin_user_id: req.user?.id || null,
+    source: 'institution_admin',
+    version_before: versionBefore,
+    version_after: versionAfter,
+    modified_fields: diff.modifiedFields,
+    previous_values: diff.previousValues,
+    new_values: diff.newValues,
+    previous_image_url: diff.previousImageUrl,
+    new_image_url: diff.newImageUrl,
+  });
+
+  // Update assessment updated_at timestamp and invalidate student/admin exam caches
   await query(
     `UPDATE assessments SET updated_at = NOW() WHERE id = $1`,
     [testId]
   );
+  await invalidateAllQuestionCaches({
+    assessmentIds: [Number(testId)],
+    questionIds: [Number(questionId)],
+  });
 
   res.json({
     success: true,
@@ -3529,28 +3607,639 @@ export const uploadCustomTestDiagram = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('No diagram image uploaded.');
   }
 
-  const backendDir = path.resolve(__dirname, '../../uploads/question_papers/diagrams');
-  const frontendDir = path.resolve(__dirname, '../../../frontend/public/uploads/question_papers/diagrams');
-
-  for (const d of [backendDir, frontendDir]) {
-    if (!fs.existsSync(d)) {
-      try { fs.mkdirSync(d, { recursive: true }); } catch (_) {}
+  // Try Cloudinary persistent object storage first when configured; otherwise save to persistent backend volume
+  const { uploadImageToCloudinary } = await import('../services/cloudinaryService.js');
+  const dataUri = `data:image/${ext.replace('.', '') === 'jpg' ? 'jpeg' : ext.replace('.', '')};base64,${fileBuffer.toString('base64')}`;
+  try {
+    const cloudRes = await uploadImageToCloudinary(dataUri, { folder: 'edvedum/question_papers/diagrams' });
+    if (cloudRes?.secure_url) {
+      return res.json({
+        success: true,
+        url: cloudRes.secure_url,
+        public_id: cloudRes.public_id,
+        storage: cloudRes.storage || 'cloudinary',
+        message: 'Diagram image uploaded successfully.',
+      });
     }
+  } catch (cloudErr) {
+    console.warn('[uploadCustomTestDiagram] Falling back to backend persistent volume:', cloudErr.message);
   }
 
-  const cleanFilename = `diag_${Date.now()}_${Math.random().toString(36).substring(2, 7)}${ext}`;
-  const backendPath = path.join(backendDir, cleanFilename);
-  const frontendPath = path.join(frontendDir, cleanFilename);
+  const backendDir = path.resolve(__dirname, '../../uploads/question_papers/diagrams');
+  if (!fs.existsSync(backendDir)) {
+    fs.mkdirSync(backendDir, { recursive: true });
+  }
 
+  const cleanFilename = `diag_${Date.now()}_${Math.random().toString(36).substring(2, 9)}${ext}`;
+  const backendPath = path.join(backendDir, cleanFilename);
   fs.writeFileSync(backendPath, fileBuffer);
-  try { fs.writeFileSync(frontendPath, fileBuffer); } catch (_) {}
 
   const relativeUrl = `/uploads/question_papers/diagrams/${cleanFilename}`;
 
   res.json({
     success: true,
     url: relativeUrl,
+    storage: 'persistent_volume',
     message: 'Diagram image uploaded successfully.',
+  });
+});
+
+// ============================================================================
+// QUESTION BANK ACCESS & TEST BUILDER FOR PARTNER INSTITUTIONS
+// ============================================================================
+
+const normalizeCanonicalSubject = (name) => {
+  if (!name || typeof name !== 'string') return 'General';
+  const s = name.trim().toLowerCase();
+  if (s.includes('phys')) return 'Physics';
+  if (s.includes('chem')) return 'Chemistry';
+  if (s.includes('botan')) return 'Botany';
+  if (s.includes('zool')) return 'Zoology';
+  if (s.includes('math')) return 'Mathematics';
+  if (s.includes('bio')) return 'Biology';
+  return name.trim();
+};
+
+const getSubjectRank = (name) => {
+  const canonical = normalizeCanonicalSubject(name).toLowerCase();
+  if (canonical === 'physics') return 1;
+  if (canonical === 'chemistry') return 2;
+  if (canonical === 'botany') return 3;
+  if (canonical === 'zoology') return 4;
+  if (canonical === 'mathematics') return 5;
+  if (canonical === 'biology') return 6;
+  return 999;
+};
+
+const asJsonString = (value, fallback) => {
+  if (value == null) return JSON.stringify(fallback);
+  if (typeof value === 'string') return value;
+  return JSON.stringify(value);
+};
+
+async function assertInstitutionQuestionBankAccess(instId, requestedExamType = 'ALL') {
+  const runCheck = () => query(
+    `SELECT id, name,
+            COALESCE(question_bank_access, FALSE) AS question_bank_access,
+            COALESCE(question_bank_exams, '["NEET","JEE"]'::jsonb) AS question_bank_exams
+     FROM institutions
+     WHERE id = $1`,
+    [instId]
+  );
+
+  let instRes;
+  try {
+    instRes = await runCheck();
+  } catch (err) {
+    if (err?.code === '42703') {
+      await query(`
+        ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_access BOOLEAN DEFAULT FALSE;
+        ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_exams JSONB DEFAULT '["NEET","JEE"]'::jsonb;
+      `).catch(() => {});
+      instRes = await runCheck();
+    } else {
+      throw err;
+    }
+  }
+
+  if (instRes.rowCount === 0) {
+    throw ApiError.notFound('Institution not found.');
+  }
+
+  const inst = instRes.rows[0];
+  if (!inst.question_bank_access) {
+    throw ApiError.forbidden('Question Bank access is not enabled for your institution. Please contact the platform administrator.');
+  }
+
+  const rawAllowed = Array.isArray(inst.question_bank_exams) ? inst.question_bank_exams : ['NEET', 'JEE'];
+  const allowedExams = [...new Set(rawAllowed.map((e) => String(e || '').trim().toUpperCase()).filter((e) => e === 'NEET' || e === 'JEE'))];
+  const resolvedAllowed = allowedExams.length > 0 ? allowedExams : ['NEET', 'JEE'];
+
+  const reqUpper = String(requestedExamType || 'ALL').trim().toUpperCase();
+  let effectiveExams = resolvedAllowed;
+  if (reqUpper && reqUpper !== 'ALL') {
+    if (!resolvedAllowed.includes(reqUpper)) {
+      throw ApiError.forbidden(`Your institution does not have access to the ${reqUpper} Question Bank.`);
+    }
+    effectiveExams = [reqUpper];
+  }
+
+  return { institution: inst, allowedExams: resolvedAllowed, effectiveExams };
+}
+
+async function fetchFilteredInstitutionBankRows({
+  effectiveExams,
+  category = 'All',
+  chapter = 'All',
+  difficulty = 'All',
+  question_type = 'All',
+  search = '',
+  excludeIds = [],
+}) {
+  const params = [effectiveExams];
+  const conditions = [`UPPER(COALESCE(qb.exam_type, 'NEET')) = ANY($1::text[])`];
+
+  if (category && category !== 'All' && category !== 'all') {
+    params.push(category.trim().toLowerCase());
+    conditions.push(`LOWER(COALESCE(qb.category, '')) = $${params.length}`);
+  }
+
+  if (difficulty && difficulty !== 'All' && difficulty !== 'all') {
+    params.push(difficulty.trim().toLowerCase());
+    conditions.push(`LOWER(COALESCE(qb.difficulty, 'medium')) = $${params.length}`);
+  }
+
+  if (question_type && question_type !== 'All' && question_type !== 'all') {
+    const qTypeNorm = question_type.trim().toLowerCase();
+    if (qTypeNorm === 'numerical' || qTypeNorm === 'integer') {
+      conditions.push(`LOWER(COALESCE(qb.question_type, 'mcq')) IN ('numerical', 'integer')`);
+    } else if (qTypeNorm === 'mcq' || qTypeNorm === 'single_choice') {
+      conditions.push(`LOWER(COALESCE(qb.question_type, 'mcq')) IN ('mcq', 'single_choice')`);
+    } else {
+      params.push(qTypeNorm);
+      conditions.push(`LOWER(COALESCE(qb.question_type, 'mcq')) = $${params.length}`);
+    }
+  }
+
+  if (search && search.trim()) {
+    params.push(`%${search.trim().toLowerCase()}%`);
+    conditions.push(`(
+      LOWER(COALESCE(qb.question_text, '')) LIKE $${params.length}
+      OR LOWER(COALESCE(qb.chapter, '')) LIKE $${params.length}
+      OR LOWER(COALESCE(c.name, '')) LIKE $${params.length}
+      OR LOWER(COALESCE(qb.topic, '')) LIKE $${params.length}
+    )`);
+  }
+
+  if (Array.isArray(excludeIds) && excludeIds.length > 0) {
+    params.push(excludeIds);
+    conditions.push(`NOT (qb.id = ANY($${params.length}::int[]))`);
+  }
+
+  const sql = `
+    SELECT
+      qb.id,
+      qb.category,
+      qb.exam_type,
+      qb.question_type,
+      qb.question_text,
+      qb.options,
+      qb.correct_index,
+      qb.correct_indices,
+      qb.numeric_answer,
+      qb.numerical_tolerance,
+      qb.assertion_text,
+      qb.reason_text,
+      COALESCE(qb.marks, 4)::int AS marks,
+      COALESCE(qb.difficulty, 'medium') AS difficulty,
+      qb.image_url,
+      qb.solution,
+      qb.solution_image_url,
+      qb.subject_id,
+      qb.chapter_id,
+      qb.topic,
+      qb.subject,
+      COALESCE(c.name, NULLIF(qb.chapter, '')) AS raw_chapter,
+      c.name AS chapter_name,
+      s.name AS subject_name
+    FROM question_bank qb
+    LEFT JOIN chapters c ON qb.chapter_id = c.id
+    LEFT JOIN subjects s ON qb.subject_id = s.id
+    WHERE ${conditions.join(' AND ')}
+    ORDER BY qb.category ASC, qb.id ASC
+  `;
+
+  const result = await query(sql, params);
+  let rows = (result.rows || []).map((row) => {
+    const catOrSubj = (row.category && row.category.toLowerCase() !== 'pyq')
+      ? (row.category || row.subject_name || '')
+      : (row.subject || row.subject_name || row.category || '');
+    const standardChapter = resolveStandardChapter(
+      catOrSubj,
+      row.topic || '',
+      row.question_text || '',
+      row.chapter_name || row.raw_chapter || '',
+      row.id
+    );
+    return {
+      ...row,
+      chapter: standardChapter || row.raw_chapter || 'General',
+      exam_type: (row.exam_type || 'NEET').toUpperCase(),
+    };
+  });
+
+  if (chapter && chapter !== 'All' && chapter !== 'all') {
+    const chapLower = chapter.trim().toLowerCase();
+    rows = rows.filter(
+      (q) =>
+        (q.chapter && q.chapter.toLowerCase() === chapLower) ||
+        (q.chapter_name && q.chapter_name.toLowerCase() === chapLower) ||
+        (q.topic && q.topic.toLowerCase() === chapLower)
+    );
+  }
+
+  return rows;
+}
+
+/**
+ * GET /api/institution/:id/question-bank/meta
+ */
+export const getInstitutionQuestionBankMeta = asyncHandler(async (req, res) => {
+  const instId = req.institution_id || Number(req.params.id);
+  const { exam_type = 'ALL', category = 'All' } = req.query;
+  const { allowedExams, effectiveExams } = await assertInstitutionQuestionBankAccess(instId, exam_type);
+
+  const allRows = await fetchFilteredInstitutionBankRows({ effectiveExams });
+
+  const categoryMap = new Map();
+  const chapterMap = new Map();
+
+  for (const r of allRows) {
+    const cat = r.category || 'General';
+    if (cat.toLowerCase() === 'biology') continue;
+    if (effectiveExams.length === 1 && effectiveExams[0] === 'NEET' && cat.toLowerCase() === 'mathematics') continue;
+    if (effectiveExams.length === 1 && effectiveExams[0] === 'JEE' && (cat.toLowerCase() === 'botany' || cat.toLowerCase() === 'zoology')) continue;
+
+    categoryMap.set(cat, (categoryMap.get(cat) || 0) + 1);
+
+    if (category === 'All' || category === 'all' || cat.toLowerCase() === category.trim().toLowerCase()) {
+      const ch = r.chapter || 'General';
+      chapterMap.set(ch, (chapterMap.get(ch) || 0) + 1);
+    }
+  }
+
+  const categories = [...categoryMap.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => {
+      const ra = getSubjectRank(a.name);
+      const rb = getSubjectRank(b.name);
+      if (ra !== rb) return ra - rb;
+      return a.name.localeCompare(b.name);
+    });
+
+  const chapters = [...chapterMap.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  res.json({
+    success: true,
+    allowed_exams: allowedExams,
+    total_questions: allRows.length,
+    categories,
+    chapters,
+  });
+});
+
+/**
+ * GET /api/institution/:id/question-bank/questions
+ */
+export const listInstitutionQuestionBankQuestions = asyncHandler(async (req, res) => {
+  const instId = req.institution_id || Number(req.params.id);
+  const {
+    exam_type = 'ALL',
+    category = 'All',
+    chapter = 'All',
+    difficulty = 'All',
+    question_type = 'All',
+    search = '',
+    page = 1,
+    limit = 20,
+  } = req.query;
+
+  const { allowedExams, effectiveExams } = await assertInstitutionQuestionBankAccess(instId, exam_type);
+
+  const matched = await fetchFilteredInstitutionBankRows({
+    effectiveExams,
+    category,
+    chapter,
+    difficulty,
+    question_type,
+    search,
+  });
+
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+  const total = matched.length;
+  const totalPages = Math.max(1, Math.ceil(total / limitNum));
+  const safePage = Math.min(pageNum, totalPages);
+  const startIdx = (safePage - 1) * limitNum;
+
+  res.json({
+    success: true,
+    allowed_exams: allowedExams,
+    total,
+    page: safePage,
+    limit: limitNum,
+    totalPages,
+    questions: matched.slice(startIdx, startIdx + limitNum),
+  });
+});
+
+/**
+ * POST /api/institution/:id/question-bank/random-pick
+ */
+export const pickRandomInstitutionBankQuestions = asyncHandler(async (req, res) => {
+  const instId = req.institution_id || Number(req.params.id);
+  const {
+    exam_type = 'ALL',
+    category = 'All',
+    chapter = 'All',
+    difficulty = 'All',
+    question_type = 'All',
+    search = '',
+    count = 15,
+    exclude_ids = [],
+  } = req.body || {};
+
+  const { effectiveExams } = await assertInstitutionQuestionBankAccess(instId, exam_type);
+  const cleanExcludeIds = Array.isArray(exclude_ids)
+    ? exclude_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0)
+    : [];
+
+  const matched = await fetchFilteredInstitutionBankRows({
+    effectiveExams,
+    category,
+    chapter,
+    difficulty,
+    question_type,
+    search,
+    excludeIds: cleanExcludeIds,
+  });
+
+  const poolCopy = [...matched];
+  for (let i = poolCopy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [poolCopy[i], poolCopy[j]] = [poolCopy[j], poolCopy[i]];
+  }
+
+  const targetCount = Math.min(180, Math.max(1, Number(count) || 15));
+  const picked = poolCopy.slice(0, targetCount);
+
+  res.json({
+    success: true,
+    count: picked.length,
+    picked,
+  });
+});
+
+/**
+ * POST /api/institution/:id/custom-tests/from-question-bank
+ * Create a published institution CBT test directly from selected master Question Bank IDs and assign to students.
+ */
+export const createInstitutionTestFromQuestionBank = asyncHandler(async (req, res) => {
+  const instId = req.institution_id || Number(req.params.id);
+  const {
+    title,
+    target_exam = 'NEET',
+    syllabus = '',
+    duration_minutes = 180,
+    passing_marks = 0,
+    negative_marking = true,
+    negative_marks_per_wrong = 1,
+    marks_per_question = 4,
+    question_ids = [],
+    assign_to = 'none',
+    batch_ids = [],
+    student_ids = [],
+  } = req.body || {};
+
+  if (!title || !title.trim()) {
+    throw ApiError.badRequest('Test title is required.');
+  }
+
+  const cleanIds = [...new Set(
+    (Array.isArray(question_ids) ? question_ids : [])
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n > 0)
+  )];
+
+  if (cleanIds.length === 0) {
+    throw ApiError.badRequest('Please select at least one question from the Question Bank.');
+  }
+  if (cleanIds.length > 200) {
+    throw ApiError.badRequest('A single test can include up to 200 questions.');
+  }
+
+  const { allowedExams } = await assertInstitutionQuestionBankAccess(instId);
+
+  const bankRes = await query(
+    `SELECT qb.*, c.name AS chapter_name, s.name AS subject_name
+     FROM question_bank qb
+     LEFT JOIN chapters c ON qb.chapter_id = c.id
+     LEFT JOIN subjects s ON qb.subject_id = s.id
+     WHERE qb.id = ANY($1::int[])
+       AND UPPER(COALESCE(qb.exam_type, 'NEET')) = ANY($2::text[])`,
+    [cleanIds, allowedExams]
+  );
+
+  if (bankRes.rowCount === 0) {
+    throw ApiError.badRequest('No permitted Question Bank questions matched your selection.');
+  }
+
+  const orderMap = new Map(cleanIds.map((idVal, idx) => [idVal, idx]));
+  const sortedBankRows = [...bankRes.rows].sort((a, b) => {
+    const subjA = normalizeCanonicalSubject(a.subject || a.subject_name || a.category);
+    const subjB = normalizeCanonicalSubject(b.subject || b.subject_name || b.category);
+    const rA = getSubjectRank(subjA);
+    const rB = getSubjectRank(subjB);
+    if (rA !== rB) return rA - rB;
+    return (orderMap.get(a.id) ?? 9999) - (orderMap.get(b.id) ?? 9999);
+  });
+
+  const posMarks = Math.max(1, Number(marks_per_question) || 4);
+  const negMarks = Boolean(negative_marking) ? (Number(negative_marks_per_wrong) || 1) : 0;
+  const totalMarks = sortedBankRows.reduce((sum, q) => sum + (Number(q.marks) || posMarks), 0);
+  const resolvedExamType = String(target_exam || allowedExams[0] || 'NEET').toUpperCase();
+
+  const created = await withTransaction(async (client) => {
+    let validCreatedBy = null;
+    if (req.user?.id && !isNaN(Number(req.user.id))) {
+      const userCheck = await client.query('SELECT id FROM users WHERE id = $1', [Number(req.user.id)]);
+      if (userCheck.rowCount > 0) validCreatedBy = userCheck.rows[0].id;
+    }
+
+    const instructions = `1. Proctored online CBT created by your institution.\n2. Marking: +${posMarks} for correct answer, -${negMarks} for wrong answer.\n3. The test auto-submits when the countdown timer expires.`;
+
+    const aRes = await client.query(
+      `INSERT INTO assessments (
+         title, description, instructions, duration_minutes, passing_marks,
+         max_violations, result_visible, is_published, created_by,
+         negative_marking, negative_marks_per_wrong, test_type, exam_type,
+         syllabus_text, institution_id, is_institution_custom
+       ) VALUES ($1, $2, $3, $4, $5, 5, true, true, $6, $7, $8, $9, $10, $11, $12, true)
+       RETURNING *`,
+      [
+        title.trim(),
+        syllabus.trim() || `Created from ${resolvedExamType} Master Question Bank`,
+        instructions,
+        Number(duration_minutes) || 180,
+        Number(passing_marks) || 0,
+        validCreatedBy,
+        Boolean(negative_marking),
+        negMarks,
+        `${resolvedExamType} Custom Test`,
+        resolvedExamType,
+        syllabus.trim(),
+        instId,
+      ]
+    );
+    const assessment = aRes.rows[0];
+
+    await client.query(
+      `INSERT INTO tests (
+         id, test_name, title, test_type, exam_type, test_date, start_time, end_time,
+         duration_minutes, syllabus, max_marks, is_published,
+         institution_id, is_institution_custom
+       ) VALUES ($1, $2, $3, $4, $5, NOW()::date, '00:00:00', '23:59:59', $6, $7, $8, true, $9, true)
+       ON CONFLICT (id) DO UPDATE SET
+         test_name = EXCLUDED.test_name,
+         title = EXCLUDED.title,
+         exam_type = EXCLUDED.exam_type,
+         duration_minutes = EXCLUDED.duration_minutes,
+         syllabus = EXCLUDED.syllabus,
+         max_marks = EXCLUDED.max_marks,
+         institution_id = EXCLUDED.institution_id,
+         is_institution_custom = EXCLUDED.is_institution_custom`,
+      [
+        assessment.id,
+        title.trim(),
+        title.trim(),
+        `${resolvedExamType} Custom Test`,
+        resolvedExamType,
+        Number(duration_minutes) || 180,
+        syllabus.trim(),
+        totalMarks,
+        instId,
+      ]
+    );
+
+    const sectionIdBySubject = new Map();
+    for (let i = 0; i < sortedBankRows.length; i++) {
+      const b = sortedBankRows[i];
+      const rawSubj = (b.category && b.category.toLowerCase() !== 'pyq')
+        ? (b.category || b.subject || b.subject_name)
+        : (b.subject || b.subject_name || b.category || 'General');
+      const canonicalSubj = normalizeCanonicalSubject(rawSubj);
+
+      let sectionId = sectionIdBySubject.get(canonicalSubj);
+      if (!sectionId) {
+        const sRes = await client.query(
+          `INSERT INTO assessment_sections (assessment_id, name, section_type, position)
+           VALUES ($1, $2, 'technical_mcq', $3)
+           RETURNING id`,
+          [assessment.id, canonicalSubj, getSubjectRank(canonicalSubj)]
+        );
+        sectionId = sRes.rows[0].id;
+        sectionIdBySubject.set(canonicalSubj, sectionId);
+      }
+
+      const subjectName = b.subject || b.subject_name || canonicalSubj;
+      const resolvedChapter = resolveStandardChapter(
+        canonicalSubj,
+        b.topic || '',
+        b.question_text || '',
+        b.chapter_name || b.chapter || '',
+        b.id
+      );
+      const topicVal = b.topic || resolvedChapter || b.category || canonicalSubj;
+      const allMedia = b.image_url ? [{ type: 'question', url: b.image_url, id: 'q-diagram' }] : [];
+
+      await client.query(
+        `INSERT INTO questions (
+           assessment_id, section_id, question_type, question_text, options, correct_index, correct_indices,
+           numeric_answer, numerical_tolerance, assertion_text, reason_text,
+           marks, position, starter_code, test_cases, language, bank_category, solution,
+           image_url, solution_image_url, subject_id, chapter_id, difficulty, subject, topic, chapter, media, bank_question_id
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)`,
+        [
+          assessment.id,
+          sectionId,
+          b.question_type || 'mcq',
+          b.question_text,
+          asJsonString(b.options, []),
+          b.correct_index,
+          asJsonString(b.correct_indices, []),
+          b.numeric_answer !== undefined ? b.numeric_answer : null,
+          b.numerical_tolerance !== undefined ? b.numerical_tolerance : 0,
+          b.assertion_text || null,
+          b.reason_text || null,
+          Number(b.marks) || posMarks,
+          i + 1,
+          b.starter_code || '',
+          asJsonString(b.test_cases, []),
+          b.language || 'javascript',
+          b.category,
+          b.solution || '',
+          b.image_url || '',
+          b.solution_image_url || '',
+          b.subject_id || null,
+          b.chapter_id || null,
+          b.difficulty || 'medium',
+          subjectName,
+          topicVal,
+          resolvedChapter || b.chapter || null,
+          JSON.stringify(allMedia),
+          b.id,
+        ]
+      );
+    }
+
+    const assignedBatches = [];
+    const assignedStudents = [];
+    if (assign_to === 'all') {
+      await client.query(
+        `INSERT INTO test_assignments (test_id, assigned_to_type, assigned_to_id)
+         VALUES ($1, 'institution', $2)`,
+        [assessment.id, instId]
+      );
+    } else if (assign_to === 'batch' && Array.isArray(batch_ids)) {
+      for (const bId of batch_ids) {
+        const bNum = Number(bId);
+        if (bNum > 0) {
+          const bCheck = await client.query('SELECT id, batch_name FROM batches WHERE id = $1 AND institution_id = $2', [bNum, instId]);
+          if (bCheck.rowCount > 0) {
+            await client.query(
+              `INSERT INTO test_assignments (test_id, assigned_to_type, assigned_to_id)
+               VALUES ($1, 'batch', $2)`,
+              [assessment.id, bNum]
+            );
+            assignedBatches.push(bCheck.rows[0].batch_name);
+          }
+        }
+      }
+    } else if (assign_to === 'student' && Array.isArray(student_ids)) {
+      for (const sId of student_ids) {
+        const sNum = Number(sId);
+        if (sNum > 0) {
+          const sCheck = await client.query('SELECT id, name FROM users WHERE id = $1 AND institution_id = $2', [sNum, instId]);
+          if (sCheck.rowCount > 0) {
+            await client.query(
+              `INSERT INTO test_assignments (test_id, assigned_to_type, assigned_to_id)
+               VALUES ($1, 'student', $2)`,
+              [assessment.id, sNum]
+            );
+            assignedStudents.push(sCheck.rows[0].name);
+          }
+        }
+      }
+    }
+
+    return {
+      id: assessment.id,
+      assessment_id: assessment.id,
+      title: assessment.title,
+      question_count: sortedBankRows.length,
+      total_marks: totalMarks,
+      assigned_to: assign_to,
+      assigned_batches: assignedBatches,
+      assigned_students: assignedStudents,
+    };
+  });
+
+  res.status(201).json({
+    success: true,
+    message: `"${created.title}" created from Question Bank (${created.question_count} questions) successfully.`,
+    test: created,
   });
 });
 

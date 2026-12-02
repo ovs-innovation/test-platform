@@ -3,6 +3,11 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import { isNeetTest, resolveQuestionNeetMeta, normalizeNeetAssessmentPayload } from '../utils/neetPattern.js';
 import { invalidateExamPaperCache } from '../services/examCacheService.js';
+import {
+  ensureQuestionPersistenceSchema,
+  recordQuestionAudit,
+  invalidateAllQuestionCaches,
+} from '../services/questionPersistenceService.js';
 import { sendEmail } from '../utils/email.js';
 
 export async function sendStudentAssignmentNotifications(testId, testName, assigned_to_type, assigned_to_id, options = {}) {
@@ -1082,8 +1087,11 @@ export async function persistExtractedQuestionsToAssessment(id, parsedQs, {
   includeAnswers = true,
   relativeUrl = '',
   extractedBy = 'gemini-vision',
-  pdfExtractionWarnings = []
+  pdfExtractionWarnings = [],
+  authorizeOverwriteManual = false,
+  adminUserId = null,
 } = {}) {
+  await ensureQuestionPersistenceSchema(query);
   let extractedCount = parsedQs.length;
   let reviewWarnings = parsedQs.filter((q) => q.needs_review || q.extraction?.needsReview).map((q) => q.review_reason || `Question ${q.questionNumber || q.line}: Needs manual review.`);
   if (pdfExtractionWarnings && pdfExtractionWarnings.length > 0) {
@@ -1354,9 +1362,32 @@ export async function persistExtractedQuestionsToAssessment(id, parsedQs, {
     }
   }
 
+  // Check for manually edited questions before modifying sections or questions
+  const manualExistingRes = !authorizeOverwriteManual
+    ? await query(
+        'SELECT id, position, section_id, question_text FROM questions WHERE assessment_id = $1 AND COALESCE(is_manually_edited, FALSE) = TRUE',
+        [id]
+      ).catch(() => ({ rows: [] }))
+    : { rows: [] };
+  const protectedManualRows = manualExistingRes.rows || [];
+  const hasProtectedManual = protectedManualRows.length > 0;
+
   // 3. Create or sync assessment_sections in assessment_sections table dynamically
   const sectionMapByName = {};
-  if (isNeet) {
+  if (hasProtectedManual) {
+    // Preserve existing sections so manual questions keep valid section_id references
+    const existingSecs = await query(
+      'SELECT id, name, position FROM assessment_sections WHERE assessment_id = $1 ORDER BY position ASC, id ASC',
+      [id]
+    ).catch(() => ({ rows: [] }));
+    for (const row of existingSecs.rows) {
+      if (row.name.includes('Physics')) sectionMapByName['Physics'] = row.id;
+      if (row.name.includes('Chemistry')) sectionMapByName['Chemistry'] = row.id;
+      if (row.name.includes('Botany')) sectionMapByName['Botany'] = row.id;
+      if (row.name.includes('Zoology')) sectionMapByName['Zoology'] = row.id;
+      if (row.name.includes('Math')) sectionMapByName['Mathematics'] = row.id;
+    }
+  } else if (isNeet) {
     await query('DELETE FROM assessment_sections WHERE assessment_id = $1', [id]).catch(() => {});
     const secRes = await query(
       `INSERT INTO assessment_sections (assessment_id, name, section_type, position) VALUES
@@ -1630,29 +1661,69 @@ export async function persistExtractedQuestionsToAssessment(id, parsedQs, {
   }
 
   const dbRows = sortedParsedQs.map((q) => q._dbRow).filter(Boolean);
+  let skippedManualCount = 0;
   if (dbRows.length > 0) {
-    await query('DELETE FROM questions WHERE assessment_id = $1', [id]);
-    const valueClauses = [];
-    const bulkParams = [];
-    let pIdx = 1;
-    for (const r of dbRows) {
-      valueClauses.push(
-        `($${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++})`
+    let rowsToInsert = dbRows;
+    if (hasProtectedManual) {
+      await query('DELETE FROM questions WHERE assessment_id = $1 AND COALESCE(is_manually_edited, FALSE) = FALSE', [id]);
+      const protectedPositions = new Set(protectedManualRows.map((r) => Number(r.position)));
+      const protectedTexts = new Set(protectedManualRows.map((r) => String(r.question_text || '').trim().toLowerCase()).filter(Boolean));
+      rowsToInsert = dbRows.filter(
+        (r) => !protectedPositions.has(Number(r.position)) && !protectedTexts.has(String(r.question_text || '').trim().toLowerCase())
       );
-      bulkParams.push(
-        r.assessment_id, r.section_id, r.question_text, r.question_type || 'mcq', r.options,
-        r.correct_index, r.marks, r.position, r.bank_category,
-        r.solution, r.subject, r.topic, r.chapter,
-        r.image_url, r.solution_image_url, r.media, r.tables, r.extraction_meta,
-        r.numeric_answer
-      );
+      skippedManualCount = dbRows.length - rowsToInsert.length;
+      if (skippedManualCount > 0) {
+        reviewWarnings.push(`Preserved ${skippedManualCount} manually edited question(s) instead of overwriting with PDF import.`);
+      }
+    } else {
+      if (authorizeOverwriteManual) {
+        const prevManual = await query(
+          'SELECT id, version, image_url, solution_image_url FROM questions WHERE assessment_id = $1 AND COALESCE(is_manually_edited, FALSE) = TRUE',
+          [id]
+        ).catch(() => ({ rows: [] }));
+        for (const pm of prevManual.rows || []) {
+          await recordQuestionAudit(query, {
+            entity_type: 'question',
+            entity_id: pm.id,
+            assessment_id: Number(id),
+            admin_user_id: adminUserId,
+            source: 'pdf_import_authorized_overwrite',
+            version_before: Number(pm.version || 1),
+            version_after: Number(pm.version || 1) + 1,
+            modified_fields: ['pdf_reimport_overwrite'],
+            previous_image_url: pm.image_url || null,
+            previous_solution_image_url: pm.solution_image_url || null,
+          });
+        }
+      }
+      await query('DELETE FROM questions WHERE assessment_id = $1', [id]);
     }
-    const bulkSql = `INSERT INTO questions (
-      assessment_id, section_id, question_text, question_type, options, correct_index, marks, position, bank_category, solution, subject, topic, chapter, image_url, solution_image_url, media, tables, extraction_meta, numeric_answer
-    ) VALUES ${valueClauses.join(', ')}`;
-    await query(bulkSql, bulkParams);
-    savedCount = dbRows.length;
+
+    if (rowsToInsert.length > 0) {
+      const valueClauses = [];
+      const bulkParams = [];
+      let pIdx = 1;
+      for (const r of rowsToInsert) {
+        valueClauses.push(
+          `($${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++}, $${pIdx++})`
+        );
+        bulkParams.push(
+          r.assessment_id, r.section_id, r.question_text, r.question_type || 'mcq', r.options,
+          r.correct_index, r.marks, r.position, r.bank_category,
+          r.solution, r.subject, r.topic, r.chapter,
+          r.image_url, r.solution_image_url, r.media, r.tables, r.extraction_meta,
+          r.numeric_answer
+        );
+      }
+      const bulkSql = `INSERT INTO questions (
+        assessment_id, section_id, question_text, question_type, options, correct_index, marks, position, bank_category, solution, subject, topic, chapter, image_url, solution_image_url, media, tables, extraction_meta, numeric_answer
+      ) VALUES ${valueClauses.join(', ')}`;
+      await query(bulkSql, bulkParams);
+      savedCount = rowsToInsert.length;
+    }
   }
+
+  await invalidateAllQuestionCaches({ assessmentIds: [id] });
 
   const primarySubject = detectedSubjects.size > 0 ? Array.from(detectedSubjects)[0] : null;
   const subjectsArray = Array.from(detectedSubjects).length > 0
@@ -1676,7 +1747,8 @@ export async function persistExtractedQuestionsToAssessment(id, parsedQs, {
     extractedCount: savedCount,
     extractedQuestionsJson,
     reviewWarnings,
-    savedCount
+    savedCount,
+    skippedManualCount,
   };
 }
 
@@ -1879,7 +1951,11 @@ export const uploadTestFile = asyncHandler(async (req, res) => {
         let updatedSolCount = 0;
         let updatedChapterCount = 0;
 
+        const allowManualKeyOverwrite = Boolean(req.body?.authorize_overwrite_manual);
         for (const eq of existingQs) {
+          if (eq.is_manually_edited && !allowManualKeyOverwrite) {
+            continue;
+          }
           const qPos = eq.position;
           const hasKey = answerKeyMap[qPos] !== undefined;
           const hasSol = Boolean(solutionsMap[qPos]);
@@ -2038,7 +2114,9 @@ export const uploadTestFile = asyncHandler(async (req, res) => {
           includeAnswers,
           relativeUrl,
           extractedBy,
-          pdfExtractionWarnings: pdfExtraction.warnings || []
+          pdfExtractionWarnings: pdfExtraction.warnings || [],
+          authorizeOverwriteManual: Boolean(req.body?.authorize_overwrite_manual),
+          adminUserId: req.user?.id || null,
         });
 
         extractedCount = persistResult.savedCount;
@@ -2049,13 +2127,14 @@ export const uploadTestFile = asyncHandler(async (req, res) => {
 
       // Check standalone Answer Key fallback if regex parsed text (only if answers are requested)
       if (includeAnswers && pdfExtraction.text_preview) {
+        const allowManualOverwrite = Boolean(req.body?.authorize_overwrite_manual);
         const answerKeyMap = parseAnswerKeyOnly(pdfExtraction.text_preview);
         const keyEntries = Object.entries(answerKeyMap);
         if (keyEntries.length > 0) {
           for (const [qNumStr, correctIdx] of keyEntries) {
             const qPos = parseInt(qNumStr, 10);
             await query(
-              'UPDATE questions SET correct_index = $1 WHERE assessment_id = $2 AND position = $3',
+              `UPDATE questions SET correct_index = $1 WHERE assessment_id = $2 AND position = $3${allowManualOverwrite ? '' : ' AND COALESCE(is_manually_edited, FALSE) = FALSE'}`,
               [correctIdx, id, qPos]
             );
           }
@@ -2689,6 +2768,8 @@ export const replayExtractedQuestions = asyncHandler(async (req, res) => {
   const result = await persistExtractedQuestionsToAssessment(id, questions, {
     includeAnswers: include_answers !== false,
     extractedBy: 'replay-saved-extraction',
+    authorizeOverwriteManual: Boolean(req.body?.authorize_overwrite_manual),
+    adminUserId: req.user?.id || null,
   });
 
   res.json({
@@ -2911,6 +2992,8 @@ export const reclassifyTestQuestions = asyncHandler(async (req, res) => {
 
   const result = await persistExtractedQuestionsToAssessment(assessmentId, parsedQs, {
     extractedBy: 'auto-reclassify',
+    authorizeOverwriteManual: Boolean(req.body?.authorize_overwrite_manual),
+    adminUserId: req.user?.id || null,
   });
 
   res.json({

@@ -122,12 +122,10 @@ const start = async () => {
     AiJobManager.recoverStaleJobs().catch((err) => {
       console.warn('[AiJobManager] Stale jobs recovery notice:', err.message);
     });
-    // Enforce 4 marks and ensure question_bank exam_type exists for NEET / JEE separation
+    // Enforce non-destructive schema readiness (NEVER reset marks or overwrite existing admin question edits)
     pool.query(`
       ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS exam_type VARCHAR(50) DEFAULT 'NEET';
       CREATE INDEX IF NOT EXISTS idx_question_bank_exam_type ON question_bank(exam_type);
-      UPDATE question_bank SET marks = 4 WHERE marks != 4 OR marks IS NULL;
-      UPDATE questions SET marks = 4 WHERE marks != 4 OR marks IS NULL;
       ALTER TABLE tests ADD COLUMN IF NOT EXISTS class_level VARCHAR(50);
       ALTER TABLE assessments ADD COLUMN IF NOT EXISTS class_level VARCHAR(50);
       CREATE INDEX IF NOT EXISTS idx_tests_class_level ON tests(class_level);
@@ -136,6 +134,42 @@ const start = async () => {
       ALTER TABLE assessments ADD COLUMN IF NOT EXISTS exam_type VARCHAR(50) DEFAULT 'NEET';
       CREATE INDEX IF NOT EXISTS idx_tests_exam_type ON tests(exam_type);
       CREATE INDEX IF NOT EXISTS idx_assessments_exam_type ON assessments(exam_type);
+      ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_access BOOLEAN DEFAULT FALSE;
+      ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_exams JSONB DEFAULT '["NEET","JEE"]'::jsonb;
+      ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 1;
+      ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS is_manually_edited BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS manual_edited_at TIMESTAMPTZ;
+      ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS manual_edited_by INTEGER;
+      ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS manual_edited_fields JSONB NOT NULL DEFAULT '[]'::jsonb;
+      ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS image_public_id TEXT;
+      ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS solution_image_public_id TEXT;
+      ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+      ALTER TABLE questions ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 1;
+      ALTER TABLE questions ADD COLUMN IF NOT EXISTS is_manually_edited BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE questions ADD COLUMN IF NOT EXISTS manual_edited_at TIMESTAMPTZ;
+      ALTER TABLE questions ADD COLUMN IF NOT EXISTS manual_edited_by INTEGER;
+      ALTER TABLE questions ADD COLUMN IF NOT EXISTS manual_edited_fields JSONB NOT NULL DEFAULT '[]'::jsonb;
+      ALTER TABLE questions ADD COLUMN IF NOT EXISTS image_public_id TEXT;
+      ALTER TABLE questions ADD COLUMN IF NOT EXISTS solution_image_public_id TEXT;
+      ALTER TABLE questions ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+      CREATE TABLE IF NOT EXISTS question_audit_logs (
+        id BIGSERIAL PRIMARY KEY,
+        entity_type VARCHAR(30) NOT NULL,
+        entity_id INTEGER NOT NULL,
+        assessment_id INTEGER,
+        admin_user_id INTEGER,
+        source VARCHAR(40) NOT NULL DEFAULT 'admin',
+        version_before INTEGER,
+        version_after INTEGER,
+        modified_fields JSONB NOT NULL DEFAULT '[]'::jsonb,
+        previous_values JSONB NOT NULL DEFAULT '{}'::jsonb,
+        new_values JSONB NOT NULL DEFAULT '{}'::jsonb,
+        previous_image_url TEXT,
+        new_image_url TEXT,
+        previous_solution_image_url TEXT,
+        new_solution_image_url TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
     `).catch(() => {});
   }
 
@@ -162,9 +196,9 @@ const start = async () => {
         const chkRes = await pool.query(
           "SELECT COUNT(*)::int as count FROM question_bank WHERE UPPER(COALESCE(exam_type, 'NEET')) = 'JEE' AND LOWER(category) = 'physics'"
         );
-        if ((chkRes.rows[0]?.count || 0) < 1209) {
+        if ((chkRes.rows[0]?.count || 0) === 0) {
           // eslint-disable-next-line no-console
-          console.log(`[server] JEE Physics questions count (${chkRes.rows[0]?.count || 0} < 1209). Auto-syncing in background...`);
+          console.log('[server] JEE Physics question bank is empty (0 rows). Auto-syncing in background...');
           const { syncAllJeePhysicsChapters } = await import('../scripts/sync_all_jee_physics_chapters.mjs');
           await syncAllJeePhysicsChapters(pool).catch((e) => console.warn('[server] JEE Physics sync note:', e.message));
         }

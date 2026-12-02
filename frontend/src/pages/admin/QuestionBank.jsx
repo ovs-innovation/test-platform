@@ -2338,6 +2338,8 @@ export default function AdminQuestionBank() {
         subject: targetSubject,
         topic: (form.topic || form.chapter || '').trim(),
         difficulty: form.difficulty || 'medium',
+        ...(editing?.version ? { version: editing.version, expected_version: editing.version } : {}),
+        ...(editing?.updated_at ? { client_updated_at: editing.updated_at } : {}),
       };
 
       if (editing) {
@@ -2393,7 +2395,14 @@ export default function AdminQuestionBank() {
       }
       await load(true);
     } catch (err) {
-      toast.error(err.message || 'Save failed');
+      if (err?.response?.status === 409) {
+        toast.error(err?.response?.data?.message || 'Version conflict: another edit was committed. Reloading latest questions.');
+        setModalOpen(false);
+        setEditing(null);
+        await load(true).catch(() => {});
+      } else {
+        toast.error(err?.response?.data?.message || err.message || 'Save failed');
+      }
     } finally {
       setSaving(false);
     }

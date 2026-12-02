@@ -5,6 +5,18 @@ import { parseQuestionCsv, questionsToCsv } from '../utils/csvQuestions.js';
 import { autoClassifyQuestion } from '../utils/questionClassifier.js';
 import { invalidateExamPaperCache, invalidateQuestionMeta } from '../services/examCacheService.js';
 import { delCache } from '../config/redis.js';
+import {
+  ensureQuestionPersistenceSchema,
+  diffQuestionFields,
+  mergeModifiedFields,
+  assertOptimisticVersion,
+  recordQuestionAudit,
+  invalidateAllQuestionCaches,
+} from '../services/questionPersistenceService.js';
+
+const runInTransaction = (fn) => (
+  typeof withTransaction === 'function' ? withTransaction(fn) : fn({ query })
+);
 
 const ensureAssessment = async (assessmentId) => {
   const a = await query('SELECT id FROM assessments WHERE id = $1', [assessmentId]);
@@ -291,133 +303,248 @@ export const updateQuestion = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const body = req.body;
 
-  const existing = await query('SELECT * FROM questions WHERE id = $1', [id]);
-  if (existing.rowCount === 0) throw ApiError.notFound('Question not found');
-  const q = existing.rows[0];
+  await ensureQuestionPersistenceSchema(query);
 
-  const question_text = body.question_text ?? q.question_text;
-  const question_type = body.question_type ?? q.question_type;
-  const options = body.options !== undefined ? JSON.stringify(body.options) : (typeof q.options === 'string' ? q.options : JSON.stringify(q.options || []));
-  const correct_index = body.correct_index ?? q.correct_index;
-  const correct_indices = body.correct_indices !== undefined ? JSON.stringify(body.correct_indices) : (typeof q.correct_indices === 'string' ? q.correct_indices : JSON.stringify(q.correct_indices || []));
-  const numeric_answer = body.numeric_answer !== undefined ? body.numeric_answer : q.numeric_answer;
-  const numerical_tolerance = body.numerical_tolerance !== undefined ? body.numerical_tolerance : q.numerical_tolerance;
-  const assertion_text = body.assertion_text !== undefined ? body.assertion_text : q.assertion_text;
-  const reason_text = body.reason_text !== undefined ? body.reason_text : q.reason_text;
-  const marks = body.marks ?? q.marks;
-  const position = body.position ?? q.position;
-  const section_id = body.section_id !== undefined ? body.section_id : q.section_id;
-  const starter_code = body.starter_code ?? q.starter_code;
-  const test_cases = body.test_cases !== undefined ? JSON.stringify(body.test_cases) : (typeof q.test_cases === 'string' ? q.test_cases : JSON.stringify(q.test_cases || []));
-  const language = body.language ?? q.language;
-  const bank_category = body.bank_category !== undefined ? body.bank_category : q.bank_category;
-  const solution = body.solution !== undefined ? body.solution : q.solution;
-  const image_url = body.image_url !== undefined ? body.image_url : q.image_url;
-  const solution_image_url = body.solution_image_url !== undefined ? body.solution_image_url : q.solution_image_url;
-  let rawSubjectId = body.subject_id !== undefined ? (Number(body.subject_id) || null) : q.subject_id;
-  let rawChapterId = body.chapter_id !== undefined ? (Number(body.chapter_id) || null) : q.chapter_id;
-  const difficulty = body.difficulty !== undefined ? body.difficulty : q.difficulty;
-  let rawSubject = body.subject !== undefined ? body.subject : q.subject;
-  let rawTopic = body.topic !== undefined ? body.topic : q.topic;
+  const txResult = await runInTransaction(async (client) => {
+    const existing = await client.query('SELECT * FROM questions WHERE id = $1 FOR UPDATE', [id]);
+    if (existing.rowCount === 0) throw ApiError.notFound('Question not found');
+    const q = existing.rows[0];
 
-  if (body.topic !== undefined && body.topic !== q.topic && body.chapter_id === undefined) {
-    rawChapterId = null;
-  }
+    assertOptimisticVersion(q, {
+      version: body.version,
+      expected_version: body.expected_version,
+      client_updated_at: body.client_updated_at,
+    });
 
-  const resolved = await resolveSubjectAndChapter({
-    subject_id: rawSubjectId,
-    subject: rawSubject,
-    chapter_id: rawChapterId,
-    topic: rawTopic,
-  });
+    const question_text = body.question_text ?? q.question_text;
+    const question_type = body.question_type ?? q.question_type;
+    const options = body.options !== undefined ? JSON.stringify(body.options) : (typeof q.options === 'string' ? q.options : JSON.stringify(q.options || []));
+    const correct_index = body.correct_index !== undefined ? body.correct_index : q.correct_index;
+    const correct_indices = body.correct_indices !== undefined ? JSON.stringify(body.correct_indices) : (typeof q.correct_indices === 'string' ? q.correct_indices : JSON.stringify(q.correct_indices || []));
+    const numeric_answer = body.numeric_answer !== undefined ? body.numeric_answer : q.numeric_answer;
+    const numerical_tolerance = body.numerical_tolerance !== undefined ? body.numerical_tolerance : q.numerical_tolerance;
+    const assertion_text = body.assertion_text !== undefined ? body.assertion_text : q.assertion_text;
+    const reason_text = body.reason_text !== undefined ? body.reason_text : q.reason_text;
+    const marks = body.marks ?? q.marks;
+    const position = body.position ?? q.position;
+    const section_id = body.section_id !== undefined ? body.section_id : q.section_id;
+    const starter_code = body.starter_code ?? q.starter_code;
+    const test_cases = body.test_cases !== undefined ? JSON.stringify(body.test_cases) : (typeof q.test_cases === 'string' ? q.test_cases : JSON.stringify(q.test_cases || []));
+    const language = body.language ?? q.language;
+    const bank_category = body.bank_category !== undefined ? body.bank_category : q.bank_category;
+    const solution = body.solution !== undefined ? body.solution : q.solution;
+    const image_url = body.image_url !== undefined ? body.image_url : q.image_url;
+    const solution_image_url = body.solution_image_url !== undefined ? body.solution_image_url : q.solution_image_url;
+    const image_public_id = body.image_public_id !== undefined ? body.image_public_id : q.image_public_id;
+    const solution_image_public_id = body.solution_image_public_id !== undefined ? body.solution_image_public_id : q.solution_image_public_id;
+    let rawSubjectId = body.subject_id !== undefined ? (Number(body.subject_id) || null) : q.subject_id;
+    let rawChapterId = body.chapter_id !== undefined ? (Number(body.chapter_id) || null) : q.chapter_id;
+    const difficulty = body.difficulty !== undefined ? body.difficulty : q.difficulty;
+    let rawSubject = body.subject !== undefined ? body.subject : q.subject;
+    let rawTopic = body.topic !== undefined ? body.topic : q.topic;
 
-  const subject_id = resolved.subject_id;
-  const subject = resolved.subject;
-  const chapter_id = resolved.chapter_id;
-  const topic = resolved.topic;
+    if (body.topic !== undefined && body.topic !== q.topic && body.chapter_id === undefined) {
+      rawChapterId = null;
+    }
 
-  let media = q.media;
-  if (body.options !== undefined || body.image_url !== undefined || body.solution_image_url !== undefined || body.media !== undefined) {
-    const optsToCheck = body.options !== undefined ? body.options : (typeof q.options === 'string' ? JSON.parse(q.options || '[]') : (q.options || []));
-    const optUrls = new Set();
-    if (Array.isArray(optsToCheck)) {
-      optsToCheck.forEach((o) => {
-        if (typeof o === 'object' && o) {
-          if (o.image_url) optUrls.add(String(o.image_url).trim());
-          if (Array.isArray(o.media)) {
-            o.media.forEach((m) => {
-              const u = typeof m === 'string' ? m : m?.url;
-              if (u) optUrls.add(String(u).trim());
-            });
+    const resolved = await resolveSubjectAndChapter({
+      subject_id: rawSubjectId,
+      subject: rawSubject,
+      chapter_id: rawChapterId,
+      topic: rawTopic,
+    });
+
+    const subject_id = resolved.subject_id;
+    const subject = resolved.subject;
+    const chapter_id = resolved.chapter_id;
+    const topic = resolved.topic;
+
+    let media = q.media;
+    if (body.options !== undefined || body.image_url !== undefined || body.solution_image_url !== undefined || body.media !== undefined) {
+      const optsToCheck = body.options !== undefined ? body.options : (typeof q.options === 'string' ? JSON.parse(q.options || '[]') : (q.options || []));
+      const optUrls = new Set();
+      if (Array.isArray(optsToCheck)) {
+        optsToCheck.forEach((o) => {
+          if (typeof o === 'object' && o) {
+            if (o.image_url) optUrls.add(String(o.image_url).trim());
+            if (Array.isArray(o.media)) {
+              o.media.forEach((m) => {
+                const u = typeof m === 'string' ? m : m?.url;
+                if (u) optUrls.add(String(u).trim());
+              });
+            }
           }
-        }
-      });
-    }
-
-    if (body.media !== undefined) {
-      const rawList = typeof body.media === 'string' ? JSON.parse(body.media || '[]') : (body.media || []);
-      const filtered = Array.isArray(rawList) ? rawList.filter((m) => {
-        if (!m) return false;
-        const u = (typeof m === 'string' ? m : m.url || '').trim();
-        if (!u || optUrls.has(u)) return false;
-        if (typeof m === 'object') {
-          if (m.type === 'solution' || m.type === 'explanation') return false;
-          if (m.id && (String(m.id).startsWith('opt-') || String(m.id).includes('-opt-') || String(m.id).startsWith('sol-'))) return false;
-        }
-        return true;
-      }) : [];
-      media = JSON.stringify(filtered);
-    } else {
-      const qImg = body.image_url !== undefined ? body.image_url : q.image_url;
-      const allMedia = [];
-      if (qImg && !optUrls.has(String(qImg).trim())) {
-        allMedia.push({ type: 'question', url: qImg, id: 'q-diagram' });
+        });
       }
-      media = JSON.stringify(allMedia);
+
+      if (body.media !== undefined) {
+        const rawList = typeof body.media === 'string' ? JSON.parse(body.media || '[]') : (body.media || []);
+        const filtered = Array.isArray(rawList) ? rawList.filter((m) => {
+          if (!m) return false;
+          const u = (typeof m === 'string' ? m : m.url || '').trim();
+          if (!u || optUrls.has(u)) return false;
+          if (typeof m === 'object') {
+            if (m.type === 'solution' || m.type === 'explanation') return false;
+            if (m.id && (String(m.id).startsWith('opt-') || String(m.id).includes('-opt-') || String(m.id).startsWith('sol-'))) return false;
+          }
+          return true;
+        }) : [];
+        media = JSON.stringify(filtered);
+      } else {
+        const qImg = body.image_url !== undefined ? body.image_url : q.image_url;
+        const allMedia = [];
+        if (qImg && !optUrls.has(String(qImg).trim())) {
+          allMedia.push({ type: 'question', url: qImg, id: 'q-diagram' });
+        }
+        media = JSON.stringify(allMedia);
+      }
+    } else if (media && typeof media !== 'string') {
+      media = JSON.stringify(media);
+    } else if (!media) {
+      media = JSON.stringify([]);
     }
-  } else if (media && typeof media !== 'string') {
-    media = JSON.stringify(media);
-  } else if (!media) {
-    media = JSON.stringify([]);
-  }
 
-  const hasAnswerKey = Boolean(
-    (question_type === 'multi_select' && Array.isArray(JSON.parse(correct_indices || '[]')) && JSON.parse(correct_indices || '[]').length > 0) ||
-    ((question_type === 'integer' || question_type === 'numerical') && numeric_answer !== null && numeric_answer !== undefined && numeric_answer !== '') ||
-    (correct_index !== null && correct_index !== undefined && correct_index !== '')
-  );
+    const hasAnswerKey = Boolean(
+      (question_type === 'multi_select' && Array.isArray(JSON.parse(correct_indices || '[]')) && JSON.parse(correct_indices || '[]').length > 0) ||
+      ((question_type === 'integer' || question_type === 'numerical') && numeric_answer !== null && numeric_answer !== undefined && numeric_answer !== '') ||
+      (correct_index !== null && correct_index !== undefined && correct_index !== '')
+    );
 
-  const result = await query(
-    `UPDATE questions SET
-       question_text = $1, question_type = $2, options = $3, correct_index = $4, correct_indices = $5,
-       numeric_answer = $6, numerical_tolerance = $7, assertion_text = $8, reason_text = $9,
-       marks = $10, position = $11, section_id = $12, starter_code = $13, test_cases = $14, language = $15,
-       bank_category = $16, solution = $17, image_url = $18, solution_image_url = $19, subject_id = $20, chapter_id = $21, difficulty = $22,
-       subject = $23, topic = $24, media = $25,
-       extraction_meta = jsonb_set(
-         jsonb_set(COALESCE(extraction_meta, '{}'::jsonb), '{hasAnswerKey}', $27::jsonb, true),
-         '{needsReview}', 'false'::jsonb, true
-       )
-     WHERE id = $26 RETURNING *`,
-    [question_text, question_type, options, correct_index, correct_indices,
-      numeric_answer, numerical_tolerance, assertion_text, reason_text,
-      marks, position, section_id, starter_code, test_cases, language, bank_category, solution, image_url, solution_image_url, subject_id, chapter_id, difficulty, subject, topic, media, id, JSON.stringify(hasAnswerKey)]
-  );
-  if (q.bank_question_id) {
-    await query(
-      `UPDATE question_bank SET
+    const diff = diffQuestionFields(q, {
+      question_type,
+      question_text,
+      options,
+      correct_index,
+      correct_indices,
+      numeric_answer,
+      numerical_tolerance,
+      assertion_text,
+      reason_text,
+      marks,
+      solution,
+      image_url,
+      solution_image_url,
+      topic,
+      subject,
+      difficulty,
+    });
+
+    const versionBefore = Number(q.version || 1);
+    const versionAfter = versionBefore + 1;
+    const mergedFields = mergeModifiedFields(q.manual_edited_fields, diff.modifiedFields);
+
+    const result = await client.query(
+      `UPDATE questions SET
          question_text = $1, question_type = $2, options = $3, correct_index = $4, correct_indices = $5,
          numeric_answer = $6, numerical_tolerance = $7, assertion_text = $8, reason_text = $9,
-         marks = $10, solution = $11, image_url = $12, solution_image_url = $13, difficulty = $14
-       WHERE id = $15`,
-      [question_text, question_type, options, correct_index, correct_indices, numeric_answer, numerical_tolerance, assertion_text, reason_text, marks, solution, image_url, solution_image_url, difficulty, q.bank_question_id]
-    ).catch(() => {});
-    await delCache('cache:qb:*').catch(() => {});
-  }
+         marks = $10, position = $11, section_id = $12, starter_code = $13, test_cases = $14, language = $15,
+         bank_category = $16, solution = $17, image_url = $18, solution_image_url = $19, subject_id = $20, chapter_id = $21, difficulty = $22,
+         subject = $23, topic = $24, media = $25,
+         extraction_meta = jsonb_set(
+           jsonb_set(COALESCE(extraction_meta, '{}'::jsonb), '{hasAnswerKey}', $27::jsonb, true),
+           '{needsReview}', 'false'::jsonb, true
+         ),
+         version = $28,
+         is_manually_edited = TRUE,
+         manual_edited_at = NOW(),
+         manual_edited_by = $29,
+         manual_edited_fields = $30::jsonb,
+         image_public_id = $31,
+         solution_image_public_id = $32,
+         updated_at = NOW()
+       WHERE id = $26 RETURNING *`,
+      [
+        question_text, question_type, options, correct_index, correct_indices,
+        numeric_answer, numerical_tolerance, assertion_text, reason_text,
+        marks, position, section_id, starter_code, test_cases, language, bank_category, solution,
+        image_url, solution_image_url, subject_id, chapter_id, difficulty, subject, topic, media,
+        id, JSON.stringify(hasAnswerKey), versionAfter, req.user?.id || null,
+        JSON.stringify(mergedFields), image_public_id || null, solution_image_public_id || null,
+      ]
+    );
 
-  await invalidateExamPaperCache(q.assessment_id);
-  await invalidateQuestionMeta(id);
-  res.json({ question: result.rows[0] });
+    if (q.bank_question_id) {
+      await client.query(
+        `UPDATE question_bank SET
+           question_text = $1, question_type = $2, options = $3, correct_index = $4, correct_indices = $5,
+           numeric_answer = $6, numerical_tolerance = $7, assertion_text = $8, reason_text = $9,
+           marks = $10, solution = $11, image_url = $12, solution_image_url = $13, difficulty = $14,
+           version = COALESCE(version, 1) + 1,
+           is_manually_edited = TRUE,
+           manual_edited_at = NOW(),
+           manual_edited_by = $15,
+           manual_edited_fields = $16::jsonb,
+           image_public_id = $17,
+           solution_image_public_id = $18,
+           updated_at = NOW()
+         WHERE id = $19`,
+        [
+          question_text, question_type, options, correct_index, correct_indices,
+          numeric_answer, numerical_tolerance, assertion_text, reason_text,
+          marks, solution, image_url, solution_image_url, difficulty,
+          req.user?.id || null, JSON.stringify(mergedFields),
+          image_public_id || null, solution_image_public_id || null, q.bank_question_id,
+        ]
+      ).catch(() => {});
+    }
+
+    await recordQuestionAudit(client, {
+      entity_type: 'question',
+      entity_id: id,
+      assessment_id: q.assessment_id,
+      admin_user_id: req.user?.id || null,
+      source: body.update_source || 'admin',
+      version_before: versionBefore,
+      version_after: versionAfter,
+      modified_fields: diff.modifiedFields,
+      previous_values: diff.previousValues,
+      new_values: diff.newValues,
+      previous_image_url: diff.previousImageUrl,
+      new_image_url: diff.newImageUrl,
+      previous_solution_image_url: diff.previousSolutionImageUrl,
+      new_solution_image_url: diff.newSolutionImageUrl,
+    });
+
+    return {
+      row: result.rows[0],
+      assessmentId: q.assessment_id,
+      bankCategory: bank_category,
+      hasBankLink: Boolean(q.bank_question_id),
+    };
+  });
+
+  await invalidateAllQuestionCaches({
+    assessmentIds: txResult.assessmentId ? [txResult.assessmentId] : [],
+    questionIds: [Number(id)],
+    categories: txResult.hasBankLink && txResult.bankCategory ? [txResult.bankCategory] : [],
+  });
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.json({ question: txResult.row });
+});
+
+export const getQuestionAuditHistory = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  await ensureQuestionPersistenceSchema(query);
+  const qRes = await query(
+    'SELECT id, assessment_id, version, is_manually_edited, manual_edited_at, manual_edited_by, manual_edited_fields FROM questions WHERE id = $1',
+    [id]
+  );
+  if (qRes.rowCount === 0) throw ApiError.notFound('Question not found');
+
+  const logsRes = await query(
+    `SELECT l.*, u.name AS admin_name, u.email AS admin_email
+     FROM question_audit_logs l
+     LEFT JOIN users u ON u.id = l.admin_user_id
+     WHERE l.entity_type = 'question' AND l.entity_id = $1
+     ORDER BY l.created_at DESC, l.id DESC
+     LIMIT 50`,
+    [id]
+  ).catch(() => ({ rows: [] }));
+
+  res.json({
+    question: qRes.rows[0],
+    audit_logs: logsRes.rows || [],
+  });
 });
 
 export const reorderQuestions = asyncHandler(async (req, res) => {

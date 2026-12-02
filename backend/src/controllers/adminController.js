@@ -721,8 +721,27 @@ export const updateFeatureFlag = asyncHandler(async (req, res) => {
   res.json({ success: true, feature_flag: result.rows[0], message: `Feature flag ${flag_name} updated successfully` });
 });
 
+const SUPPORTED_QB_EXAMS = new Set(['NEET', 'JEE']);
+
+const normalizeQbExams = (rawExams) => {
+  if (!Array.isArray(rawExams)) return ['NEET', 'JEE'];
+  const cleaned = [...new Set(
+    rawExams
+      .map((e) => String(e || '').trim().toUpperCase())
+      .filter((e) => SUPPORTED_QB_EXAMS.has(e))
+  )];
+  return cleaned.length > 0 ? cleaned : ['NEET', 'JEE'];
+};
+
+async function ensureInstitutionQbColumns() {
+  await query(`
+    ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_access BOOLEAN DEFAULT FALSE;
+    ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_exams JSONB DEFAULT '["NEET","JEE"]'::jsonb;
+  `).catch(() => {});
+}
+
 export const getInstitutions = asyncHandler(async (_req, res) => {
-  const instRes = await query(
+  const runSelect = () => query(
     `SELECT 
        i.id,
        i.code AS "schoolId",
@@ -737,6 +756,8 @@ export const getInstitutions = asyncHandler(async (_req, res) => {
        COALESCE(i.gstin, '') AS "gstin",
        COALESCE(i.custom_price, 1999.00)::numeric AS "customPrice",
        COALESCE(i.payment_status, 'Paid') AS "paymentStatus",
+       COALESCE(i.question_bank_access, FALSE) AS "questionBankAccess",
+       COALESCE(i.question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams",
        COUNT(u.id)::int AS "activeStudents",
        i.created_at AS "createdAt"
      FROM institutions i
@@ -744,6 +765,18 @@ export const getInstitutions = asyncHandler(async (_req, res) => {
      GROUP BY i.id
      ORDER BY i.created_at DESC`
   );
+
+  let instRes;
+  try {
+    instRes = await runSelect();
+  } catch (err) {
+    if (err?.code === '42703') {
+      await ensureInstitutionQbColumns();
+      instRes = await runSelect();
+    } else {
+      throw err;
+    }
+  }
 
   const institutions = instRes.rows;
   const totalInstitutions = institutions.length;
@@ -764,7 +797,7 @@ export const getInstitutions = asyncHandler(async (_req, res) => {
 });
 
 export const createInstitution = asyncHandler(async (req, res) => {
-  const { name, schoolId, email, password, tagline, logoBadge, logoUrl, accentColor, totalLicenses, gstin, customPrice, paymentStatus, leadId } = req.body;
+  const { name, schoolId, email, password, tagline, logoBadge, logoUrl, accentColor, totalLicenses, gstin, customPrice, paymentStatus, leadId, questionBankAccess, questionBankExams } = req.body;
 
   if (!name || !schoolId || !email || !password) {
     throw ApiError.badRequest('School Name, School ID, Email, and Password are required.');
@@ -778,11 +811,15 @@ export const createInstitution = asyncHandler(async (req, res) => {
   const pwHash = await hashPassword(password);
   const badge = logoBadge || name.substring(0, 3).toUpperCase();
   const uploadedLogoUrl = logoUrl ? await processAndUploadImage(logoUrl, 'edvedum/institutions') : '';
+  const qbAccess = Boolean(questionBankAccess);
+  const qbExams = normalizeQbExams(questionBankExams);
+
+  await ensureInstitutionQbColumns();
 
   const insertRes = await query(
-    `INSERT INTO institutions (code, name, email, password_hash, raw_password, tagline, logo_badge, logo_url, accent_color, total_licenses, gstin, custom_price, payment_status)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-     RETURNING id, code AS "schoolId", name, email, raw_password AS "password", tagline, logo_badge AS "logoBadge", logo_url AS "logoUrl", accent_color AS "accentColor", total_licenses AS "totalLicenses", gstin, custom_price AS "customPrice", payment_status AS "paymentStatus", created_at AS "createdAt"`,
+    `INSERT INTO institutions (code, name, email, password_hash, raw_password, tagline, logo_badge, logo_url, accent_color, total_licenses, gstin, custom_price, payment_status, question_bank_access, question_bank_exams)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15::jsonb)
+     RETURNING id, code AS "schoolId", name, email, raw_password AS "password", tagline, logo_badge AS "logoBadge", logo_url AS "logoUrl", accent_color AS "accentColor", total_licenses AS "totalLicenses", gstin, custom_price AS "customPrice", payment_status AS "paymentStatus", COALESCE(question_bank_access, FALSE) AS "questionBankAccess", COALESCE(question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams", created_at AS "createdAt"`,
     [
       schoolId.toUpperCase(),
       name,
@@ -797,6 +834,8 @@ export const createInstitution = asyncHandler(async (req, res) => {
       gstin ? gstin.trim().toUpperCase() : '',
       customPrice ? Number(customPrice) : 1999.00,
       paymentStatus || 'Paid',
+      qbAccess,
+      JSON.stringify(qbExams),
     ]
   );
 
@@ -831,7 +870,9 @@ export const createInstitution = asyncHandler(async (req, res) => {
 
 export const updateInstitution = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { name, schoolId, email, password, tagline, logoBadge, logoUrl, accentColor, totalLicenses, gstin, customPrice, paymentStatus } = req.body;
+  const { name, schoolId, email, password, tagline, logoBadge, logoUrl, accentColor, totalLicenses, gstin, customPrice, paymentStatus, questionBankAccess, questionBankExams } = req.body;
+
+  await ensureInstitutionQbColumns();
 
   const existingRes = await query('SELECT * FROM institutions WHERE id = $1', [id]);
   if (existingRes.rowCount === 0) {
@@ -852,6 +893,9 @@ export const updateInstitution = asyncHandler(async (req, res) => {
     finalLogoUrl = await processAndUploadImage(logoUrl, `edvedum/institutions/${id}`);
   }
 
+  const nextQbAccess = questionBankAccess !== undefined ? Boolean(questionBankAccess) : Boolean(existing.question_bank_access);
+  const nextQbExams = questionBankExams !== undefined ? normalizeQbExams(questionBankExams) : null;
+
   const updateRes = await query(
     `UPDATE institutions
      SET name = COALESCE($1, name),
@@ -866,9 +910,11 @@ export const updateInstitution = asyncHandler(async (req, res) => {
          total_licenses = COALESCE($10, total_licenses),
          gstin = COALESCE($11, gstin),
          custom_price = COALESCE($12, custom_price),
-         payment_status = COALESCE($13, payment_status)
-     WHERE id = $14
-     RETURNING id, code AS "schoolId", name, email, raw_password AS "password", tagline, logo_badge AS "logoBadge", logo_url AS "logoUrl", accent_color AS "accentColor", total_licenses AS "totalLicenses", gstin, custom_price AS "customPrice", payment_status AS "paymentStatus"`,
+         payment_status = COALESCE($13, payment_status),
+         question_bank_access = $14,
+         question_bank_exams = COALESCE($15::jsonb, question_bank_exams)
+     WHERE id = $16
+     RETURNING id, code AS "schoolId", name, email, raw_password AS "password", tagline, logo_badge AS "logoBadge", logo_url AS "logoUrl", accent_color AS "accentColor", total_licenses AS "totalLicenses", gstin, custom_price AS "customPrice", payment_status AS "paymentStatus", COALESCE(question_bank_access, FALSE) AS "questionBankAccess", COALESCE(question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams"`,
     [
       name,
       schoolId ? schoolId.toUpperCase() : null,
@@ -883,6 +929,8 @@ export const updateInstitution = asyncHandler(async (req, res) => {
       gstin !== undefined ? gstin.trim().toUpperCase() : null,
       customPrice !== undefined ? Number(customPrice) : null,
       paymentStatus,
+      nextQbAccess,
+      nextQbExams ? JSON.stringify(nextQbExams) : null,
       id,
     ]
   );
@@ -926,6 +974,54 @@ export const updateInstitutionPaymentStatus = asyncHandler(async (req, res) => {
     success: true,
     institution: result.rows[0],
     message: `Payment status for "${result.rows[0].name}" updated to "${paymentStatus}".`,
+  });
+});
+
+export const updateInstitutionQuestionBankAccess = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { enabled, exams } = req.body;
+
+  if (typeof enabled !== 'boolean') {
+    throw ApiError.badRequest('enabled (boolean) is required.');
+  }
+
+  await ensureInstitutionQbColumns();
+
+  const normalizedExams = normalizeQbExams(exams);
+  const result = await query(
+    `UPDATE institutions
+     SET question_bank_access = $1,
+         question_bank_exams = $2::jsonb
+     WHERE id = $3
+     RETURNING id, name,
+               COALESCE(question_bank_access, FALSE) AS "questionBankAccess",
+               COALESCE(question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams"`,
+    [enabled, JSON.stringify(normalizedExams), id]
+  );
+
+  if (result.rowCount === 0) {
+    throw ApiError.notFound('Institution not found.');
+  }
+
+  const inst = result.rows[0];
+  await query(
+    `INSERT INTO institution_notifications (institution_id, title, message, type)
+     VALUES ($1, $2, $3, 'question_bank_access')`,
+    [
+      inst.id,
+      enabled ? 'Question Bank Access Enabled' : 'Question Bank Access Updated',
+      enabled
+        ? `Platform Admin granted your institution access to the ${normalizedExams.join(' & ')} Question Bank to create and assign tests.`
+        : 'Platform Admin disabled Question Bank test creation access for your institution.',
+    ]
+  ).catch(() => {});
+
+  res.json({
+    success: true,
+    institution: inst,
+    message: enabled
+      ? `Question Bank access (${normalizedExams.join(', ')}) granted to "${inst.name}".`
+      : `Question Bank access revoked for "${inst.name}".`,
   });
 });
 

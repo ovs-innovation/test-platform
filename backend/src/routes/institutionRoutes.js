@@ -69,6 +69,10 @@ import {
   updateInstitutionCustomTestQuestion,
   deleteInstitutionCustomTestQuestion,
   uploadCustomTestDiagram,
+  getInstitutionQuestionBankMeta,
+  listInstitutionQuestionBankQuestions,
+  pickRandomInstitutionBankQuestions,
+  createInstitutionTestFromQuestionBank,
 } from '../controllers/institutionDashboardController.js';
 import { pdfUploadMiddleware } from '../middleware/pdfUpload.js';
 import multer from 'multer';
@@ -137,6 +141,12 @@ router.post('/:id/custom-tests/:test_id/assign', assignInstitutionCustomTest);
 router.put('/:id/custom-tests/:test_id/questions/:question_id', updateInstitutionCustomTestQuestion);
 router.delete('/:id/custom-tests/:test_id/questions/:question_id', deleteInstitutionCustomTestQuestion);
 router.post('/:id/custom-tests/:test_id/questions/upload-diagram', diagramUpload, uploadCustomTestDiagram);
+
+// 6c. Institution Question Bank Access & Test Creation (Strictly Admin-Gated)
+router.get('/:id/question-bank/meta', getInstitutionQuestionBankMeta);
+router.get('/:id/question-bank/questions', listInstitutionQuestionBankQuestions);
+router.post('/:id/question-bank/random-pick', pickRandomInstitutionBankQuestions);
+router.post('/:id/custom-tests/from-question-bank', createInstitutionTestFromQuestionBank);
 
 // 7. eBooks Assignment, Creation & Deletion
 router.get('/:id/available-ebooks', getAvailableEbooks);

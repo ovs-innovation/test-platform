@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import {
   Search,
   Filter,
@@ -35,6 +35,7 @@ import ViewCustomTestModal from '../modals/ViewCustomTestModal.jsx';
 import AssignCustomTestModal from '../modals/AssignCustomTestModal.jsx';
 
 export default function TestSeriesTab({
+  institution: propInstitution,
   availableSeries: propAvailableSeries,
   availableTests: propAvailableTests,
   batches: propBatches,
@@ -43,9 +44,12 @@ export default function TestSeriesTab({
   isDarkMode = true,
 }) {
   const context = useOutletContext() || {};
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const instId = context.instId || context.institution?.id || 1;
+  const institution = propInstitution || context.institution || context.profile || null;
+  const hasQuestionBankAccess = Boolean(institution?.question_bank_access);
   const availableSeries = propAvailableSeries || context.availableSeries || [];
   const availableTests = propAvailableTests || context.availableTests || [];
   const batches = propBatches || context.batches || [];
@@ -345,7 +349,17 @@ export default function TestSeriesTab({
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {hasQuestionBankAccess && (
+              <button
+                type="button"
+                onClick={() => navigate('/institution/question-bank')}
+                className="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 transition flex items-center gap-2 cursor-pointer active:scale-95"
+              >
+                <BookOpen className="h-4 w-4" />
+                <span>Create from Question Bank</span>
+              </button>
+            )}
             <button
               onClick={() => setShowUploadModal(true)}
               className="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 hover:from-indigo-500 hover:to-blue-500 text-white shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/35 transition flex items-center gap-2 cursor-pointer active:scale-95"
@@ -618,7 +632,12 @@ export default function TestSeriesTab({
                             {t.test_type || 'Custom Test'}
                           </span>
 
-                          {hasPdfPaper ? (
+                          {Number(t.bank_question_count) > 0 ? (
+                            <span className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                              <BookOpen className="h-3 w-3" />
+                              <span>Question Bank</span>
+                            </span>
+                          ) : hasPdfPaper ? (
                             <span className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
                               <FileText className="h-3 w-3" />
                               <span>PDF Paper</span>

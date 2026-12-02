@@ -37,18 +37,16 @@ export default function QuestionImageUploader({
       reader.onload = async () => {
         const dataUri = reader.result;
         try {
-          // Upload to server / Cloudinary CDN
+          // Upload to persistent server volume / Cloudinary CDN
           const res = await adminService.uploadImage(dataUri, folder);
-          if (res?.url) {
+          if (res?.url && !String(res.url).startsWith('data:image/')) {
             onChange(res.url);
           } else {
-            // Fallback to data URI if upload response is empty
-            onChange(dataUri);
+            setError('Failed to save image to permanent storage. Please retry.');
           }
         } catch (err) {
-          console.warn('[QuestionImageUploader] Upload failed, falling back to data URI:', err);
-          // Fallback to local Data URI if backend is offline/error
-          onChange(dataUri);
+          console.error('[QuestionImageUploader] Permanent upload failed:', err);
+          setError(err?.response?.data?.message || 'Image upload failed. Previous image remains intact.');
         } finally {
           setUploading(false);
         }

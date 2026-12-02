@@ -21,6 +21,7 @@ import {
   createInstitution,
   updateInstitution,
   updateInstitutionPaymentStatus,
+  updateInstitutionQuestionBankAccess,
   deleteInstitution,
   getB2bEnquiries,
   updateB2bEnquiryStatus,
@@ -202,6 +203,7 @@ router.get('/institutions', getInstitutions);
 router.post('/institutions', createInstitution);
 router.put('/institutions/:id', updateInstitution);
 router.patch('/institutions/:id/payment-status', updateInstitutionPaymentStatus);
+router.patch('/institutions/:id/question-bank-access', updateInstitutionQuestionBankAccess);
 router.delete('/institutions/:id', deleteInstitution);
 
 router.get('/b2b-enquiries', getB2bEnquiries);

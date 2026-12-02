@@ -21,9 +21,10 @@ export const uploadImage = asyncHandler(async (req, res) => {
     success: true,
     url: uploadResult.secure_url || uploadResult.url,
     public_id: uploadResult.public_id,
+    storage: uploadResult.storage || 'cloudinary',
     is_fallback: Boolean(uploadResult.is_fallback),
-    message: uploadResult.is_fallback
-      ? 'Cloudinary environment variables not set; saved as local data URI.'
+    message: uploadResult.storage === 'persistent_volume'
+      ? 'Image saved to permanent persistent storage volume.'
       : 'Image uploaded successfully to Cloudinary CDN.',
   });
 });

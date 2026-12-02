@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { query } from '../config/db.js';
+import { query, withTransaction } from '../config/db.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import { parseQuestionCsv, questionsToCsv } from '../utils/csvQuestions.js';
@@ -11,6 +11,19 @@ import { stripHeadersAndFooters, formatQuestionStructure } from '../utils/questi
 import { formatChemicalFormulas } from '../utils/chemistryFormatter.js';
 import { resolveStandardChapter } from '../utils/chapterResolver.js';
 import { invalidateExamPaperCache, invalidateQuestionMeta } from '../services/examCacheService.js';
+import {
+  ensureQuestionPersistenceSchema,
+  diffQuestionFields,
+  mergeModifiedFields,
+  assertOptimisticVersion,
+  recordQuestionAudit,
+  getQuestionBankCacheVersion,
+  invalidateAllQuestionCaches,
+} from '../services/questionPersistenceService.js';
+
+const runInTransaction = (fn) => (
+  typeof withTransaction === 'function' ? withTransaction(fn) : fn({ query })
+);
 
 const NEET_CATEGORIES = ['Physics', 'Chemistry', 'Botany', 'Zoology', 'PYQ'];
 const JEE_CATEGORIES = ['Physics', 'Chemistry', 'Mathematics', 'PYQ'];
@@ -29,7 +42,8 @@ export const listCategories = asyncHandler(async (req, res) => {
   const { exam_type, skip_cache, refresh } = req.query;
   const isBypass = skip_cache === 'true' || refresh === 'true';
   const normExamType = (exam_type && exam_type !== 'all' && exam_type !== 'All') ? exam_type.toUpperCase() : null;
-  const cacheKey = `cache:qb:categories:v24:${normExamType || 'all'}`;
+  const qbVer = await getQuestionBankCacheVersion();
+  const cacheKey = `cache:qb:categories:v${qbVer}:${normExamType || 'all'}`;
 
   const fetchCategories = async () => {
     let sql = `SELECT category, COUNT(*)::int AS count FROM question_bank`;
@@ -122,7 +136,8 @@ export const listBankQuestions = asyncHandler(async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-cache, must-revalidate');
   }
   const normExamType = (exam_type && exam_type !== 'all' && exam_type !== 'All') ? exam_type.toUpperCase() : null;
-  const cacheKey = `cache:qb:list:v24:${(normExamType || 'all').toLowerCase()}:${(category || 'all').toLowerCase()}:${(subject || 'all').toLowerCase()}:${(chapter || 'all').toLowerCase()}`;
+  const qbVer = await getQuestionBankCacheVersion();
+  const cacheKey = `cache:qb:list:v${qbVer}:${(normExamType || 'all').toLowerCase()}:${(category || 'all').toLowerCase()}:${(subject || 'all').toLowerCase()}:${(chapter || 'all').toLowerCase()}`;
 
   const fetchQuestions = async () => {
     let sql = `
@@ -426,9 +441,7 @@ export const createBankQuestion = asyncHandler(async (req, res) => {
       effectiveExamType,
     ]
   );
-  await delCache('cache:qb:*');
-  await delCache('cache:qb:list:*');
-  await delCache('cache:qb:categories:*');
+  await invalidateAllQuestionCaches({ categories: [effectiveCategory, effectiveSubject] });
   res.status(201).json({ question: result.rows[0] });
 });
 
@@ -453,211 +466,297 @@ export const updateBankQuestion = asyncHandler(async (req, res) => {
     difficulty,
     image_url,
     solution_image_url,
+    image_public_id,
+    solution_image_public_id,
     chapter,
     topic,
     subject,
     status,
   } = payload;
 
-  const existing = await query('SELECT * FROM question_bank WHERE id = $1', [id]);
-  if (existing.rowCount === 0) throw ApiError.notFound('Question not found');
-  const q = existing.rows[0];
+  await ensureQuestionPersistenceSchema(query);
 
-  let effectiveChapterId = chapter_id !== undefined ? (chapter_id || null) : q.chapter_id;
-  const effectiveSubjectId = subject_id !== undefined ? (subject_id || null) : q.subject_id;
-  const effectiveChapter = chapter !== undefined ? chapter : q.chapter;
-  const isExistingPyq = String(q.category || '').toUpperCase() === 'PYQ';
-  const isIncomingPyq = String(category || '').toUpperCase() === 'PYQ';
+  const txOutcome = await runInTransaction(async (client) => {
+    const existing = await client.query('SELECT * FROM question_bank WHERE id = $1 FOR UPDATE', [id]);
+    if (existing.rowCount === 0) throw ApiError.notFound('Question not found');
+    const q = existing.rows[0];
 
-  let effectiveCategory = q.category;
-  if (isExistingPyq || isIncomingPyq) {
-    effectiveCategory = 'PYQ';
-  } else if (category !== undefined && category !== null && category !== '') {
-    effectiveCategory = category;
-  } else {
-    effectiveCategory = subject || q.subject || q.category;
-  }
+    assertOptimisticVersion(q, {
+      version: req.body?.version ?? payload.version,
+      expected_version: req.body?.expected_version ?? payload.expected_version,
+      client_updated_at: req.body?.client_updated_at ?? payload.client_updated_at,
+    });
 
-  const effectiveSubject = (subject !== undefined && subject !== null && String(subject).toUpperCase() !== 'PYQ')
-    ? subject
-    : (q.subject && String(q.subject).toUpperCase() !== 'PYQ'
-        ? q.subject
-        : (effectiveCategory !== 'PYQ' ? effectiveCategory : null));
-  const effectiveStatus = status !== undefined ? status : (q.status || 'normal');
+    let effectiveChapterId = chapter_id !== undefined ? (chapter_id || null) : q.chapter_id;
+    const effectiveSubjectId = subject_id !== undefined ? (subject_id || null) : q.subject_id;
+    const effectiveChapter = chapter !== undefined ? chapter : q.chapter;
+    const isExistingPyq = String(q.category || '').toUpperCase() === 'PYQ';
+    const isIncomingPyq = String(category || '').toUpperCase() === 'PYQ';
 
-  if (!effectiveChapterId && effectiveSubjectId && effectiveChapter) {
-    const chMatch = await query(
-      'SELECT id FROM chapters WHERE subject_id = $1 AND LOWER(name) = LOWER($2) LIMIT 1',
-      [effectiveSubjectId, effectiveChapter]
-    );
-    if (chMatch.rows.length > 0) {
-      effectiveChapterId = chMatch.rows[0].id;
+    let effectiveCategory = q.category;
+    if (isExistingPyq || isIncomingPyq) {
+      effectiveCategory = 'PYQ';
+    } else if (category !== undefined && category !== null && category !== '') {
+      effectiveCategory = category;
+    } else {
+      effectiveCategory = subject || q.subject || q.category;
     }
-  }
 
-  const safeOptionsJson = options !== undefined
-    ? asJson(options, [])
-    : (typeof q.options === 'string' ? q.options : JSON.stringify(q.options || []));
+    const effectiveSubject = (subject !== undefined && subject !== null && String(subject).toUpperCase() !== 'PYQ')
+      ? subject
+      : (q.subject && String(q.subject).toUpperCase() !== 'PYQ'
+          ? q.subject
+          : (effectiveCategory !== 'PYQ' ? effectiveCategory : null));
+    const effectiveStatus = status !== undefined ? status : (q.status || 'normal');
 
-  const safeCorrectIndex = correct_index !== undefined
-    ? (correct_index === null || correct_index === '' ? null : Number(correct_index))
-    : q.correct_index;
+    if (!effectiveChapterId && effectiveSubjectId && effectiveChapter) {
+      const chMatch = await client.query(
+        'SELECT id FROM chapters WHERE subject_id = $1 AND LOWER(name) = LOWER($2) LIMIT 1',
+        [effectiveSubjectId, effectiveChapter]
+      );
+      if (chMatch.rows.length > 0) {
+        effectiveChapterId = chMatch.rows[0].id;
+      }
+    }
 
-  const safeIndicesJson = correct_indices !== undefined
-    ? asJson(correct_indices, [])
-    : (typeof q.correct_indices === 'string' ? q.correct_indices : JSON.stringify(q.correct_indices || []));
+    const safeOptionsJson = options !== undefined
+      ? asJson(options, [])
+      : (typeof q.options === 'string' ? q.options : JSON.stringify(q.options || []));
 
-  const effectiveExamType = payload.exam_type !== undefined
-    ? String(payload.exam_type).toUpperCase()
-    : (q.exam_type || (String(effectiveCategory).toLowerCase() === 'mathematics' ? 'JEE' : 'NEET'));
+    const safeCorrectIndex = correct_index !== undefined
+      ? (correct_index === null || correct_index === '' ? null : Number(correct_index))
+      : q.correct_index;
 
-  const result = await query(
-    `UPDATE question_bank SET 
-       question_type = $1,
-       question_text = $2, 
-       options = $3, 
-       correct_index = $4, 
-       correct_indices = $5,
-       numeric_answer = $6,
-       numerical_tolerance = $7,
-       assertion_text = $8,
-       reason_text = $9,
-       marks = $10, 
-       solution = $11,
-       subject_id = $12,
-       chapter_id = $13,
-       difficulty = $14,
-       image_url = $15,
-       solution_image_url = $16,
-       chapter = $17,
-       topic = $18,
-       subject = $19,
-       category = $20,
-       status = $21,
-       exam_type = $22
-     WHERE id = $23 RETURNING *`,
-    [
-      question_type || q.question_type || 'mcq',
-      question_text ?? q.question_text,
-      safeOptionsJson,
-      safeCorrectIndex,
-      safeIndicesJson,
-      numeric_answer !== undefined ? numeric_answer : q.numeric_answer,
-      numerical_tolerance !== undefined ? numerical_tolerance : q.numerical_tolerance,
-      assertion_text !== undefined ? assertion_text : q.assertion_text,
-      reason_text !== undefined ? reason_text : q.reason_text,
-      Number(marks ?? q.marks ?? 4),
-      solution ?? q.solution,
-      effectiveSubjectId,
-      effectiveChapterId,
-      difficulty ?? q.difficulty,
-      image_url !== undefined ? image_url : q.image_url,
-      solution_image_url !== undefined ? solution_image_url : q.solution_image_url,
-      effectiveChapter,
-      topic !== undefined ? topic : q.topic,
-      effectiveSubject || q.subject,
+    const safeIndicesJson = correct_indices !== undefined
+      ? asJson(correct_indices, [])
+      : (typeof q.correct_indices === 'string' ? q.correct_indices : JSON.stringify(q.correct_indices || []));
+
+    const effectiveExamType = payload.exam_type !== undefined
+      ? String(payload.exam_type).toUpperCase()
+      : (q.exam_type || (String(effectiveCategory).toLowerCase() === 'mathematics' ? 'JEE' : 'NEET'));
+
+    const nextQuestionType = question_type || q.question_type || 'mcq';
+    const nextQuestionText = question_text ?? q.question_text;
+    const nextNumericAnswer = numeric_answer !== undefined ? numeric_answer : q.numeric_answer;
+    const nextNumericalTolerance = numerical_tolerance !== undefined ? numerical_tolerance : q.numerical_tolerance;
+    const nextAssertionText = assertion_text !== undefined ? assertion_text : q.assertion_text;
+    const nextReasonText = reason_text !== undefined ? reason_text : q.reason_text;
+    const nextMarks = Number(marks ?? q.marks ?? 4);
+    const nextSolution = solution ?? q.solution;
+    const nextDifficulty = difficulty ?? q.difficulty;
+    const nextImageUrl = image_url !== undefined ? image_url : q.image_url;
+    const nextSolutionImageUrl = solution_image_url !== undefined ? solution_image_url : q.solution_image_url;
+    const nextImagePublicId = image_public_id !== undefined ? image_public_id : q.image_public_id;
+    const nextSolutionImagePublicId = solution_image_public_id !== undefined ? solution_image_public_id : q.solution_image_public_id;
+    const nextTopic = topic !== undefined ? topic : q.topic;
+    const nextSubject = effectiveSubject || q.subject;
+
+    const diff = diffQuestionFields(q, {
+      question_type: nextQuestionType,
+      question_text: nextQuestionText,
+      options: safeOptionsJson,
+      correct_index: safeCorrectIndex,
+      correct_indices: safeIndicesJson,
+      numeric_answer: nextNumericAnswer,
+      numerical_tolerance: nextNumericalTolerance,
+      assertion_text: nextAssertionText,
+      reason_text: nextReasonText,
+      marks: nextMarks,
+      solution: nextSolution,
+      image_url: nextImageUrl,
+      solution_image_url: nextSolutionImageUrl,
+      chapter: effectiveChapter,
+      topic: nextTopic,
+      subject: nextSubject,
+      category: effectiveCategory,
+      difficulty: nextDifficulty,
+      exam_type: effectiveExamType,
+      status: effectiveStatus,
+    });
+
+    const versionBefore = Number(q.version || 1);
+    const versionAfter = versionBefore + 1;
+    const mergedFields = mergeModifiedFields(q.manual_edited_fields, diff.modifiedFields);
+
+    const result = await client.query(
+      `UPDATE question_bank SET 
+         question_type = $1,
+         question_text = $2, 
+         options = $3, 
+         correct_index = $4, 
+         correct_indices = $5,
+         numeric_answer = $6,
+         numerical_tolerance = $7,
+         assertion_text = $8,
+         reason_text = $9,
+         marks = $10, 
+         solution = $11,
+         subject_id = $12,
+         chapter_id = $13,
+         difficulty = $14,
+         image_url = $15,
+         solution_image_url = $16,
+         chapter = $17,
+         topic = $18,
+         subject = $19,
+         category = $20,
+         status = $21,
+         exam_type = $22,
+         version = $23,
+         is_manually_edited = TRUE,
+         manual_edited_at = NOW(),
+         manual_edited_by = $24,
+         manual_edited_fields = $25::jsonb,
+         image_public_id = $26,
+         solution_image_public_id = $27,
+         updated_at = NOW()
+       WHERE id = $28 RETURNING *`,
+      [
+        nextQuestionType,
+        nextQuestionText,
+        safeOptionsJson,
+        safeCorrectIndex,
+        safeIndicesJson,
+        nextNumericAnswer,
+        nextNumericalTolerance,
+        nextAssertionText,
+        nextReasonText,
+        nextMarks,
+        nextSolution,
+        effectiveSubjectId,
+        effectiveChapterId,
+        nextDifficulty,
+        nextImageUrl,
+        nextSolutionImageUrl,
+        effectiveChapter,
+        nextTopic,
+        nextSubject,
+        effectiveCategory,
+        effectiveStatus,
+        effectiveExamType,
+        versionAfter,
+        req.user?.id || null,
+        JSON.stringify(mergedFields),
+        nextImagePublicId || null,
+        nextSolutionImagePublicId || null,
+        id,
+      ]
+    );
+
+    // Sync edits to any assessment questions linked to this question bank item atomically
+    const newMedia = (nextImageUrl && typeof nextImageUrl === 'string' && nextImageUrl.trim())
+      ? JSON.stringify([{ type: 'question', url: nextImageUrl.trim(), id: 'q-diagram' }])
+      : (nextImageUrl === '' || nextImageUrl === null ? JSON.stringify([]) : null);
+
+    await client.query(
+      `UPDATE questions SET 
+         question_type = $1,
+         question_text = $2, 
+         options = $3, 
+         correct_index = $4, 
+         correct_indices = $5,
+         numeric_answer = $6,
+         numerical_tolerance = $7,
+         assertion_text = $8,
+         reason_text = $9,
+         marks = $10, 
+         solution = $11,
+         difficulty = $12,
+         image_url = $13,
+         solution_image_url = $14,
+         chapter = $15,
+         topic = $16,
+         subject = $17,
+         bank_category = $18,
+         media = COALESCE($19, media),
+         version = COALESCE(version, 1) + 1,
+         is_manually_edited = TRUE,
+         manual_edited_at = NOW(),
+         manual_edited_by = $20,
+         manual_edited_fields = $21::jsonb,
+         image_public_id = $22,
+         solution_image_public_id = $23,
+         updated_at = NOW()
+       WHERE bank_question_id = $24`,
+      [
+        nextQuestionType,
+        nextQuestionText,
+        safeOptionsJson,
+        safeCorrectIndex,
+        safeIndicesJson,
+        nextNumericAnswer,
+        nextNumericalTolerance,
+        nextAssertionText,
+        nextReasonText,
+        nextMarks,
+        nextSolution,
+        nextDifficulty,
+        nextImageUrl,
+        nextSolutionImageUrl,
+        effectiveChapter,
+        nextTopic,
+        nextSubject,
+        effectiveCategory,
+        newMedia,
+        req.user?.id || null,
+        JSON.stringify(mergedFields),
+        nextImagePublicId || null,
+        nextSolutionImagePublicId || null,
+        id,
+      ]
+    ).catch((syncErr) => {
+      // eslint-disable-next-line no-console
+      console.warn(`[updateBankQuestion] Warning syncing linked questions for bank #${id}:`, syncErr.message);
+    });
+
+    const linkedAssessments = await client.query(
+      'SELECT DISTINCT assessment_id, id FROM questions WHERE bank_question_id = $1',
+      [id]
+    ).catch(() => ({ rows: [] }));
+
+    await recordQuestionAudit(client, {
+      entity_type: 'question_bank',
+      entity_id: id,
+      admin_user_id: req.user?.id || null,
+      source: req.body?.update_source || 'admin',
+      version_before: versionBefore,
+      version_after: versionAfter,
+      modified_fields: diff.modifiedFields,
+      previous_values: diff.previousValues,
+      new_values: diff.newValues,
+      previous_image_url: diff.previousImageUrl,
+      new_image_url: diff.newImageUrl,
+      previous_solution_image_url: diff.previousSolutionImageUrl,
+      new_solution_image_url: diff.newSolutionImageUrl,
+    });
+
+    return {
+      row: result.rows[0],
+      linkedAssessmentIds: linkedAssessments.rows.map((r) => r.assessment_id).filter(Boolean),
+      linkedQuestionIds: linkedAssessments.rows.map((r) => r.id).filter(Boolean),
       effectiveCategory,
-      effectiveStatus,
-      effectiveExamType,
-      id
-    ]
-  );
-
-  // Sync edits to any assessment questions linked to this question bank item
-  const finalImageUrl = image_url !== undefined ? image_url : q.image_url;
-  const newMedia = (finalImageUrl && typeof finalImageUrl === 'string' && finalImageUrl.trim())
-    ? JSON.stringify([{ type: 'question', url: finalImageUrl.trim(), id: 'q-diagram' }])
-    : (finalImageUrl === '' || finalImageUrl === null ? JSON.stringify([]) : null);
-
-  await query(
-    `UPDATE questions SET 
-       question_type = $1,
-       question_text = $2, 
-       options = $3, 
-       correct_index = $4, 
-       correct_indices = $5,
-       numeric_answer = $6,
-       numerical_tolerance = $7,
-       assertion_text = $8,
-       reason_text = $9,
-       marks = $10, 
-       solution = $11,
-       difficulty = $12,
-       image_url = $13,
-       solution_image_url = $14,
-       chapter = $15,
-       topic = $16,
-       subject = $17,
-       bank_category = $18,
-       media = COALESCE($19, media)
-     WHERE bank_question_id = $20`,
-    [
-      question_type || q.question_type || 'mcq',
-      question_text ?? q.question_text,
-      safeOptionsJson,
-      safeCorrectIndex,
-      safeIndicesJson,
-      numeric_answer !== undefined ? numeric_answer : q.numeric_answer,
-      numerical_tolerance !== undefined ? numerical_tolerance : q.numerical_tolerance,
-      assertion_text !== undefined ? assertion_text : q.assertion_text,
-      reason_text !== undefined ? reason_text : q.reason_text,
-      Number(marks ?? q.marks ?? 1),
-      solution ?? q.solution,
-      difficulty ?? q.difficulty,
-      finalImageUrl,
-      solution_image_url !== undefined ? solution_image_url : q.solution_image_url,
-      effectiveChapter,
-      topic !== undefined ? topic : q.topic,
-      effectiveSubject || q.subject,
-      effectiveCategory,
-      newMedia,
-      id
-    ]
-  ).catch((syncErr) => {
-    // eslint-disable-next-line no-console
-    console.warn(`[updateBankQuestion] Warning syncing linked questions for bank #${id}:`, syncErr.message);
+      previousCategory: q.category,
+    };
   });
 
-  // Invalidate exam paper and question metadata caches for linked live tests
-  try {
-    const linkedAssessments = await query('SELECT DISTINCT assessment_id, id FROM questions WHERE bank_question_id = $1', [id]);
-    for (const la of linkedAssessments.rows) {
-      if (la.assessment_id) {
-        await invalidateExamPaperCache(la.assessment_id).catch(() => {});
-      }
-      if (la.id) {
-        await invalidateQuestionMeta(la.id).catch(() => {});
-      }
-    }
-  } catch (err) {
-    console.warn(`[updateBankQuestion] Warning invalidating exam cache for bank #${id}:`, err.message);
-  }
+  await invalidateAllQuestionCaches({
+    assessmentIds: txOutcome.linkedAssessmentIds,
+    questionIds: txOutcome.linkedQuestionIds,
+    categories: [txOutcome.effectiveCategory, txOutcome.previousCategory, txOutcome.row?.subject],
+  });
 
-  if (effectiveStatus === 'normal') {
-    await query('UPDATE questions SET bank_question_id = NULL WHERE bank_question_id = $1', [id]);
-  }
-  await delCache('cache:qb:*');
-  await delCache('cache:qb:list:*');
-  await delCache('cache:qb:categories:*');
-  if (effectiveCategory) await delCache(`cache:qb:questions:${effectiveCategory}`);
-  await delCache('cache:qb:questions:all');
-  await delCache('cache:qb:categories');
-  await delCache('cache:exam:*').catch(() => {});
-  await delCache('exam_paper:*').catch(() => {});
   const standardChapter = resolveStandardChapter(
-    (result.rows[0].category && String(result.rows[0].category).toUpperCase() !== 'PYQ')
-      ? (result.rows[0].category || result.rows[0].subject || '')
-      : (result.rows[0].subject || result.rows[0].category || ''),
-    result.rows[0].topic || '',
-    result.rows[0].question_text || '',
-    result.rows[0].chapter_name || result.rows[0].chapter || '',
-    result.rows[0].id
+    (txOutcome.row.category && String(txOutcome.row.category).toUpperCase() !== 'PYQ')
+      ? (txOutcome.row.category || txOutcome.row.subject || '')
+      : (txOutcome.row.subject || txOutcome.row.category || ''),
+    txOutcome.row.topic || '',
+    txOutcome.row.question_text || '',
+    txOutcome.row.chapter_name || txOutcome.row.chapter || '',
+    txOutcome.row.id
   );
   const updatedQuestion = {
-    ...result.rows[0],
+    ...txOutcome.row,
     chapter: standardChapter,
-    test_count: effectiveStatus === 'normal' ? 0 : undefined,
-    used_in_tests: effectiveStatus === 'normal' ? [] : undefined,
   };
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.json({ question: updatedQuestion });
@@ -685,15 +784,11 @@ export const toggleBankQuestionStatus = asyncHandler(async (req, res) => {
   }
 
   const result = await query(
-    'UPDATE question_bank SET status = $1 WHERE id = $2 RETURNING *',
+    'UPDATE question_bank SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *',
     [nextStatus, id]
   );
-  await delCache('cache:qb:*');
-  await delCache('cache:qb:list:*');
-  await delCache('cache:qb:categories:*');
   const cat = result.rows[0]?.category;
-  if (cat) await delCache(`cache:qb:questions:${cat}`);
-  await delCache('cache:qb:questions:all');
+  await invalidateAllQuestionCaches({ categories: cat ? [cat] : [] });
 
   res.json({
     success: true,
@@ -706,16 +801,36 @@ export const toggleBankQuestionStatus = asyncHandler(async (req, res) => {
   });
 });
 
+export const getBankQuestionAuditHistory = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  await ensureQuestionPersistenceSchema(query);
+  const qRes = await query('SELECT id, version, is_manually_edited, manual_edited_at, manual_edited_by, manual_edited_fields FROM question_bank WHERE id = $1', [id]);
+  if (qRes.rowCount === 0) throw ApiError.notFound('Question not found');
+
+  const logsRes = await query(
+    `SELECT l.*, u.name AS admin_name, u.email AS admin_email
+     FROM question_audit_logs l
+     LEFT JOIN users u ON u.id = l.admin_user_id
+     WHERE l.entity_type = 'question_bank' AND l.entity_id = $1
+     ORDER BY l.created_at DESC, l.id DESC
+     LIMIT 50`,
+    [id]
+  ).catch(() => ({ rows: [] }));
+
+  res.json({
+    question: qRes.rows[0],
+    audit_logs: logsRes.rows || [],
+  });
+});
+
 export const deleteBankQuestion = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (id === 'all') {
     return deleteAllBankQuestions(req, res);
   }
-  const result = await query('DELETE FROM question_bank WHERE id = $1 RETURNING id', [id]);
+  const result = await query('DELETE FROM question_bank WHERE id = $1 RETURNING id, category', [id]);
   if (!result.rowCount) throw ApiError.notFound('Question not found');
-  await delCache('cache:qb:*');
-  await delCache('cache:qb:list:*');
-  await delCache('cache:qb:categories:*');
+  await invalidateAllQuestionCaches({ categories: [result.rows[0]?.category] });
   res.json({ message: 'Deleted' });
 });
 
@@ -736,9 +851,7 @@ export const deleteAllBankQuestions = asyncHandler(async (req, res) => {
     sql += ' WHERE ' + conditions.join(' AND ');
   }
   const result = await query(sql, params);
-  await delCache('cache:qb:*');
-  await delCache('cache:qb:list:*');
-  await delCache('cache:qb:categories:*');
+  await invalidateAllQuestionCaches({ categories: category ? [category] : [] });
   res.json({
     message: 'Questions deleted successfully',
     count: result.rowCount,
@@ -779,10 +892,13 @@ export const exportBankQuestions = asyncHandler(async (req, res) => {
  * CSV columns: category, question_text, question_type, marks, options, correct_index, correct_indices, solution, exam_type
  */
 export const bulkUploadBankQuestions = asyncHandler(async (req, res) => {
-  const { csv, default_category, exam_type } = req.body;
+  const { csv, default_category, exam_type, authorize_overwrite_manual } = req.body;
   const { rows, errors } = parseQuestionCsv(csv, { requireCategory: !default_category });
+  const allowManualOverwrite = authorize_overwrite_manual === true || authorize_overwrite_manual === 'true';
 
+  await ensureQuestionPersistenceSchema(query);
   const created = [];
+  const skippedManual = [];
   for (const row of rows) {
     const category = row.category || default_category;
     if (!category) {
@@ -793,6 +909,56 @@ export const bulkUploadBankQuestions = asyncHandler(async (req, res) => {
       ? String(row.exam_type || exam_type).toUpperCase()
       : (String(category).toLowerCase() === 'mathematics' ? 'JEE' : 'NEET');
     try {
+      const existingDup = await query(
+        `SELECT id, version, is_manually_edited, question_text, image_url, solution_image_url
+         FROM question_bank
+         WHERE LOWER(category) = LOWER($1)
+           AND UPPER(COALESCE(exam_type, 'NEET')) = $2
+           AND LOWER(TRIM(question_text)) = LOWER(TRIM($3))
+         LIMIT 1`,
+        [category, rowExamType, row.question_text]
+      );
+      if (existingDup.rows.length > 0) {
+        const dup = existingDup.rows[0];
+        if (dup.is_manually_edited && !allowManualOverwrite) {
+          skippedManual.push({ line: row.line, id: dup.id, reason: 'Protected manually edited question' });
+          continue;
+        }
+        if (allowManualOverwrite) {
+          const upd = await query(
+            `UPDATE question_bank
+             SET question_type = $1, options = $2, correct_index = $3, correct_indices = $4,
+                 marks = $5, solution = $6, difficulty = $7, image_url = COALESCE(NULLIF($8, ''), image_url),
+                 version = COALESCE(version, 1) + 1, updated_at = NOW()
+             WHERE id = $9 RETURNING id, question_text, category, exam_type`,
+            [
+              row.question_type,
+              asJson(row.options, []),
+              row.correct_index,
+              asJson(row.correct_indices, []),
+              row.marks,
+              row.solution || '',
+              row.difficulty || 'medium',
+              row.image_url || '',
+              dup.id,
+            ]
+          );
+          await recordQuestionAudit(query, {
+            entity_type: 'question_bank',
+            entity_id: dup.id,
+            admin_user_id: req.user?.id || null,
+            source: 'csv_import_authorized_overwrite',
+            version_before: Number(dup.version || 1),
+            version_after: Number(dup.version || 1) + 1,
+            modified_fields: ['bulk_overwrite'],
+            previous_image_url: dup.image_url || null,
+            new_image_url: row.image_url || dup.image_url || null,
+          });
+          if (upd.rows[0]) created.push(upd.rows[0]);
+          continue;
+        }
+      }
+
       const result = await query(
         `INSERT INTO question_bank (category, question_type, question_text, options, correct_index, correct_indices, marks, solution, subject_id, chapter_id, difficulty, image_url, exam_type)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id, question_text, category, exam_type`,
@@ -818,10 +984,8 @@ export const bulkUploadBankQuestions = asyncHandler(async (req, res) => {
     }
   }
 
-  await delCache('cache:qb:*');
-  await delCache('cache:qb:list:*');
-  await delCache('cache:qb:categories:*');
-  res.status(201).json({ created: created.length, questions: created, errors });
+  await invalidateAllQuestionCaches({ categories: default_category ? [default_category] : [] });
+  res.status(201).json({ created: created.length, questions: created, skipped_manual: skippedManual, errors });
 });
 
 /**
@@ -1133,9 +1297,7 @@ export const bulkImportToAssessment = asyncHandler(async (req, res) => {
   }
   await delCache(`cache:exam:${assessmentId}`);
   await delCache('cache:exam:*');
-  await delCache('cache:qb:*');
-  await delCache('cache:qb:list:*');
-  await delCache('cache:qb:categories:*');
+  await invalidateAllQuestionCaches({ assessmentIds: [assessmentId] });
 
   await query('UPDATE assessments SET updated_at = NOW() WHERE id = $1', [assessmentId]).catch(() => {});
   await query('UPDATE tests SET updated_at = NOW() WHERE id = $1', [assessmentId]).catch(() => {});
@@ -1150,6 +1312,7 @@ export const bulkImportToAssessment = asyncHandler(async (req, res) => {
  */
 export const uploadPdfToQuestionBank = asyncHandler(async (req, res) => {
   try {
+    await ensureQuestionPersistenceSchema(query);
     const {
       file_base64,
       file_name: bodyFileName = 'question_paper.pdf',
@@ -1540,8 +1703,10 @@ export const uploadPdfToQuestionBank = asyncHandler(async (req, res) => {
   }
 
   const createdQuestions = [];
+  const skippedManualQuestions = [];
   const affectedCategories = new Set();
   const errors = [];
+  const allowManualOverwrite = req.body?.authorize_overwrite_manual === true || req.body?.authorize_overwrite_manual === 'true';
 
   const INSERT_BATCH_SIZE = 10;
   for (let i = 0; i < extractedQs.length; i += INSERT_BATCH_SIZE) {
@@ -1608,6 +1773,71 @@ export const uploadPdfToQuestionBank = asyncHandler(async (req, res) => {
           const qExamType = (bodyExamType && ['NEET', 'JEE'].includes(String(bodyExamType).toUpperCase()))
             ? String(bodyExamType).toUpperCase()
             : (categoryName === 'Mathematics' ? 'JEE' : 'NEET');
+          const targetCategory = isPyqUpload ? 'PYQ' : categoryName;
+
+          // Guard: never overwrite a manually edited question during PDF import unless explicitly authorized
+          const existingMatch = await query(
+            `SELECT id, version, is_manually_edited, image_url
+             FROM question_bank
+             WHERE LOWER(category) = LOWER($1)
+               AND UPPER(COALESCE(exam_type, 'NEET')) = $2
+               AND LOWER(TRIM(question_text)) = LOWER(TRIM($3))
+             LIMIT 1`,
+            [targetCategory, qExamType, qText]
+          );
+
+          if (existingMatch.rows.length > 0) {
+            const matchedRow = existingMatch.rows[0];
+            if (matchedRow.is_manually_edited && !allowManualOverwrite) {
+              skippedManualQuestions.push({ line: idx + 1, id: matchedRow.id, reason: 'Protected manual admin edit' });
+              return;
+            }
+            if (allowManualOverwrite) {
+              const safeImg = imageUrl || matchedRow.image_url || '';
+              const updRes = await query(
+                `UPDATE question_bank
+                 SET question_type = $1, options = $2, correct_index = $3, correct_indices = $4,
+                     numeric_answer = $5, marks = $6, solution = $7, subject_id = $8, chapter_id = $9,
+                     difficulty = $10, image_url = $11, subject = $12, topic = $13, chapter = $14,
+                     version = COALESCE(version, 1) + 1, updated_at = NOW()
+                 WHERE id = $15
+                 RETURNING id, category, question_text, question_type, marks, solution, subject, topic, chapter, exam_type`,
+                [
+                  qType,
+                  asJson(options, []),
+                  correctIndex,
+                  asJson(correctIndices, []),
+                  numericAnswer,
+                  marks,
+                  solution,
+                  subjectId || targetSubjectId || null,
+                  resolvedChapterId,
+                  difficulty || q.difficulty || 'medium',
+                  safeImg,
+                  subjectName || (isPyqUpload ? (bodySubject || 'Botany') : categoryName),
+                  finalTopic,
+                  resolvedChapter,
+                  matchedRow.id,
+                ]
+              );
+              await recordQuestionAudit(query, {
+                entity_type: 'question_bank',
+                entity_id: matchedRow.id,
+                admin_user_id: req.user?.id || null,
+                source: 'pdf_import_authorized_overwrite',
+                version_before: Number(matchedRow.version || 1),
+                version_after: Number(matchedRow.version || 1) + 1,
+                modified_fields: ['pdf_reimport_overwrite'],
+                previous_image_url: matchedRow.image_url || null,
+                new_image_url: safeImg || null,
+              });
+              if (updRes.rows[0]) {
+                createdQuestions.push(updRes.rows[0]);
+                affectedCategories.add(targetCategory);
+              }
+              return;
+            }
+          }
 
           const result = await query(
             `INSERT INTO question_bank (
@@ -1617,7 +1847,7 @@ export const uploadPdfToQuestionBank = asyncHandler(async (req, res) => {
             ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
             RETURNING id, category, question_text, question_type, marks, solution, subject, topic, chapter, exam_type`,
             [
-              isPyqUpload ? 'PYQ' : categoryName,
+              targetCategory,
               qType,
               qText,
               asJson(options, []),
@@ -1638,7 +1868,7 @@ export const uploadPdfToQuestionBank = asyncHandler(async (req, res) => {
           );
           if (result.rows[0]) {
             createdQuestions.push(result.rows[0]);
-            affectedCategories.add(isPyqUpload ? 'PYQ' : categoryName);
+            affectedCategories.add(targetCategory);
             if (isPyqUpload && subjectName) {
               affectedCategories.add(subjectName);
             }
@@ -1651,20 +1881,20 @@ export const uploadPdfToQuestionBank = asyncHandler(async (req, res) => {
     );
   }
 
-    if (createdQuestions.length === 0) {
+    if (createdQuestions.length === 0 && skippedManualQuestions.length === 0) {
       const firstError = errors[0]?.error || 'Unknown database insert error';
       throw ApiError.badRequest(
         `Failed to import extracted questions into Question Bank (${errors.length} failed): ${firstError}`
       );
     }
 
-    await delCache('cache:qb:*');
-  await delCache('cache:qb:list:*');
-  await delCache('cache:qb:categories:*');
+    await invalidateAllQuestionCaches({ categories: Array.from(affectedCategories) });
 
     res.status(201).json({
       success: true,
       created: createdQuestions.length,
+      skipped_manual: skippedManualQuestions.length,
+      skipped_manual_details: skippedManualQuestions,
       questions: createdQuestions,
       categories: Array.from(affectedCategories),
       chapter: targetChapterName || null,

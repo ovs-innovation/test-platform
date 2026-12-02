@@ -149,6 +149,7 @@ export async function syncAllJeePhysicsChapters(clientOrPool = pool) {
     `, [chapterId, chData.name.toLowerCase(), ...chData.aliases.map(a => a.toLowerCase())]);
     const existingCount = parseInt(existingRes.rows[0].count, 10);
     const ALLOW_DESTRUCTIVE = process.env.ALLOW_DESTRUCTIVE_QUESTION_REPLACE === 'true' || process.argv.includes('--force-replace');
+    const ALLOW_OVERWRITE_MANUAL = process.env.ALLOW_OVERWRITE_MANUAL_EDITS === 'true' || process.argv.includes('--force-overwrite-manual');
 
     let questionsToInsert = chData.questions;
     if (existingCount > 0 && !ALLOW_DESTRUCTIVE) {
@@ -174,7 +175,8 @@ export async function syncAllJeePhysicsChapters(clientOrPool = pool) {
       }
       console.log(`Found ${questionsToInsert.length} missing questions for "${chData.name}" to insert safely.`);
     } else if (ALLOW_DESTRUCTIVE) {
-      console.warn(`[AUTHORIZED] Explicit destructive replacement authorized via flag. Deleting previous questions for "${chData.name}"...`);
+      console.warn(`[AUTHORIZED] Explicit destructive replacement authorized via flag for "${chData.name}" (preserving manually edited: ${!ALLOW_OVERWRITE_MANUAL})...`);
+      const manualFilter = ALLOW_OVERWRITE_MANUAL ? '' : ' AND COALESCE(is_manually_edited, FALSE) = FALSE';
       const delRes = await clientOrPool.query(`
         DELETE FROM question_bank 
         WHERE exam_type = 'JEE' 
@@ -182,9 +184,23 @@ export async function syncAllJeePhysicsChapters(clientOrPool = pool) {
             chapter_id = $1 
             OR LOWER(chapter) = $2
             OR (${chData.aliases.map((_, i) => `LOWER(chapter) = $${i + 3}`).join(' OR ')})
-          )
+          )${manualFilter}
       `, [chapterId, chData.name.toLowerCase(), ...chData.aliases.map(a => a.toLowerCase())]);
       console.log(`Removed ${delRes.rowCount} previous question_bank records for "${chData.name}".`);
+      if (!ALLOW_OVERWRITE_MANUAL) {
+        const preservedRows = await clientOrPool.query(`
+          SELECT question_text FROM question_bank
+          WHERE exam_type = 'JEE'
+            AND COALESCE(is_manually_edited, FALSE) = TRUE
+            AND (
+              chapter_id = $1
+              OR LOWER(chapter) = $2
+              OR (${chData.aliases.map((_, i) => `LOWER(chapter) = $${i + 3}`).join(' OR ')})
+            )
+        `, [chapterId, chData.name.toLowerCase(), ...chData.aliases.map(a => a.toLowerCase())]);
+        const preservedSet = new Set(preservedRows.rows.map((r) => (r.question_text || '').trim().toLowerCase()));
+        questionsToInsert = chData.questions.filter((q) => !preservedSet.has((q.question_text || '').trim().toLowerCase()));
+      }
     }
 
     // 4. Insert questions in batches (only missing ones in non-destructive mode)
