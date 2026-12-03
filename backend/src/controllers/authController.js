@@ -529,22 +529,25 @@ export const studentLogin = asyncHandler(async (req, res) => {
        FROM users u
        LEFT JOIN student_profiles sp ON sp.user_id = u.id
        WHERE (
-         LOWER(COALESCE(u.roll_number, '')) = $1
-         OR LOWER(COALESCE(sp.roll_number, '')) = $1
-         OR LOWER(u.email) = $1
+         LOWER(TRIM(COALESCE(u.roll_number, ''))) = $1
+         OR LOWER(TRIM(COALESCE(sp.roll_number, ''))) = $1
+         OR LOWER(TRIM(u.email)) = $1
          OR u.id::text = $1
-         OR (u.roll_number IS NOT NULL AND LOWER(u.roll_number) LIKE '%' || $1)
-         OR (sp.roll_number IS NOT NULL AND LOWER(sp.roll_number) LIKE '%' || $1)
+         OR (u.roll_number IS NOT NULL AND LOWER(TRIM(u.roll_number)) LIKE '%' || $1)
+         OR (sp.roll_number IS NOT NULL AND LOWER(TRIM(sp.roll_number)) LIKE '%' || $1)
        )
          AND ($2::int IS NULL OR u.institution_id = $2::int)
          AND u.role = 'candidate'
-       ORDER BY (LOWER(COALESCE(u.roll_number, '')) = $1) DESC
-       LIMIT 1`,
+       ORDER BY
+         (LOWER(TRIM(COALESCE(u.roll_number, ''))) = $1) DESC,
+         (LOWER(TRIM(COALESCE(sp.roll_number, ''))) = $1) DESC,
+         (LOWER(TRIM(u.email)) = $1) DESC,
+         u.id DESC`,
       [enrollClean, targetInstId]
     );
-    user = result.rows[0];
+    const candidates = result.rows || [];
 
-    if (!user) {
+    if (candidates.length === 0) {
       throw ApiError.unauthorized('Invalid Enrollment ID or Roll Number for this institution. Please contact your administrator.');
     }
 
@@ -553,9 +556,19 @@ export const studentLogin = asyncHandler(async (req, res) => {
       throw ApiError.badRequest('Password is required. Please enter your account password.');
     }
 
-    const ok = (user.password_hash && (await comparePassword(cleanPassword, user.password_hash))) ||
-               (user.roll_number?.startsWith('DRON-') && (cleanPassword === 'drona123' || cleanPassword === 'Student@123' || cleanPassword === 'Drona@2026'));
-    if (!ok) throw ApiError.unauthorized('Invalid Enrollment ID or Password.');
+    let matchedUser = null;
+    for (const cand of candidates) {
+      const passOk =
+        (cand.password_hash && (await comparePassword(cleanPassword, cand.password_hash))) ||
+        (cand.roll_number?.startsWith('DRON-') && (cleanPassword === 'drona123' || cleanPassword === 'Student@123' || cleanPassword === 'Drona@2026'));
+      if (passOk) {
+        matchedUser = cand;
+        break;
+      }
+    }
+
+    if (!matchedUser) throw ApiError.unauthorized('Invalid Enrollment ID or Password.');
+    user = matchedUser;
   } else {
     throw ApiError.badRequest('Please provide valid login credentials.');
   }

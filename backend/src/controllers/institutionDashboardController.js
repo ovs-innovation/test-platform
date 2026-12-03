@@ -268,6 +268,17 @@ export const updateInstitutionStudent = asyncHandler(async (req, res) => {
   const instId = req.institution_id;
   const { student_id } = req.params;
   const { name, email, mobile, batch_id, roll_number, class: studentClass, target_exam } = req.body;
+  const cleanRoll = roll_number ? String(roll_number).trim().toUpperCase() : null;
+
+  if (cleanRoll) {
+    const dupRoll = await query(
+      'SELECT id FROM users WHERE institution_id = $1 AND UPPER(TRIM(roll_number)) = $2 AND id <> $3',
+      [instId, cleanRoll, Number(student_id)]
+    );
+    if (dupRoll.rowCount > 0) {
+      throw ApiError.conflict(`Roll Number / Enrollment ID ${cleanRoll} is already assigned to another student in your institution.`);
+    }
+  }
 
   const result = await query(
     `UPDATE users
@@ -277,7 +288,7 @@ export const updateInstitutionStudent = asyncHandler(async (req, res) => {
          roll_number = COALESCE($4, roll_number)
      WHERE id = $5 AND institution_id = $6
      RETURNING id, name, email, institution_id, batch_id, roll_number`,
-    [name, email ? email.toLowerCase() : null, batch_id, roll_number, Number(student_id), instId]
+    [name ? String(name).trim() : null, email ? email.trim().toLowerCase() : null, batch_id, cleanRoll, Number(student_id), instId]
   );
 
   if (result.rowCount === 0) throw ApiError.notFound('Student not found in this institution');
@@ -287,9 +298,10 @@ export const updateInstitutionStudent = asyncHandler(async (req, res) => {
      SET phone = COALESCE($1, phone),
          class = COALESCE($2, class),
          target_exam = COALESCE($3, target_exam),
-         batch_id = COALESCE($4, batch_id)
-     WHERE user_id = $5`,
-    [mobile ? mobile.trim() : null, studentClass, target_exam, batch_id, Number(student_id)]
+         batch_id = COALESCE($4, batch_id),
+         roll_number = COALESCE($5, roll_number)
+     WHERE user_id = $6`,
+    [mobile ? mobile.trim() : null, studentClass, target_exam, batch_id, cleanRoll, Number(student_id)]
   );
 
   res.json({ success: true, student: result.rows[0], message: 'Student updated successfully' });
@@ -507,9 +519,11 @@ export const bulkUploadStudents = asyncHandler(async (req, res) => {
            SET name = COALESCE($1, name),
                institution_id = $2,
                batch_id = COALESCE($3, batch_id),
-               roll_number = COALESCE($4, roll_number)
-           WHERE id = $5`,
-          [String(name).trim(), instId, batchId, finalRollNumber, studentId]
+               roll_number = COALESCE($4, roll_number),
+               password_hash = $5,
+               raw_password = $6
+           WHERE id = $7`,
+          [String(name).trim(), instId, batchId, finalRollNumber, passHash, rawPass, studentId]
         );
       } else {
         const uRes = await query(
@@ -601,7 +615,9 @@ export const regenerateStudentCredentials = asyncHandler(async (req, res) => {
   const newPass = `Edu@${Math.floor(100000 + Math.random() * 900000)}`;
   const passHash = await hashPassword(newPass);
 
-  await query(`UPDATE users SET password_hash = $1 WHERE id = $2`, [passHash, u.id]);
+  await query(`UPDATE users SET password_hash = $1, raw_password = $2 WHERE id = $3`, [passHash, newPass, u.id]);
+  await query(`UPDATE student_profiles SET raw_password = $1 WHERE user_id = $2`, [newPass, u.id]).catch(() => {});
+  await invalidateUserAuthCache(u.id).catch(() => {});
 
   try {
     await query(
