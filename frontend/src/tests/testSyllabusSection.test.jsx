@@ -47,7 +47,7 @@ describe('TestSyllabusSection (Instructions Screen)', () => {
     );
 
     expect(html).toContain('Test Syllabus');
-    expect(html).toContain('NEET Subject-Wise Syllabus');
+    expect(html).toContain('NEET Syllabus');
     expect(html).toContain('Physics');
     expect(html).toContain('Chemistry');
     expect(html).toContain('Botany');
@@ -92,7 +92,7 @@ describe('TestSyllabusSection (Instructions Screen)', () => {
       />
     );
 
-    expect(html).toContain('JEE Subject-Wise Syllabus');
+    expect(html).toContain('JEE Syllabus');
     expect(html).toContain('Mathematics');
     expect(html).toContain('Calculus');
     expect(html).toContain('Definite Integration');
