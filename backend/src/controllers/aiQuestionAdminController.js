@@ -766,6 +766,9 @@ export const uploadReferencePdf = asyncHandler(async (req, res) => {
 
     const referenceContext = String(extractedText || '').replace(/\s+/g, ' ').trim().slice(0, 12000);
 
+    // Ensure temporary multipart disk files are removed before sending the response
+    await cleanupUploadedFiles(req);
+
     res.status(201).json({
       success: true,
       file_url: savedUrl,
