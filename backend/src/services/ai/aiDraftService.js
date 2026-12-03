@@ -6,6 +6,7 @@
 
 import { query } from '../../config/db.js';
 import { delCache } from '../../config/redis.js';
+import { invalidateAllQuestionCaches } from '../questionPersistenceService.js';
 import {
   AiQuestionValidationEngine,
   QUESTION_STATUSES,
@@ -780,27 +781,38 @@ export async function approveDraftToQuestionBank(draftId, questionIds = null, us
   const examType = draftMeta.exam_type || 'NEET';
 
   const inserted = [];
+  const approvedCategories = new Set();
 
   for (const q of draftQuestions) {
     const category = q.subject || draftMeta.subject || 'Physics';
     const chapterName = q.chapter || draftMeta.chapter || '';
+    approvedCategories.add(category);
 
-    // Match subject_id and chapter_id for relational integrity
+    // Match subject_id and chapter_id for relational integrity (supporting 'NEET / JEE' multi-exam subjects)
     let subjectId = null;
     let chapterId = null;
     try {
-      const subjRes = await query(
-        `SELECT id FROM subjects WHERE LOWER(name) = LOWER($1) AND (exam_type IS NULL OR exam_type = $2) LIMIT 1`,
+      let subjRes = await query(
+        `SELECT id FROM subjects
+         WHERE LOWER(name) = LOWER($1)
+           AND (exam_type IS NULL OR exam_type = $2 OR UPPER(exam_type) LIKE '%' || UPPER($2) || '%')
+         ORDER BY CASE WHEN exam_type = $2 THEN 0 ELSE 1 END
+         LIMIT 1`,
         [category, examType]
       );
+      if (!subjRes.rows.length) {
+        subjRes = await query(`SELECT id FROM subjects WHERE LOWER(name) = LOWER($1) LIMIT 1`, [category]);
+      }
       if (subjRes.rows.length) {
         subjectId = subjRes.rows[0].id;
-        const chapRes = await query(
-          `SELECT id FROM chapters WHERE subject_id = $1 AND (LOWER(name) = LOWER($2) OR name ILIKE $3) LIMIT 1`,
-          [subjectId, chapterName, `%${chapterName}%`]
-        );
-        if (chapRes.rows.length) {
-          chapterId = chapRes.rows[0].id;
+        if (chapterName) {
+          const chapRes = await query(
+            `SELECT id FROM chapters WHERE subject_id = $1 AND (LOWER(name) = LOWER($2) OR name ILIKE $3) LIMIT 1`,
+            [subjectId, chapterName, `%${chapterName}%`]
+          );
+          if (chapRes.rows.length) {
+            chapterId = chapRes.rows[0].id;
+          }
         }
       }
     } catch (lookupErr) {
@@ -813,15 +825,15 @@ export async function approveDraftToQuestionBank(draftId, questionIds = null, us
         question_type, question_text, options,
         correct_index, correct_indices, numeric_answer, numerical_tolerance,
         assertion_text, reason_text, match_pairs, passage_title, passage_text,
-        solution, image_url, difficulty, marks, exam_type,
+        solution, image_url, solution_image_url, difficulty, marks, exam_type,
         status, is_ai_generated, ai_metadata
       ) VALUES (
         $1, $2, $3, $4, $5, $6,
         $7, $8, $9,
         $10, $11, $12, $13,
         $14, $15, $16, $17, $18,
-        $19, $20, $21, $22, $23,
-        'available', true, $24
+        $19, $20, $21, $22, $23, $24,
+        'normal', true, $25
       ) RETURNING id;
     `;
 
@@ -856,6 +868,7 @@ export async function approveDraftToQuestionBank(draftId, questionIds = null, us
       q.passage_text,
       q.solution,
       q.image_url || null,
+      q.solution_image_url || null,
       q.difficulty || 'Medium',
       q.marks || 4,
       examType,
@@ -905,9 +918,10 @@ export async function approveDraftToQuestionBank(draftId, questionIds = null, us
     );
   }
 
-  // Clear Redis question bank cache so newly approved questions appear immediately
-  await delCache('cache:qb:*');
-  await delCache('qb*');
+  // Bump shared Redis QB cache version & clear cache keys so approved questions appear immediately
+  await invalidateAllQuestionCaches({ categories: Array.from(approvedCategories) }).catch(() => {});
+  await Promise.resolve(delCache('cache:qb:*')).catch(() => {});
+  await Promise.resolve(delCache('qb*')).catch(() => {});
 
   return { count: inserted.length, insertedIds: inserted };
 }

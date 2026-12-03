@@ -9,6 +9,7 @@ import { requestFullscreen } from '../../lib/proctoring.js';
 import { BookOpen, FileText } from 'lucide-react';
 import { getMediaUrl } from '../../lib/media.js';
 import AssessmentBranding from '../../components/candidate/AssessmentBranding.jsx';
+import TestSyllabusSection from '../../components/candidate/TestSyllabusSection.jsx';
 
 const GENERAL_RULES = [
   'Total duration of the examination is fixed. The clock is server-synced and shown at the top of the screen.',
@@ -253,6 +254,12 @@ export default function AssessmentInstructions() {
             </div>
 
 
+
+            {/* Dedicated Test Syllabus Section */}
+            <TestSyllabusSection
+              syllabusDetails={assessment.syllabus_details}
+              fallbackSyllabus={assessment.syllabus || ''}
+            />
 
             {/* Exam-Specific Instructions Box */}
             {assessment.instructions && (

@@ -1249,6 +1249,11 @@ export const aiGeneratorService = {
    * Create background question generation job
    */
   createQuestionJob: (payload, idempotencyKey = null) => {
+    if (payload?.target_destination === 'bank') {
+      bumpQbMutationEpoch();
+      clearCache('qb');
+      persistentCache.delete('qb');
+    }
     const headers = idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {};
     return api.post('/admin/ai/jobs/generate-questions', payload, { headers }).then((r) => r.data);
   },
@@ -1413,7 +1418,7 @@ export const aiGeneratorService = {
    * Fetch standard competitive exam blueprints
    */
   getBlueprints: () => {
-    return withCache('ai_exam_blueprints', () => api.get('/admin/ai/blueprints').then((r) => r.data), 300000);
+    return withCache('ai_exam_blueprints', () => api.get('/admin/blueprints').then((r) => r.data), 300000);
   },
 
   /**

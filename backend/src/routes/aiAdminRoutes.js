@@ -5,6 +5,7 @@
 
 import { Router } from 'express';
 import { authenticate, authorize } from '../middleware/auth.js';
+import { questionBankPdfUpload } from '../middleware/pdfUpload.js';
 import {
   generateQuestions,
   generateTest,
@@ -35,6 +36,7 @@ import {
   listGenerationJobs,
   retryGenerationJob,
   cancelGenerationJob,
+  uploadReferencePdf,
 } from '../controllers/aiQuestionAdminController.js';
 
 const router = Router();
@@ -43,6 +45,7 @@ const router = Router();
 router.use(authenticate, authorize('admin'));
 
 // AI Question Generation & Staging
+router.post('/upload-reference', questionBankPdfUpload, uploadReferencePdf);
 router.post('/generate-questions', generateQuestions);
 router.post('/generate-test', generateTest);
 

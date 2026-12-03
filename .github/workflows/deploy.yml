@@ -394,6 +394,32 @@ jobs:
               log "Cloudinary secrets not passed in CI/CD; retaining existing VPS Cloudinary/persistent volume configuration."
             fi
 
+            # Sync Gemini AI credentials if provided in GitHub Secrets (or preserve existing VPS values across .env files)
+            TARGET_GEMINI_KEY="${{ secrets.GEMINI_API_KEY }}"
+            TARGET_GEMINI_MODEL="${{ secrets.GEMINI_MODEL }}"
+            if [ -n "$TARGET_GEMINI_KEY" ]; then
+              for TARGET_ENV in "backend/.env" ".env"; do
+                if [ -f "$TARGET_ENV" ]; then
+                  sed -i '/^GEMINI_API_KEY=/d' "$TARGET_ENV" 2>/dev/null || true
+                  echo "GEMINI_API_KEY=${TARGET_GEMINI_KEY}" >> "$TARGET_ENV"
+                  if [ -n "$TARGET_GEMINI_MODEL" ]; then
+                    sed -i '/^GEMINI_MODEL=/d' "$TARGET_ENV" 2>/dev/null || true
+                    echo "GEMINI_MODEL=${TARGET_GEMINI_MODEL}" >> "$TARGET_ENV"
+                  fi
+                  log "Synced Gemini AI credentials in $TARGET_ENV on VPS"
+                fi
+              done
+            else
+              if [ -f "backend/.env" ] && grep -q "^GEMINI_API_KEY=" "backend/.env" && [ -f ".env" ]; then
+                for GKEY in GEMINI_API_KEY GEMINI_MODEL; do
+                  if ! grep -q "^${GKEY}=" ".env" && grep -q "^${GKEY}=" "backend/.env"; then
+                    grep "^${GKEY}=" "backend/.env" >> ".env"
+                  fi
+                done
+              fi
+              log "Gemini secrets not passed in CI/CD; retaining existing VPS Gemini configuration."
+            fi
+
             # Rollback helper function
             execute_rollback() {
               log "CRITICAL FAILURE OCCURRED! Diagnostics:"
@@ -528,8 +554,8 @@ jobs:
             log "Executing database migrations and clearing server cache..."
             docker compose exec -T backend node src/db/migrate.js || true
             docker compose exec -T redis redis-cli flushall || true
-            log "Verifying persistence storage & Cloudinary configuration inside running backend container..."
-            docker compose exec -T backend node -e "const fs = require('fs'); const hasCloud = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET); fs.mkdirSync('/app/uploads/question_images', { recursive: true }); console.log('Persistence check: cloudinary=' + hasCloud + ', uploads_dir_writable=' + fs.existsSync('/app/uploads/question_images'));" || true
+            log "Verifying persistence storage, Gemini AI & Cloudinary configuration inside running backend container..."
+            docker compose exec -T backend node -e "const fs = require('fs'); const hasCloud = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET); const hasGemini = Boolean(process.env.GEMINI_API_KEY); fs.mkdirSync('/app/uploads/question_images', { recursive: true }); console.log('Persistence check: cloudinary=' + hasCloud + ', gemini=' + hasGemini + ', uploads_dir_writable=' + fs.existsSync('/app/uploads/question_images'));" || true
 
             # Restart frontend container to refresh Docker internal DNS mapping
             log "Restarting frontend container to refresh Docker internal DNS resolver..."

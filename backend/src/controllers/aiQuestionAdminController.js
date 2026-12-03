@@ -4,8 +4,12 @@
  * inline editing, and approval into the production Question Bank.
  */
 
+import fs from 'fs';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
+import { verifyPdfMagicBytes, cleanupUploadedFiles } from '../middleware/pdfUpload.js';
+import { extractPdfText } from '../utils/pdfQuestions.js';
+import { saveUploadedFile } from '../middleware/upload.js';
 import { AiQuestionGeneratorService } from '../services/ai/aiQuestionGeneratorService.js';
 import { AiTestGenerationEngine } from '../services/ai/aiTestGenerationEngine.js';
 import {
@@ -48,6 +52,7 @@ export const generateQuestions = asyncHandler(async (req, res) => {
     explanation_req = 'Detailed Step-by-Step',
     additional_instructions = '',
     reference_file_url = null,
+    reference_context = '',
     target_destination = 'draft',
     model,
   } = req.body;
@@ -78,6 +83,7 @@ export const generateQuestions = asyncHandler(async (req, res) => {
       explanation_req,
       additional_instructions,
       reference_file_url,
+      reference_context: typeof reference_context === 'string' ? reference_context.slice(0, 12000) : '',
       target_destination,
       model,
     },
@@ -614,6 +620,7 @@ export const createQuestionGenerationJob = asyncHandler(async (req, res) => {
     explanation_req = 'Detailed Step-by-Step',
     additional_instructions = '',
     reference_file_url = null,
+    reference_context = '',
     target_destination = 'draft',
     model,
   } = req.body;
@@ -646,6 +653,7 @@ export const createQuestionGenerationJob = asyncHandler(async (req, res) => {
       explanation_req,
       additional_instructions,
       reference_file_url,
+      reference_context: typeof reference_context === 'string' ? reference_context.slice(0, 12000) : '',
       target_destination,
       model,
     },
@@ -727,4 +735,45 @@ export const cancelGenerationJob = asyncHandler(async (req, res) => {
   const { reason } = req.body || {};
   const result = await AiJobManager.cancelJob(jobId, reason);
   res.json({ success: true, ...result });
+});
+
+/**
+ * POST /api/admin/ai/upload-reference
+ * Accepts a reference NCERT/syllabus PDF, validates magic bytes, stores a copy in
+ * persistent uploads, and extracts bounded reference text for AI generation prompts.
+ */
+export const uploadReferencePdf = asyncHandler(async (req, res) => {
+  try {
+    const uploaded = req.files?.file?.[0] || req.files?.question_paper?.[0] || req.file;
+    if (!uploaded?.path) {
+      throw ApiError.badRequest('Reference PDF file is required.');
+    }
+
+    const isValid = await verifyPdfMagicBytes(uploaded.path);
+    if (!isValid) {
+      throw ApiError.badRequest('Invalid file: uploaded file is not a valid PDF document.');
+    }
+
+    const pdfBuffer = await fs.promises.readFile(uploaded.path);
+    const savedUrl = await saveUploadedFile(pdfBuffer, uploaded.originalname || 'reference.pdf', 'ai_ref');
+
+    let extractedText = '';
+    try {
+      extractedText = await extractPdfText(pdfBuffer);
+    } catch (textErr) {
+      console.warn('[uploadReferencePdf] Text extraction warning:', textErr.message);
+    }
+
+    const referenceContext = String(extractedText || '').replace(/\s+/g, ' ').trim().slice(0, 12000);
+
+    res.status(201).json({
+      success: true,
+      file_url: savedUrl,
+      file_name: uploaded.originalname || 'reference.pdf',
+      reference_context: referenceContext,
+      char_count: referenceContext.length,
+    });
+  } finally {
+    await cleanupUploadedFiles(req);
+  }
 });

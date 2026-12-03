@@ -11,13 +11,15 @@ import { z } from 'zod';
 // =============================================================================
 
 export const DiagramMetadataZodSchema = z.object({
-  has_diagram: z.boolean().default(false),
+  has_diagram: z.boolean().nullable().optional().transform((v) => Boolean(v)),
   diagram_type: z
     .enum(['none', 'circuit', 'ray_optics', 'mechanics', 'thermodynamics', 'graph', 'geometry', 'atomic_nuclear'])
-    .default('none'),
-  diagram_description: z.string().default(''),
-  diagram_reference_labels: z.array(z.string()).default([]),
-  diagram_svg: z.string().optional(),
+    .nullable()
+    .optional()
+    .transform((v) => v || 'none'),
+  diagram_description: z.string().nullable().optional().transform((v) => v || ''),
+  diagram_reference_labels: z.array(z.string()).nullable().optional().transform((v) => v || []),
+  diagram_svg: z.string().nullable().optional(),
 });
 
 export const MatchPairItemZodSchema = z.object({
@@ -26,12 +28,12 @@ export const MatchPairItemZodSchema = z.object({
 });
 
 export const MatchPairsZodSchema = z.object({
-  column_a: z.array(MatchPairItemZodSchema).default([]),
-  column_b: z.array(MatchPairItemZodSchema).default([]),
+  column_a: z.array(MatchPairItemZodSchema).nullable().optional().transform((v) => v || []),
+  column_b: z.array(MatchPairItemZodSchema).nullable().optional().transform((v) => v || []),
 });
 
 export const SingleAiGeneratedQuestionZodSchema = z.object({
-  question_number: z.number().int().positive().optional().default(1),
+  question_number: z.number().int().positive().nullable().optional().transform((v) => v || 1),
   question_type: z.enum([
     'single_choice',
     'multi_select',
@@ -44,27 +46,27 @@ export const SingleAiGeneratedQuestionZodSchema = z.object({
   subject: z.string(),
   chapter: z.string(),
   topic: z.string(),
-  difficulty: z.enum(['easy', 'medium', 'hard', 'Easy', 'Medium', 'Hard']).default('Medium'),
+  difficulty: z.enum(['easy', 'medium', 'hard', 'Easy', 'Medium', 'Hard']).nullable().optional().transform((v) => v || 'Medium'),
   question_text: z.string().min(10, 'Question text must be at least 10 characters'),
 
   // Options for MCQs, AR, Match, Passage
-  options: z.array(z.string()).optional().default([]),
+  options: z.array(z.string()).nullable().optional().transform((v) => v || []),
   correct_index: z.number().int().min(0).max(3).nullable().optional(),
-  correct_indices: z.array(z.number().int().min(0).max(3)).optional().default([]),
+  correct_indices: z.array(z.number().int().min(0).max(3)).nullable().optional().transform((v) => v || []),
 
   // Numerical / Integer
   numeric_answer: z.number().nullable().optional(),
-  numerical_tolerance: z.number().nonnegative().optional().default(0),
+  numerical_tolerance: z.number().nonnegative().nullable().optional().transform((v) => v ?? 0),
 
   // Human-readable answer key (e.g. "A", "B, D", "12.5")
-  correct_answer: z.string(),
+  correct_answer: z.union([z.string(), z.number()]).transform((v) => String(v)),
 
   // Assertion-Reason fields
   assertion_text: z.string().optional().nullable(),
   reason_text: z.string().optional().nullable(),
 
   // Match the Following
-  match_pairs: MatchPairsZodSchema.optional(),
+  match_pairs: MatchPairsZodSchema.nullable().optional().transform((v) => v || undefined),
 
   // Passage
   passage_title: z.string().optional().nullable(),
@@ -74,12 +76,12 @@ export const SingleAiGeneratedQuestionZodSchema = z.object({
   solution: z.string().min(15, 'Detailed step-by-step explanation required'),
 
   // Marks
-  marks: z.number().int().positive().default(4),
-  negative_marks: z.number().int().nonnegative().default(1),
+  marks: z.number().int().positive().nullable().optional().transform((v) => v || 4),
+  negative_marks: z.number().int().nonnegative().nullable().optional().transform((v) => v ?? 1),
 
   // Content type & diagram metadata
-  content_type: z.enum(['text', 'diagram', 'graph']).default('text'),
-  diagram_metadata: DiagramMetadataZodSchema.default({
+  content_type: z.enum(['text', 'diagram', 'graph']).nullable().optional().transform((v) => v || 'text'),
+  diagram_metadata: DiagramMetadataZodSchema.nullable().optional().transform((v) => v || {
     has_diagram: false,
     diagram_type: 'none',
     diagram_description: '',

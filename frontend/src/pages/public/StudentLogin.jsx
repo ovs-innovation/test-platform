@@ -548,32 +548,16 @@ export default function StudentLogin() {
       {/* INSTITUTION DEDICATED BADGE & BANNER (when institution is active) */}
       {institution && (
         <div className="mb-5 rounded-2xl border border-white/10 bg-gradient-to-r from-slate-900/90 via-[#0b1530] to-slate-900/90 p-3.5 shadow-lg flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            {institution.logo_url ? (
-              <img
-                src={institution.logo_url}
-                alt={institution.name}
-                className="h-10 w-10 object-contain rounded-xl bg-white/10 p-1 border border-white/15 shadow-sm"
-              />
-            ) : (
-              <div
-                className="h-10 w-10 rounded-xl flex items-center justify-center font-black text-white text-sm shadow-md"
-                style={{ backgroundColor: institution.accent_color || '#4f46e5' }}
-              >
-                {institution.logo_badge || institution.name.slice(0, 3).toUpperCase()}
-              </div>
-            )}
-            <div className="text-left leading-tight">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-white">{institution.name}</span>
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  VERIFIED
-                </span>
-              </div>
-              <p className="text-[10px] text-slate-400 mt-0.5 font-mono">
-                Code: <strong className="text-slate-200">{institution.code}</strong> {institution.city ? `· ${institution.city}` : ''}
-              </p>
+          <div className="text-left leading-tight">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-bold text-white">{institution.name}</span>
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                VERIFIED
+              </span>
             </div>
+            <p className="text-[10px] text-slate-400 mt-0.5 font-mono">
+              Code: <strong className="text-slate-200">{institution.code}</strong> {institution.city ? `· ${institution.city}` : ''}
+            </p>
           </div>
 
           <button

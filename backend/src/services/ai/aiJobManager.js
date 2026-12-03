@@ -30,6 +30,7 @@ import {
   updateDraftStatus,
   saveDraftQuestions,
   getDraftById,
+  approveDraftToQuestionBank,
 } from './aiDraftService.js';
 import {
   AiQuestionValidationEngine,
@@ -383,15 +384,17 @@ export class AiJobManager {
           // Optional: Process diagram generation if required
           if (diagramReq !== 'None' && savedQuestions.length > 0) {
             for (const q of savedQuestions) {
-              if (q.has_diagram && q.diagram_type === 'svg_programmatic' && !q.diagram_svg) {
+              if (q.has_diagram && (q.diagram_type === 'svg_programmatic' || !q.diagram_type || q.diagram_type === 'none') && !q.diagram_svg) {
                 try {
-                  const diagRes = await diagramAssetService.generateAsset({
+                  const diagRes = await diagramAssetService.generateDiagram({
                     draftId,
                     draftQuestionId: q.id,
                     subject: q.subject,
-                    topic: q.topic || q.chapter,
-                    diagramType: 'svg_programmatic',
+                    chapter: q.chapter || '',
+                    topic: q.topic || q.chapter || '',
+                    diagramCategory: q.diagram_type && q.diagram_type !== 'none' ? q.diagram_type : 'default',
                     customPrompt: q.diagram_description || q.question_text,
+                    method: 'programmatic',
                   });
                   if (diagRes?.svg_content) {
                     await pool.query(
@@ -407,11 +410,13 @@ export class AiJobManager {
             }
           }
 
-          // Run automated validation engine on saved questions
+          // Automated validation (12 modules) already ran inside saveDraftQuestions(draftId, ...).
+          // Keep draft validation counters consistent if any inline/diagram update occurred:
           if (draftId) {
-            await AiQuestionValidationEngine.validateDraft(draftId).catch((vErr) => {
-              console.warn(`[AiJobManager] Validation engine note for draft #${draftId}:`, vErr.message);
-            });
+            await pool.query(
+              `UPDATE ai_generation_drafts SET updated_at = NOW() WHERE id = $1`,
+              [draftId]
+            ).catch(() => {});
           }
 
           // Update batch manifest record
@@ -541,6 +546,19 @@ export class AiJobManager {
         totalGenerated,
       });
 
+      // If admin chose "Direct Question Bank" (target_destination === 'bank'), approve staged questions directly
+      if (input.target_destination === 'bank' && totalGenerated > 0) {
+        try {
+          const approval = await approveDraftToQuestionBank(draftId, null, job.created_by || null);
+          if (approval?.count > 0) {
+            finalStage = `${finalStage} (${approval.count} Qs published directly to Question Bank)`;
+          }
+        } catch (approveErr) {
+          console.warn(`[AiJobManager] Direct Question Bank approval warning for draft #${draftId}:`, approveErr.message);
+          finalStage = `${finalStage} (Saved in Drafts; auto-publish warning: ${approveErr.message})`;
+        }
+      }
+
       // Update draft usage metrics
       await pool.query(
         `UPDATE ai_generation_drafts 
@@ -588,8 +606,8 @@ export class AiJobManager {
 
     await this.updateJobStage(jobId, 'Resolving exam blueprint & question bank availability...', 15);
 
-    // Call AiTestGenerationEngine with progressive stage logging
-    const result = await (await import('./aiTestGenerationEngine.js')).AiTestGenerationEngine.assembleTestPaper(
+    const engineModule = await import('./aiTestGenerationEngine.js');
+    const result = await engineModule.AiTestGenerationEngine.assembleTestPaper(
       input,
       job.created_by
     );
@@ -600,6 +618,23 @@ export class AiJobManager {
     if (await this.isJobCancelled(jobId)) {
       await this.finalizeCancellation(jobId);
       return;
+    }
+
+    let finalTestStage = `Test paper "${input.title || 'Assessment'}" assembled successfully (${result.total_questions} Qs ready)`;
+    if (input.auto_publish && draftId) {
+      try {
+        const pubRes = await engineModule.AiTestGenerationEngine.approveTestDraftToAssessment(
+          draftId,
+          { is_published: true },
+          job.created_by || null
+        );
+        if (pubRes?.assessment_id) {
+          finalTestStage = `Test paper "${input.title || 'Assessment'}" published directly as Assessment #${pubRes.assessment_id} (${result.total_questions} Qs)`;
+        }
+      } catch (pubErr) {
+        console.warn(`[AiJobManager] Auto-publish test draft warning for draft #${draftId}:`, pubErr.message);
+        finalTestStage = `${finalTestStage} (Saved as draft; auto-publish warning: ${pubErr.message})`;
+      }
     }
 
     // Link job with generated test draft
@@ -617,7 +652,7 @@ export class AiJobManager {
         draftId,
         result.total_questions || 0,
         JOB_STATUSES.COMPLETED,
-        `Test paper "${input.title || 'Assessment'}" assembled successfully (${result.total_questions} Qs ready)`,
+        finalTestStage,
         jobId,
       ]
     );

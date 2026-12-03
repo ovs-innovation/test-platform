@@ -308,9 +308,9 @@ export default function AiQuestionGenerator() {
     auto_publish: false,
   });
 
-  // ---------------------------------------------------------------------------
+  // --------------------------------------------------------
   // MODULE 3: AI DIAGRAM ENGINE & STUDIO STATE
-  // ---------------------------------------------------------------------------
+  // --------------------------------------------------------
   const [diagramForm, setDiagramForm] = useState({
     subject: 'Physics',
     chapter: 'Alternating Current',
@@ -529,10 +529,13 @@ export default function AiQuestionGenerator() {
         // Upload reference PDF if present
         let fileRef = null;
         if (qForm.reference_file) {
-          fileRef = await aiGeneratorService.uploadReferencePdf(qForm.reference_file).catch((err) => {
-            console.warn('PDF upload placeholder note:', err.message);
-            return { file_url: null };
-          });
+          try {
+            fileRef = await aiGeneratorService.uploadReferencePdf(qForm.reference_file);
+          } catch (uploadErr) {
+            console.warn('[AiGenerator] Reference PDF upload warning:', uploadErr?.response?.data?.message || uploadErr.message);
+            showToast('Reference PDF could not be parsed; continuing with selected syllabus filters.', 'info');
+            fileRef = { file_url: null, reference_context: '' };
+          }
         }
 
         const payload = {
@@ -547,6 +550,7 @@ export default function AiQuestionGenerator() {
           diagram_req: qForm.diagram_req,
           explanation_req: qForm.explanation_req,
           reference_file_url: fileRef?.file_url || null,
+          reference_context: fileRef?.reference_context || '',
           target_destination: qForm.target_destination,
         };
 
@@ -2429,7 +2433,10 @@ export default function AiQuestionGenerator() {
       <GenerationJobMonitorModal
         isOpen={jobMonitorOpen}
         jobId={monitoredJobId}
-        onClose={() => setJobMonitorOpen(false)}
+        onClose={() => {
+          setJobMonitorOpen(false);
+          fetchDrafts();
+        }}
         onViewDraft={(draftId) => {
           setJobMonitorOpen(false);
           setSelectedDraftId(draftId);

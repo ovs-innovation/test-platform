@@ -3,6 +3,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import { isNeetTest, normalizeNeetAssessmentPayload } from '../utils/neetPattern.js';
 import { invalidateExamPaperCache } from '../services/examCacheService.js';
+import { buildTestSyllabus } from '../utils/testSyllabusBuilder.js';
 
 export const listAllAssessments = asyncHandler(async (_req, res) => {
   const result = await query(`
@@ -478,6 +479,8 @@ export const getStudentAssessment = asyncHandler(async (req, res) => {
     SELECT a.id, a.title, a.description, a.instructions, a.duration_minutes,
            a.passing_marks, a.max_violations, a.result_visible, a.is_published,
            a.available_from, a.available_until, a.created_by,
+           COALESCE(a.test_type, t_meta.test_type) AS test_type,
+           t_meta.syllabus AS raw_syllabus,
            COALESCE(q.cnt, 0)::int AS question_count,
            COALESCE(q.total_marks, 0)::int AS total_marks,
            at.status AS attempt_status, at.id AS attempt_id,
@@ -485,6 +488,7 @@ export const getStudentAssessment = asyncHandler(async (req, res) => {
            a.question_paper_url, a.solution_pdf_url, a.answer_key_url,
            eb.id AS ebook_id, eb.title AS ebook_title, eb.pdf_url AS ebook_pdf_url, eb.author AS ebook_author
     FROM assessments a
+    LEFT JOIN tests t_meta ON t_meta.id = a.id
     LEFT JOIN ebooks eb ON eb.id = a.recommended_ebook_id
     LEFT JOIN (SELECT assessment_id, COUNT(*) AS cnt, SUM(marks) AS total_marks FROM questions GROUP BY assessment_id) q ON q.assessment_id = a.id
     LEFT JOIN attempts at ON at.assessment_id = a.id AND at.candidate_id = $2
@@ -501,6 +505,8 @@ export const getStudentAssessment = asyncHandler(async (req, res) => {
       `
       SELECT t.id, COALESCE(t.test_name, t.title) AS title,
              t.syllabus AS description,
+             t.syllabus AS raw_syllabus,
+             t.test_type AS test_type,
              'Standard examination instructions apply.' AS instructions,
              t.duration_minutes, 0 AS passing_marks,
              COALESCE((SELECT a.max_violations FROM assessments a WHERE a.id = t.id), 5) AS max_violations,
@@ -635,9 +641,53 @@ export const getStudentAssessment = asyncHandler(async (req, res) => {
     }
   }
 
+  let syllabus_details = null;
+  try {
+    const [syllabusSecRes, syllabusQRes] = await Promise.all([
+      query(
+        'SELECT id, name, section_type, position FROM assessment_sections WHERE assessment_id = $1 ORDER BY position ASC',
+        [id]
+      ).catch(() => ({ rows: [] })),
+      query(
+        `SELECT q.id, q.position, q.original_question_number, q.section_id,
+                s.name AS section_name,
+                q.subject, q.bank_category, q.chapter, q.topic, q.subtopic,
+                q.question_text, q.extraction_meta,
+                c.name AS chapter_name,
+                subj.name AS subject_name
+         FROM questions q
+         LEFT JOIN assessment_sections s ON s.id = q.section_id
+         LEFT JOIN chapters c ON c.id = q.chapter_id
+         LEFT JOIN subjects subj ON subj.id = q.subject_id
+         WHERE q.assessment_id = $1
+         ORDER BY q.position ASC, q.id ASC`,
+        [id]
+      ).catch(() => ({ rows: [] })),
+    ]);
+
+    syllabus_details = buildTestSyllabus({
+      assessment: assessmentRow,
+      questions: syllabusQRes.rows || [],
+      sections: syllabusSecRes.rows || [],
+      rawSyllabus: assessmentRow.raw_syllabus || '',
+    });
+  } catch (err) {
+    console.warn('[getStudentAssessment syllabus warning]', err.message);
+    syllabus_details = buildTestSyllabus({
+      assessment: assessmentRow,
+      questions: [],
+      sections: [],
+      rawSyllabus: assessmentRow.raw_syllabus || '',
+    });
+  }
+
+  const { raw_syllabus: _rawSyllabus, ...safeAssessmentRow } = assessmentRow;
+
   res.json({
     assessment: {
-      ...assessmentRow,
+      ...safeAssessmentRow,
+      syllabus: assessmentRow.raw_syllabus || null,
+      syllabus_details,
       access_type: invite.rowCount ? 'invite' : 'enrollment',
       series_slug,
       institution: institutionObj,

@@ -447,9 +447,9 @@ export class AiTestGenerationEngine {
                     markers: rawQ.diagram_metadata?.diagram_reference_labels || ['A', 'B', 'C', 'D'],
                     draftId,
                   });
-                  if (diagRes?.svgContent) {
-                    rawQ.diagram_svg = diagRes.svgContent;
-                    rawQ.image_url = diagRes.assetUrl || null;
+                  if (diagRes?.svg_content || diagRes?.svgContent) {
+                    rawQ.diagram_svg = diagRes.svg_content || diagRes.svgContent;
+                    rawQ.image_url = diagRes.image_url || diagRes.assetUrl || null;
                   }
                 } catch (diagErr) {
                   console.warn('[AiTestGenerationEngine] Diagram generation note:', diagErr.message);

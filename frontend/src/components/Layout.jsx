@@ -195,6 +195,7 @@ export default function Layout({ children }) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        if (isInstitutionalStudent) return;
         e.preventDefault();
         setCommandPaletteOpen((prev) => !prev);
       }
@@ -207,7 +208,7 @@ export default function Layout({ children }) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isInstitutionalStudent]);
 
   // Click outside handlers
   useEffect(() => {
@@ -308,30 +309,22 @@ export default function Layout({ children }) {
             {isInstitutionalStudent ? (
               <Link
                 to="/dashboard"
-                className={`flex items-center ${collapsed ? 'justify-center' : 'gap-2.5'} overflow-hidden mx-auto max-w-full`}
+                className="flex flex-col items-center justify-center text-center overflow-hidden mx-auto max-w-full"
                 title={instName || 'Institution Student Portal'}
               >
-                {instLogo && !instLogoError ? (
-                  <img
-                    src={instLogo}
-                    alt={instName || 'Institution Logo'}
-                    className="h-8 w-8 shrink-0 object-contain rounded-md bg-white/60 dark:bg-slate-800/60 p-0.5 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs"
-                    onError={() => setInstLogoError(true)}
-                  />
-                ) : (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 font-black text-xs text-white shadow-xs">
-                    {instBadge ? instBadge.slice(0, 3).toUpperCase() : <Building2 className="h-4 w-4" />}
-                  </div>
-                )}
-                {!collapsed && (
+                {!collapsed ? (
                   <div className="space-y-0.5 leading-tight min-w-0">
-                    <span className="block font-bold text-sm tracking-tight text-slate-900 dark:text-white truncate max-w-[170px]" title={instName}>
+                    <span className="block font-bold text-sm tracking-tight text-slate-900 dark:text-white truncate max-w-[190px]" title={instName}>
                       {instName}
                     </span>
                     <span className="block text-[8.5px] font-extrabold tracking-wider text-blue-600 dark:text-blue-400 uppercase">
                       STUDENT PORTAL
                     </span>
                   </div>
+                ) : (
+                  <span className="text-[11px] font-black tracking-wider text-blue-600 dark:text-blue-400 uppercase">
+                    {(instBadge || 'SP').slice(0, 3)}
+                  </span>
                 )}
               </Link>
             ) : (
@@ -456,23 +449,9 @@ export default function Layout({ children }) {
             <div>
               <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800 mb-3">
                 {isInstitutionalStudent ? (
-                  <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                    {instLogo && !instLogoError ? (
-                      <img
-                        src={instLogo}
-                        alt={instName || 'Institution Logo'}
-                        className="h-7 w-7 shrink-0 object-contain rounded-md bg-white/60 dark:bg-slate-800/60 p-0.5 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs"
-                        onError={() => setInstLogoError(true)}
-                      />
-                    ) : (
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 font-extrabold text-[11px] text-white shadow-xs">
-                        {instBadge ? instBadge.slice(0, 3).toUpperCase() : <Building2 className="h-3.5 w-3.5" />}
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{instName}</p>
-                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">Student Portal</p>
-                    </div>
+                  <div className="min-w-0 pr-2">
+                    <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{instName}</p>
+                    <p className="text-[9px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">Student Portal</p>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
@@ -546,9 +525,11 @@ export default function Layout({ children }) {
       }`}>
         {/* FLOATING TOPBAR CARD */}
         <div className="pt-3 px-3 sm:px-4 lg:px-6">
-          <header className="sticky top-3 z-30 flex h-14 sm:h-16 items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 sm:px-6 shadow-xs dark:border-slate-800 dark:bg-[#0F172A]">
+          <header className={`sticky top-3 z-30 relative flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 sm:px-6 shadow-xs dark:border-slate-800 dark:bg-[#0F172A] ${
+            isInstitutionalStudent ? 'h-16 sm:h-[72px]' : 'h-14 sm:h-16'
+          }`}>
             {/* Left: Mobile Trigger & Dynamic Breadcrumbs */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 shrink-0">
               <button
                 className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 p-2 text-slate-700 hover:bg-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 lg:hidden cursor-pointer"
                 onClick={() => setMobileOpen(true)}
@@ -559,35 +540,15 @@ export default function Layout({ children }) {
                 </svg>
               </button>
 
-              {/* Mobile Brand Logo */}
-              <Link to="/dashboard" className="flex items-center gap-2 shrink-0 min-w-0 lg:hidden" title={isInstitutionalStudent ? instName : 'EDVEDUM'}>
-                {isInstitutionalStudent ? (
-                  <>
-                    {instLogo && !instLogoError ? (
-                      <img
-                        src={instLogo}
-                        alt={instName || 'Institution Logo'}
-                        className="h-7 w-7 shrink-0 object-contain rounded-md bg-white/60 dark:bg-slate-800/60 p-0.5 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs"
-                        onError={() => setInstLogoError(true)}
-                      />
-                    ) : (
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 font-extrabold text-[11px] text-white shadow-xs">
-                        {instBadge ? instBadge.slice(0, 3).toUpperCase() : <Building2 className="h-3.5 w-3.5" />}
-                      </div>
-                    )}
-                    <span className="font-bold text-xs text-slate-900 dark:text-white sm:hidden truncate max-w-[120px]">
-                      {instName}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <img src={EDVEDUM_LOGO} alt="EDVEDUM" className="h-7 w-auto max-h-7 shrink-0 object-contain" />
-                    <span className="font-serif text-xs font-black tracking-wider text-slate-900 uppercase dark:text-white sm:hidden truncate">
-                      EDVEDUM
-                    </span>
-                  </>
-                )}
-              </Link>
+              {/* Mobile Brand Logo (non-institute only; institute logo is centered at top) */}
+              {!isInstitutionalStudent && (
+                <Link to="/dashboard" className="flex items-center gap-2 shrink-0 min-w-0 lg:hidden" title="EDVEDUM">
+                  <img src={EDVEDUM_LOGO} alt="EDVEDUM" className="h-7 w-auto max-h-7 shrink-0 object-contain" />
+                  <span className="font-serif text-xs font-black tracking-wider text-slate-900 uppercase dark:text-white sm:hidden truncate">
+                    EDVEDUM
+                  </span>
+                </Link>
+              )}
 
               <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">
                 <span className="uppercase text-[10px] tracking-wider text-slate-400 truncate max-w-[200px]" title={isInstitutionalStudent ? instName : (isAdmin ? 'Admin Portal' : 'Student Portal')}>
@@ -598,39 +559,64 @@ export default function Layout({ children }) {
               </div>
             </div>
 
-            {/* Center: Search Trigger */}
-            <div className="hidden md:block flex-1 min-w-0 max-w-xs md:max-w-sm lg:max-w-md mx-2 sm:mx-3 lg:mx-4">
-              <button
-                type="button"
-                onClick={() => setCommandPaletteOpen(true)}
-                className="w-full h-9 flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-100/70 px-3 py-1.5 text-xs font-medium text-slate-500 hover:border-blue-500/50 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400 dark:hover:border-blue-500/50 cursor-pointer min-w-0 transition"
-              >
-                <div className="flex items-center gap-2 min-w-0 flex-1 mr-2">
-                  <Search className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
-                  <span className="truncate text-left whitespace-nowrap hidden xl:inline">
-                    {isAdmin ? 'Search students, tests, questions, schools...' : 'Search tests, series, eBooks, results...'}
-                  </span>
-                  <span className="truncate text-left whitespace-nowrap inline xl:hidden">
-                    {isAdmin ? 'Search admin...' : 'Search tests, eBooks...'}
-                  </span>
-                </div>
-                <kbd className="hidden lg:inline-flex shrink-0 items-center rounded-md border border-slate-300 bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
-                  Ctrl K
-                </kbd>
-              </button>
-            </div>
+            {/* Center: Larger Institute Logo (Institute Student Panel) OR Search Trigger */}
+            {isInstitutionalStudent ? (
+              <div className="flex-1 flex items-center justify-center min-w-0 px-2 lg:flex-none lg:px-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+                <Link
+                  to="/dashboard"
+                  className="flex items-center justify-center shrink-0"
+                  title={instName || 'Institution Student Portal'}
+                >
+                  {instLogo && !instLogoError ? (
+                    <img
+                      src={instLogo}
+                      alt={instName || 'Institution Logo'}
+                      className="h-11 sm:h-14 w-auto max-w-[160px] object-contain rounded-xl"
+                      onError={() => setInstLogoError(true)}
+                    />
+                  ) : (
+                    <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 font-black text-base text-white shadow-xs">
+                      {instBadge ? instBadge.slice(0, 3).toUpperCase() : <Building2 className="h-5 w-5" />}
+                    </div>
+                  )}
+                </Link>
+              </div>
+            ) : (
+              <div className="hidden md:block flex-1 min-w-0 max-w-xs md:max-w-sm lg:max-w-md mx-2 sm:mx-3 lg:mx-4">
+                <button
+                  type="button"
+                  onClick={() => setCommandPaletteOpen(true)}
+                  className="w-full h-9 flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-100/70 px-3 py-1.5 text-xs font-medium text-slate-500 hover:border-blue-500/50 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400 dark:hover:border-blue-500/50 cursor-pointer min-w-0 transition"
+                >
+                  <div className="flex items-center gap-2 min-w-0 flex-1 mr-2">
+                    <Search className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                    <span className="truncate text-left whitespace-nowrap hidden xl:inline">
+                      {isAdmin ? 'Search students, tests, questions, schools...' : 'Search tests, series, eBooks, results...'}
+                    </span>
+                    <span className="truncate text-left whitespace-nowrap inline xl:hidden">
+                      {isAdmin ? 'Search admin...' : 'Search tests, eBooks...'}
+                    </span>
+                  </div>
+                  <kbd className="hidden lg:inline-flex shrink-0 items-center rounded-md border border-slate-300 bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                    Ctrl K
+                  </kbd>
+                </button>
+              </div>
+            )}
 
             {/* Right Controls */}
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              {/* Mobile Search Icon Button (<md) */}
-              <button
-                type="button"
-                onClick={() => setCommandPaletteOpen(true)}
-                className="md:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white/90 text-slate-600 shadow-2xs hover:border-blue-500/50 hover:bg-blue-50/60 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:border-blue-500/50 dark:hover:bg-slate-800 dark:hover:text-blue-400 transition cursor-pointer"
-                title="Search"
-              >
-                <Search className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              </button>
+              {/* Mobile Search Icon Button (<md, non-institute only) */}
+              {!isInstitutionalStudent && (
+                <button
+                  type="button"
+                  onClick={() => setCommandPaletteOpen(true)}
+                  className="md:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white/90 text-slate-600 shadow-2xs hover:border-blue-500/50 hover:bg-blue-50/60 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:border-blue-500/50 dark:hover:bg-slate-800 dark:hover:text-blue-400 transition cursor-pointer"
+                  title="Search"
+                >
+                  <Search className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                </button>
+              )}
 
               {/* Back to Home Button */}
               <Link

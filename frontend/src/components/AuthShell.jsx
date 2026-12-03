@@ -98,6 +98,32 @@ function AdminHeroVisual() {
   );
 }
 
+function CenterInstituteLogo({ institution }) {
+  if (!institution) return null;
+  return (
+    <div className="flex flex-col items-center justify-center mb-4">
+      {institution.logo_url ? (
+        <img
+          src={institution.logo_url}
+          alt={institution.name}
+          className="h-20 w-20 sm:h-24 sm:w-24 object-contain rounded-2xl"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+            const badgeEl = e.currentTarget.nextElementSibling;
+            if (badgeEl) badgeEl.style.display = 'flex';
+          }}
+        />
+      ) : null}
+      <div
+        className={`h-20 w-20 sm:h-24 sm:w-24 rounded-2xl items-center justify-center font-black text-white text-2xl sm:text-3xl shadow-lg ${institution.logo_url ? 'hidden' : 'flex'}`}
+        style={{ backgroundColor: institution.accent_color || '#4f46e5' }}
+      >
+        {institution.logo_badge || institution.name?.substring(0, 3).toUpperCase() || 'INS'}
+      </div>
+    </div>
+  );
+}
+
 export default function AuthShell({ children, title, subtitle, variant = 'student', institution = null }) {
   const isAdmin = variant === 'admin';
   const points = institution
@@ -239,9 +265,15 @@ export default function AuthShell({ children, title, subtitle, variant = 'studen
         {/* RIGHT PANEL: LOGIN FORM */}
         <div className="w-[52%] xl:w-[54%] p-7 xl:p-9 flex flex-col justify-between bg-[#081026]/95 overflow-y-auto">
           <div className="my-auto">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">{title}</h1>
-            {subtitle && <p className="mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed">{subtitle}</p>}
-            <div className="mt-5">{children}</div>
+            {institution ? (
+              <CenterInstituteLogo institution={institution} />
+            ) : (
+              <>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">{title}</h1>
+                {subtitle && <p className="mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed">{subtitle}</p>}
+              </>
+            )}
+            <div className={institution ? 'mt-2' : 'mt-5'}>{children}</div>
           </div>
         </div>
       </div>
@@ -324,13 +356,17 @@ export default function AuthShell({ children, title, subtitle, variant = 'studen
 
           {/* ROW 3: SINGLE AUTH CARD (SIGN IN FIRST - DROPPED DOWN SLIGHTLY) */}
           <div className="rounded-2xl border border-slate-800/90 bg-[#081026]/95 p-5 sm:p-7 shadow-2xl">
-            <div>
-              <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-white leading-tight">{title}</h1>
-              {subtitle && <p className="mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed">{subtitle}</p>}
-            </div>
+            {institution ? (
+              <CenterInstituteLogo institution={institution} />
+            ) : (
+              <div>
+                <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-white leading-tight">{title}</h1>
+                {subtitle && <p className="mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed">{subtitle}</p>}
+              </div>
+            )}
 
             {/* Form Content */}
-            <div className="mt-5">{children}</div>
+            <div className={institution ? 'mt-2' : 'mt-5'}>{children}</div>
 
             {/* Compact Single Security Indicator Row */}
             <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-start">
