@@ -156,7 +156,7 @@ export default function TestSeriesTab({
   }, [customTests]);
 
   // Group tests into Test Series Packages DYNAMICALLY from database (Admin Catalog)
-  const packages = useMemo(() => {
+  const { allAssignedPackages, packages } = useMemo(() => {
     let seriesList = [];
 
     if (availableSeries && availableSeries.length > 0) {
@@ -238,23 +238,27 @@ export default function TestSeriesTab({
         }
       }
     }
-    const cleanSeriesList = Array.from(dedupedMap.values());
 
-    return cleanSeriesList
-      .sort((a, b) => (b.isAssigned ? 1 : 0) - (a.isAssigned ? 1 : 0))
-      .filter((pkg) => {
-        const matchesSearch =
-          pkg.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          pkg.exam.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesCategory =
-          categoryFilter === 'All' ||
-          (categoryFilter === 'Assigned Only' && pkg.isAssigned) ||
-          pkg.exam.toLowerCase().includes(categoryFilter.toLowerCase());
-        return matchesSearch && matchesCategory;
-      });
+    // Show ONLY test series assigned to this institution
+    const assignedOnly = Array.from(dedupedMap.values()).filter((pkg) => pkg.isAssigned);
+
+    const filteredAssigned = assignedOnly.filter((pkg) => {
+      const matchesSearch =
+        pkg.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        pkg.exam.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesCategory =
+        categoryFilter === 'All' ||
+        pkg.exam.toLowerCase().includes(categoryFilter.toLowerCase());
+      return matchesSearch && matchesCategory;
+    });
+
+    return {
+      allAssignedPackages: assignedOnly,
+      packages: filteredAssigned,
+    };
   }, [availableSeries, availableTests, searchQuery, categoryFilter]);
 
-  const assignedPackages = packages.filter((p) => p.isAssigned);
+  const assignedPackages = allAssignedPackages;
 
   // Handle open assign modal for Admin Catalog Package
   const handleOpenAssignModal = (item) => {
@@ -405,11 +409,11 @@ export default function TestSeriesTab({
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
-              <span>Platform Test Series Catalog</span>
+              <span>Assigned Test Series</span>
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                 activeTab === 'catalog' ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-300'
               }`}>
-                {assignedPackages.length} Active
+                {assignedPackages.length} Assigned
               </span>
             </button>
           </div>
@@ -787,7 +791,7 @@ export default function TestSeriesTab({
 
             <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
               <Filter className={`h-4 w-4 shrink-0 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} />
-              {['All', 'Assigned Only', 'NEET', 'JEE', 'Foundation'].map((cat) => (
+              {['All', 'NEET', 'JEE', 'Foundation'].map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setCategoryFilter(cat)}
@@ -799,26 +803,20 @@ export default function TestSeriesTab({
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/90'
                   }`}
                 >
-                  {cat === 'Assigned Only' ? `✓ Assigned to Institute (${assignedPackages.length})` : cat}
+                  {cat}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* FEATURED SECTION FOR ADMIN ASSIGNED PACKAGES */}
-          {assignedPackages.length > 0 && categoryFilter === 'All' && !searchQuery && (
-            <div
-              className={`p-5 sm:p-6 rounded-2xl border space-y-4 ${
-                isDarkMode ? 'bg-[#0E1726] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900 shadow-sm'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
-                  <h3 className="text-xs font-extrabold tracking-wider uppercase text-slate-700 dark:text-slate-300">
-                    Admin Assigned Test Packages ({assignedPackages.length})
-                  </h3>
-                </div>
+          {/* ASSIGNED TEST SERIES ONLY */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h3 className={`text-base font-extrabold tracking-tight flex items-center gap-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <span>Assigned Test Series ({packages.length})</span>
+              </h3>
+              {packages.length > 0 && (
                 <span className={`text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full border ${
                   isDarkMode
                     ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
@@ -826,90 +824,8 @@ export default function TestSeriesTab({
                 }`}>
                   ✓ Unlocked & Active
                 </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {assignedPackages.map((pkg) => (
-                  <div
-                    key={`assigned-feat-${pkg.id}`}
-                    className={`p-5 rounded-2xl border space-y-4 transition ${
-                      isDarkMode
-                        ? 'border-indigo-500/30 bg-slate-900/90 text-white'
-                        : 'border-indigo-200 bg-white text-slate-900 shadow-sm ring-1 ring-indigo-500/10'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider border ${
-                          isDarkMode
-                            ? 'bg-slate-800 text-slate-300 border-slate-700'
-                            : 'bg-slate-100 text-slate-700 border-slate-200'
-                        }`}>
-                          {pkg.exam}
-                        </span>
-                        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                          isDarkMode
-                            ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
-                            : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                        }`}>
-                          <CheckCircle2 className="h-3 w-3" />
-                          <span>Assigned</span>
-                        </span>
-                      </div>
-                      <span className="text-xs font-semibold text-slate-400">Target {pkg.targetYear}</span>
-                    </div>
-
-                    <div>
-                      <h4 className={`text-base font-bold leading-snug ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{pkg.title}</h4>
-                      <p className={`text-xs mt-1.5 line-clamp-2 leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{pkg.description}</p>
-                    </div>
-
-                    <div className={`grid grid-cols-2 gap-2 text-xs p-3 rounded-xl border ${
-                      isDarkMode ? 'bg-slate-950 border-slate-800/80' : 'bg-slate-50 border-slate-100'
-                    }`}>
-                      <div>
-                        <span className="block text-[10px] font-semibold uppercase text-slate-400">Included Tests</span>
-                        <strong className={`text-xs font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{pkg.testCount} Full Mocks</strong>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] font-semibold uppercase text-slate-400">Validity</span>
-                        <strong className={`text-xs font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{pkg.validity}</strong>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        onClick={() => setSelectedSeries(pkg)}
-                        className={`flex-1 py-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                          isDarkMode
-                            ? 'border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-2xs'
-                        }`}
-                      >
-                        <BookOpen className="h-3.5 w-3.5 text-slate-400" />
-                        <span>View Included Tests</span>
-                      </button>
-
-                      <button
-                        onClick={() => handleOpenAssignModal(pkg)}
-                        className="flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Send className="h-3.5 w-3.5" />
-                        <span>Assign to Batch</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              )}
             </div>
-          )}
-
-          {/* ALL PACKAGES CATALOG GRID */}
-          <div className="space-y-4">
-            <h3 className={`text-base font-extrabold tracking-tight flex items-center gap-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-              <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-              <span>Full Test Series Catalog ({packages.length})</span>
-            </h3>
 
             {packages.length === 0 ? (
               <div
@@ -917,9 +833,13 @@ export default function TestSeriesTab({
                   isDarkMode ? 'bg-[#0E1726] border-slate-800 text-slate-400' : 'bg-white border-slate-200 text-slate-600 shadow-sm'
                 }`}
               >
-                <p className={`font-extrabold text-sm ${isDarkMode ? 'text-slate-200' : 'text-slate-900'}`}>No test series packages assigned yet</p>
+                <p className={`font-extrabold text-sm ${isDarkMode ? 'text-slate-200' : 'text-slate-900'}`}>
+                  {assignedPackages.length === 0 ? 'No test series packages assigned yet' : 'No matching assigned test series found'}
+                </p>
                 <p className="max-w-md mx-auto">
-                  Your institution does not have any active assigned test series packages. Platform administrators assign test series packages to partner school accounts from the Admin Portal.
+                  {assignedPackages.length === 0
+                    ? 'Your institution does not have any active assigned test series packages. Platform administrators assign test series packages to partner school accounts from the Admin Portal.'
+                    : 'Try clearing your search or exam category filter to see all test series assigned to your institution.'}
                 </p>
               </div>
             ) : (
@@ -928,13 +848,9 @@ export default function TestSeriesTab({
                   <div
                     key={pkg.id}
                     className={`rounded-2xl border flex flex-col justify-between p-5 space-y-4 transition-all hover:shadow-md ${
-                      pkg.isAssigned
-                        ? isDarkMode
-                          ? 'bg-[#0E1726] border-indigo-500/40 text-white shadow-sm'
-                          : 'bg-white border-indigo-200 text-slate-900 shadow-sm ring-1 ring-indigo-500/10'
-                        : isDarkMode
-                        ? 'bg-[#0E1726] border-slate-800 text-white'
-                        : 'bg-white border-slate-200 text-slate-900 shadow-sm'
+                      isDarkMode
+                        ? 'bg-[#0E1726] border-indigo-500/40 text-white shadow-sm'
+                        : 'bg-white border-indigo-200 text-slate-900 shadow-sm ring-1 ring-indigo-500/10'
                     }`}
                   >
                     {/* TOP METADATA ROW */}
@@ -948,16 +864,14 @@ export default function TestSeriesTab({
                           }`}>
                             {pkg.exam}
                           </span>
-                          {pkg.isAssigned && (
-                            <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                              isDarkMode
-                                ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
-                                : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                            }`}>
-                              <CheckCircle2 className="h-3 w-3" />
-                              <span>Assigned</span>
-                            </span>
-                          )}
+                          <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                            isDarkMode
+                              ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
+                              : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                          }`}>
+                            <CheckCircle2 className="h-3 w-3" />
+                            <span>Assigned</span>
+                          </span>
                         </div>
                         <span className="text-xs font-semibold text-slate-400">Target {pkg.targetYear}</span>
                       </div>
@@ -995,27 +909,13 @@ export default function TestSeriesTab({
                         <span>Included Tests</span>
                       </button>
 
-                      {pkg.isAssigned ? (
-                        <button
-                          onClick={() => handleOpenAssignModal(pkg)}
-                          className="flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <Send className="h-3.5 w-3.5" />
-                          <span>Assign to Batch</span>
-                        </button>
-                      ) : (
-                        <button
-                          disabled
-                          className={`flex-1 py-2 rounded-xl text-xs font-bold border cursor-not-allowed flex items-center justify-center gap-1.5 opacity-65 ${
-                            isDarkMode
-                              ? 'border-slate-800 bg-slate-900/60 text-slate-500'
-                              : 'border-slate-200 bg-slate-100 text-slate-400'
-                          }`}
-                          title="Contact Platform Admin to assign this test package to your institution"
-                        >
-                          <span>Not Assigned</span>
-                        </button>
-                      )}
+                      <button
+                        onClick={() => handleOpenAssignModal(pkg)}
+                        className="flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        <span>Assign to Batch</span>
+                      </button>
                     </div>
                   </div>
                 ))}

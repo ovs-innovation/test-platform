@@ -56,7 +56,7 @@ function sortSubjects(subjectsList, examType) {
  * Parses a freeform `tests.syllabus` string into structured subject/chapter groups
  * when question-level chapter/topic metadata is unavailable (e.g., PDF-only papers).
  */
-function parseRawSyllabusText(rawSyllabus = '', examType = 'GENERAL') {
+function parseRawSyllabusText(rawSyllabus = '', examType = 'GENERAL', assessmentTitle = '') {
   const text = cleanText(rawSyllabus);
   if (!text || PLACEHOLDER_RE.test(text)) return [];
 
@@ -103,8 +103,11 @@ function parseRawSyllabusText(rawSyllabus = '', examType = 'GENERAL') {
       }
     }
 
-    // No explicit "Subject:" prefix — split commas into chapter items under detected or general subject
-    const inferredSubj = normalizeNeetSubject(chunk) || (examType === 'GENERAL' ? 'Syllabus Coverage' : 'Core Syllabus');
+    // No explicit "Subject:" prefix — infer subject from text/title or fall back cleanly
+    const inferredSubj =
+      normalizeNeetSubject(chunk) ||
+      normalizeNeetSubject(assessmentTitle) ||
+      (examType === 'GENERAL' ? 'Chapters' : 'Core Syllabus');
     const entry = ensureSubject(inferredSubj);
     const chapterTokens = chunk
       .split(/[,•]+/)
@@ -240,7 +243,11 @@ export function buildTestSyllabus({ assessment = {}, questions = [], sections = 
 
   // If no questions or only uncategorized 'General' placeholders exist, enrich/fallback from tests.syllabus text
   if ((!hasQuestions || !hasRealChaptersOrTopics) && isOverviewUseful) {
-    const parsedFromText = parseRawSyllabusText(effectiveSyllabusText, examType);
+    const parsedFromText = parseRawSyllabusText(
+      effectiveSyllabusText,
+      examType,
+      assessment.title || assessment.test_name || ''
+    );
     if (parsedFromText.length > 0) {
       subjects = parsedFromText;
       source = 'test_syllabus';

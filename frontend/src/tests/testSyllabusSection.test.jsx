@@ -53,13 +53,13 @@ describe('TestSyllabusSection (Instructions Screen)', () => {
     expect(html).toContain('Botany');
     expect(html).toContain('Zoology');
     expect(html).toContain('Kinematics');
-    expect(html).toContain('Projectile Motion');
-    expect(html).toContain('Relative Velocity');
+    expect(html).not.toContain('Projectile Motion');
+    expect(html).not.toContain('Topics:');
     expect(html).toContain('Chemical Bonding');
-    expect(html).toContain('Hybridization');
+    expect(html).not.toContain('Hybridization');
     expect(html).toContain('Cell Cycle and Cell Division');
     expect(html).toContain('Human Reproduction');
-    expect(html).toContain('Spermatogenesis');
+    expect(html).not.toContain('Spermatogenesis');
   });
 
   it('renders JEE subject-wise syllabus including Mathematics', () => {
@@ -95,7 +95,7 @@ describe('TestSyllabusSection (Instructions Screen)', () => {
     expect(html).toContain('JEE Syllabus');
     expect(html).toContain('Mathematics');
     expect(html).toContain('Calculus');
-    expect(html).toContain('Definite Integration');
+    expect(html).not.toContain('Definite Integration');
   });
 
   it('renders graceful overview message when only fallback syllabus string exists', () => {

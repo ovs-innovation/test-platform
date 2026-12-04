@@ -43,19 +43,8 @@ export default function TestSyllabusSection({ syllabusDetails, fallbackSyllabus 
         )}
       </div>
 
-      {/* Aligned Two-Column Syllabus Table */}
+      {/* Aligned Two-Column Syllabus Table (Subject | Chapter Names) */}
       <div className="divide-y divide-slate-200 dark:divide-slate-700/80">
-        {overviewText && (
-          <div className="sm:flex items-stretch">
-            <div className="sm:w-40 shrink-0 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-50/70 dark:bg-slate-900/50 sm:border-r border-slate-200 dark:border-slate-800 flex items-center">
-              Coverage
-            </div>
-            <div className="flex-1 px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
-              {overviewText}
-            </div>
-          </div>
-        )}
-
         {subjects.length > 0 ? (
           subjects.map((sub) => {
             const dotColor = SUBJECT_DOTS[sub.subject] || SUBJECT_DOTS.DEFAULT;
@@ -63,30 +52,23 @@ export default function TestSyllabusSection({ syllabusDetails, fallbackSyllabus 
 
             return (
               <div key={sub.subject} className="sm:flex items-stretch">
-                <div className="sm:w-40 shrink-0 px-4 py-3 bg-slate-50/70 dark:bg-slate-900/50 sm:border-r border-slate-200 dark:border-slate-800 flex items-start gap-2">
-                  <span className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${dotColor}`} />
+                <div className="sm:w-44 shrink-0 px-4 py-3 bg-slate-50/70 dark:bg-slate-900/50 sm:border-r border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} />
                   <span className="text-sm font-extrabold text-slate-900 dark:text-white">
                     {sub.subject}
                   </span>
                 </div>
 
-                <div className="flex-1 px-4 py-3 space-y-2.5">
+                <div className="flex-1 px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
                   {chapters.length > 0 ? (
                     chapters.map((ch, idx) => (
-                      <div
+                      <span
                         key={`${sub.subject}-${ch.name}-${idx}`}
-                        className="text-xs sm:text-sm leading-snug"
+                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug"
                       >
-                        <div className="font-bold text-slate-900 dark:text-slate-100">
-                          {ch.name}
-                        </div>
-                        {Array.isArray(ch.topics) && ch.topics.length > 0 && (
-                          <div className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">
-                            <span className="text-slate-500 dark:text-slate-400 font-semibold">Topics:</span>{' '}
-                            {ch.topics.join(', ')}
-                          </div>
-                        )}
-                      </div>
+                        <span className="text-slate-400 dark:text-slate-500 font-semibold">•</span>
+                        <span>{ch.name}</span>
+                      </span>
                     ))
                   ) : (
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -97,11 +79,20 @@ export default function TestSyllabusSection({ syllabusDetails, fallbackSyllabus 
               </div>
             );
           })
-        ) : !overviewText ? (
+        ) : overviewText ? (
+          <div className="sm:flex items-stretch">
+            <div className="sm:w-44 shrink-0 px-4 py-3 text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-50/70 dark:bg-slate-900/50 sm:border-r border-slate-200 dark:border-slate-800 flex items-center">
+              Syllabus
+            </div>
+            <div className="flex-1 px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 leading-relaxed">
+              {overviewText}
+            </div>
+          </div>
+        ) : (
           <div className="px-4 py-3 text-xs font-medium text-slate-600 dark:text-slate-400">
             Refer to test instructions for complete syllabus details.
           </div>
-        ) : null}
+        )}
       </div>
     </section>
   );
