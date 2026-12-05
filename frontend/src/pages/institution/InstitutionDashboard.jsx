@@ -784,6 +784,8 @@ export function InstOverviewTabWrapper() {
       students={ctx.students}
       batches={ctx.batches}
       analytics={ctx.analytics}
+      availableTests={ctx.availableTests}
+      availableSeries={ctx.availableSeries}
       notifications={ctx.notifications}
       onOpenAddStudent={ctx.onOpenAddStudent}
       onOpenUploadCsv={ctx.onOpenUploadCsv}

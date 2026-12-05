@@ -46,6 +46,7 @@ export default function RankingsTab({
   const [currentRankings, setCurrentRankings] = useState(
     Array.isArray(rankings) && rankings.length > 0 ? rankings : (isDronaDemo ? DRONA_RANKINGS : [])
   );
+  const [evaluatedTests, setEvaluatedTests] = useState([]);
   const [currentSummary, setCurrentSummary] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -85,6 +86,9 @@ export default function RankingsTab({
 
       if (res?.rankings && (res.rankings.length > 0 || !isDronaDemo)) {
         setCurrentRankings(res.rankings);
+        if (Array.isArray(res?.evaluated_tests)) {
+          setEvaluatedTests(res.evaluated_tests);
+        }
         if (res?.summary) {
           setCurrentSummary(res.summary);
         }
@@ -107,6 +111,27 @@ export default function RankingsTab({
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!isDronaDemo && activeInstId) {
+      fetchFilteredRankings(selectedTest, selectedBatch);
+    }
+  }, [activeInstId]);
+
+  const mergedTestOptions = useMemo(() => {
+    const byId = new Map();
+    [...evaluatedTests, ...safeTests].forEach((t) => {
+      if (!t || t.id === undefined || t.id === null) return;
+      const key = String(t.id);
+      if (!byId.has(key)) {
+        byId.set(key, {
+          value: key,
+          label: t.test_name || t.title || t.test_title || t.name || `Test #${t.id}`,
+        });
+      }
+    });
+    return [{ value: 'All', label: 'All Tests & Assessments' }, ...Array.from(byId.values())];
+  }, [evaluatedTests, safeTests]);
 
   const handleTestChange = (val) => {
     setSelectedTest(val);
@@ -258,13 +283,7 @@ export default function RankingsTab({
             <CustomSelectDropdown
               value={selectedTest}
               onChange={handleTestChange}
-              options={[
-                { value: 'All', label: 'All Tests & Assessments' },
-                ...safeTests.map((t) => ({
-                  value: String(t.id),
-                  label: t.title || t.name || `Test #${t.id}`,
-                })),
-              ]}
+              options={mergedTestOptions}
               isDarkMode={isDarkMode}
               icon={FileText}
               className="w-full sm:w-60"
@@ -402,9 +421,19 @@ export default function RankingsTab({
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <span className={`font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                          {r.score !== undefined ? `${r.score} / ${r.max_marks || 720}` : '—'}
-                        </span>
+                        <div>
+                          <span className={`font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                            {r.score !== undefined ? `${r.score} / ${r.max_marks || 720}` : '—'}
+                          </span>
+                          {(r.percentage !== undefined || r.tests_attempted) && (
+                            <span className={`block text-[10px] font-semibold mt-0.5 ${textMutedClass}`}>
+                              {r.percentage !== undefined ? `${r.percentage}%` : ''}
+                              {r.tests_attempted && selectedTest === 'All'
+                                ? `${r.percentage !== undefined ? ' · ' : ''}${r.tests_attempted} ${Number(r.tests_attempted) === 1 ? 'test' : 'tests'}`
+                                : ''}
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="py-3.5 px-4">

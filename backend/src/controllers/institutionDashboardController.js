@@ -1550,7 +1550,7 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
     batchFilter = bf;
   }
 
-  const [aggRes, studentCountRes, batchAggRes, subjectAggRes] = await Promise.all([
+  const [aggRes, studentCountRes, batchAggRes, subjectAggRes, trendRes] = await Promise.all([
     query(
       `WITH combined AS (
          SELECT ta.test_id, ta.student_id, ta.submitted_at, ta.score, ta.percentage
@@ -1735,24 +1735,143 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
     ).catch((err) => {
       console.error('[getInstitutionAnalytics] subjectAgg error:', err);
       return { rows: [] };
-    })
+    }),
+    query(
+      `WITH student_attempts AS (
+         SELECT
+           u.id AS student_id,
+           att.submitted_at,
+           att.percentage::numeric AS percentage,
+           ROW_NUMBER() OVER (PARTITION BY u.id ORDER BY att.submitted_at DESC) AS rn
+         FROM users u
+         LEFT JOIN batches b ON b.id = u.batch_id
+         JOIN (
+           SELECT ta.student_id, ta.submitted_at, ta.percentage
+           FROM test_attempts ta
+           WHERE ta.submitted_at IS NOT NULL
+           UNION ALL
+           SELECT at.candidate_id AS student_id, at.submitted_at, s.percentage
+           FROM attempts at
+           JOIN scores s ON s.attempt_id = at.id
+           WHERE at.submitted_at IS NOT NULL
+         ) att ON att.student_id = u.id
+         WHERE u.institution_id = $1 AND u.role = 'candidate' ${batchFilter}
+       ),
+       student_summary AS (
+         SELECT
+           u.id AS student_id,
+           u.name,
+           u.roll_number,
+           u.batch_id,
+           COALESCE(b.batch_name, b.name, 'General') AS batch_name,
+           u.created_at,
+           COUNT(sa.submitted_at)::int AS attempt_count,
+           MAX(sa.submitted_at) AS last_attempt_at,
+           AVG(CASE WHEN sa.rn <= 3 THEN sa.percentage END)::numeric AS last3_avg,
+           AVG(CASE WHEN sa.rn BETWEEN 4 AND 6 THEN sa.percentage END)::numeric AS prev3_avg
+         FROM users u
+         LEFT JOIN batches b ON b.id = u.batch_id
+         LEFT JOIN student_attempts sa ON sa.student_id = u.id
+         WHERE u.institution_id = $1 AND u.role = 'candidate' ${batchFilter}
+         GROUP BY u.id, u.name, u.roll_number, u.batch_id, b.batch_name, b.name, u.created_at
+       )
+       SELECT
+         student_id,
+         name,
+         roll_number,
+         batch_id,
+         batch_name,
+         attempt_count,
+         last_attempt_at,
+         ROUND(COALESCE(last3_avg, 0), 1)::numeric AS last3_avg,
+         ROUND(prev3_avg, 1)::numeric AS prev3_avg,
+         CASE WHEN last3_avg IS NOT NULL AND prev3_avg IS NOT NULL THEN ROUND(last3_avg - prev3_avg, 1)::numeric ELSE NULL END AS score_change
+       FROM student_summary`,
+      batch_id && batch_id !== 'All' ? [instId, batch_id] : [instId]
+    ).catch(() => ({ rows: [] }))
   ]);
 
   const stats = aggRes.rows[0] || {};
-  const totalEnrolled = studentCountRes.rows[0]?.total_students || 1;
-  const participationRate = Math.min(100, Math.round(((stats.active_students || 0) / totalEnrolled) * 100));
+  const totalEnrolled = studentCountRes.rows[0]?.total_students || 0;
+  const participationRate = totalEnrolled > 0
+    ? Math.min(100, Math.round(((stats.active_students || 0) / totalEnrolled) * 100))
+    : 0;
+
+  const studentTrends = trendRes.rows || [];
+  const attemptedStudents = studentTrends.filter((s) => Number(s.attempt_count) > 0);
+  const last3AvgOverall = attemptedStudents.length > 0
+    ? Math.round((attemptedStudents.reduce((sum, s) => sum + Number(s.last3_avg || 0), 0) / attemptedStudents.length) * 10) / 10
+    : (Number(stats.average_score) || 0);
+  const deltaStudents = attemptedStudents.filter((s) => s.score_change !== null);
+  const overallScoreChange = deltaStudents.length > 0
+    ? Math.round((deltaStudents.reduce((sum, s) => sum + Number(s.score_change || 0), 0) / deltaStudents.length) * 10) / 10
+    : null;
+
+  const batchTrendMap = {};
+  for (const row of studentTrends) {
+    if (!row.batch_id) continue;
+    if (!batchTrendMap[row.batch_id]) {
+      batchTrendMap[row.batch_id] = { deltas: [], improving: 0, followup: 0, last3: [] };
+    }
+    const bucket = batchTrendMap[row.batch_id];
+    const chgVal = row.score_change !== null ? Number(row.score_change) : null;
+    const avgVal = Number(row.last3_avg || 0);
+    if (Number(row.attempt_count) > 0) bucket.last3.push(avgVal);
+    if (chgVal !== null) {
+      bucket.deltas.push(chgVal);
+      if (chgVal >= 10) bucket.improving++;
+    }
+    if ((chgVal !== null && chgVal <= -10) || (Number(row.attempt_count) > 0 && avgVal < 45) || Number(row.attempt_count) === 0) {
+      bucket.followup++;
+    }
+  }
+
+  const enrichedBatchPerf = (batchAggRes.rows || []).map((b) => {
+    const bt = batchTrendMap[b.batch_id];
+    const avgChg = bt && bt.deltas.length > 0
+      ? Math.round((bt.deltas.reduce((a, v) => a + v, 0) / bt.deltas.length) * 10) / 10
+      : null;
+    return {
+      ...b,
+      score_change: avgChg,
+      improving_count: bt?.improving || 0,
+      followup_count: bt?.followup || 0,
+    };
+  });
+
+  const followupStudents = studentTrends
+    .map((s) => {
+      const chg = s.score_change !== null ? Number(s.score_change) : null;
+      const attempts = Number(s.attempt_count || 0);
+      const avg = Number(s.last3_avg || 0);
+      if (chg !== null && chg <= -10) {
+        return { ...s, reason_code: 'behind', reason_label: 'Falling behind', reason_detail: `Down ${Math.abs(chg).toFixed(1)} pts over recent tests` };
+      }
+      if (attempts > 0 && avg < 45) {
+        return { ...s, reason_code: 'low_score', reason_label: 'Needs support', reason_detail: `Recent average ${Math.round(avg)}% across ${attempts} test(s)` };
+      }
+      if (attempts === 0) {
+        return { ...s, reason_code: 'missed', reason_label: 'No tests yet', reason_detail: 'Enrolled but has not attempted an assigned test' };
+      }
+      return null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => Number(a.score_change ?? 0) - Number(b.score_change ?? 0));
 
   res.json({
     success: true,
     analytics: {
       average_score: Number(stats.average_score) || 0,
+      last3_avg: last3AvgOverall,
+      score_change: overallScoreChange,
       highest_score: Number(stats.highest_score) || 0,
       total_students: totalEnrolled,
       active_participating_students: stats.active_students || 0,
       total_attempts: stats.total_test_attempts || 0,
       participation_rate: participationRate,
-      batch_performance: batchAggRes.rows || [],
+      batch_performance: enrichedBatchPerf,
       subject_performance: subjectAggRes.rows || [],
+      followup_students: followupStudents,
     },
   });
 });
@@ -1827,62 +1946,193 @@ export const getInstitutionRankings = asyncHandler(async (req, res) => {
   const instId = req.institution_id;
   const { test_id, batch_id } = req.query;
 
-  let sql = `
-    SELECT 
-      u.id AS student_id,
-      u.name AS student_name,
-      u.email,
-      u.roll_number,
-      b.id AS batch_id,
-      COALESCE(b.batch_name, b.name, 'General') AS batch_name,
-      sp.state,
-      COALESCE(s.marks_obtained, ta.score, 0)::numeric(10,2) AS score,
-      COALESCE(s.total_marks, ta.max_marks, 720)::numeric(10,2) AS max_marks,
-      COALESCE(s.percentage, ta.percentage, 0)::numeric(5,2) AS percentage,
-      COALESCE(ta.percentile, s.percentile, ROUND((PERCENT_RANK() OVER (PARTITION BY COALESCE(ta.test_id, at.assessment_id, 0) ORDER BY COALESCE(s.marks_obtained, ta.score, 0) ASC) * 100)::numeric, 2))::numeric(5,2) AS percentile,
-      COALESCE(ta.all_india_rank, DENSE_RANK() OVER (PARTITION BY COALESCE(ta.test_id, at.assessment_id, 0) ORDER BY COALESCE(s.marks_obtained, ta.score, 0) DESC, COALESCE(at.submitted_at, ta.submitted_at) ASC))::int AS all_india_rank,
-      DENSE_RANK() OVER (PARTITION BY COALESCE(ta.test_id, at.assessment_id, 0) ORDER BY COALESCE(s.marks_obtained, ta.score, 0) DESC, COALESCE(at.submitted_at, ta.submitted_at) ASC)::int AS institute_rank,
-      DENSE_RANK() OVER (PARTITION BY COALESCE(ta.test_id, at.assessment_id, 0), COALESCE(sp.state, 'State') ORDER BY COALESCE(s.marks_obtained, ta.score, 0) DESC, COALESCE(at.submitted_at, ta.submitted_at) ASC)::int AS state_rank,
-      COALESCE(at.submitted_at, ta.submitted_at) AS submitted_at,
-      COALESCE(t.title, 'CBT Assessment') AS test_title
-    FROM users u
-    LEFT JOIN batches b ON b.id = u.batch_id
-    LEFT JOIN student_profiles sp ON sp.user_id = u.id
-    LEFT JOIN test_attempts ta ON ta.student_id = u.id AND ta.submitted_at IS NOT NULL
-    LEFT JOIN tests t ON t.id = ta.test_id
-    LEFT JOIN attempts at ON at.candidate_id = u.id AND at.submitted_at IS NOT NULL
-    LEFT JOIN scores s ON s.attempt_id = at.id
-    WHERE u.institution_id = $1 AND (ta.id IS NOT NULL OR at.id IS NOT NULL)
-  `;
+  const hasSpecificTest = Boolean(test_id && test_id !== 'All' && !isNaN(Number(test_id)));
+  const numericTestId = hasSpecificTest ? Number(test_id) : null;
+  const hasBatchFilter = Boolean(batch_id && batch_id !== 'All');
+
   const params = [instId];
-
-  if (test_id) {
-    params.push(Number(test_id));
-    sql += ` AND (ta.test_id = $${params.length} OR at.assessment_id = $${params.length})`;
-  }
-  if (batch_id && batch_id !== 'All') {
+  let batchClause = '';
+  if (hasBatchFilter) {
     params.push(batch_id);
-    sql += ` AND (b.id::text = $${params.length} OR b.batch_name = $${params.length} OR b.name = $${params.length})`;
+    batchClause = ` AND (b.id::text = $${params.length} OR b.batch_name = $${params.length} OR b.name = $${params.length})`;
   }
 
-  sql += ` ORDER BY institute_rank ASC, score DESC`;
+  let testClause = '';
+  if (hasSpecificTest) {
+    params.push(numericTestId);
+    testClause = ` AND unified.test_id = $${params.length}`;
+  }
 
-  const result = await query(sql, params);
-  const rankings = result.rows;
+  const sql = `
+    WITH unified_attempts AS (
+      SELECT
+        'ta_' || COALESCE(ta.test_id, 0)::text AS source_test_key,
+        ta.test_id AS test_id,
+        COALESCE(t.test_name, t.title, 'CBT Assessment') AS test_title,
+        ta.student_id,
+        COALESCE(ta.score, 0)::numeric(10,2) AS marks_obtained,
+        COALESCE(NULLIF(ta.max_marks, 0), 720)::numeric(10,2) AS total_marks,
+        COALESCE(
+          ta.percentage,
+          ROUND((COALESCE(ta.score, 0)::numeric / NULLIF(COALESCE(NULLIF(ta.max_marks, 0), 720), 0)) * 100, 2)
+        )::numeric(5,2) AS percentage,
+        ta.percentile::numeric AS raw_percentile,
+        ta.all_india_rank::int AS raw_air,
+        ta.submitted_at
+      FROM test_attempts ta
+      LEFT JOIN tests t ON t.id = ta.test_id
+      WHERE ta.submitted_at IS NOT NULL
+
+      UNION ALL
+
+      SELECT
+        'at_' || COALESCE(at.assessment_id, 0)::text AS source_test_key,
+        at.assessment_id AS test_id,
+        COALESCE(a.title, 'CBT Assessment') AS test_title,
+        at.candidate_id AS student_id,
+        COALESCE(s.marks_obtained, 0)::numeric(10,2) AS marks_obtained,
+        COALESCE(NULLIF(s.total_marks, 0), NULLIF(a.total_marks, 0), 200)::numeric(10,2) AS total_marks,
+        COALESCE(
+          s.percentage,
+          ROUND((COALESCE(s.marks_obtained, 0)::numeric / NULLIF(COALESCE(NULLIF(s.total_marks, 0), NULLIF(a.total_marks, 0), 200), 0)) * 100, 2)
+        )::numeric(5,2) AS percentage,
+        s.percentile::numeric AS raw_percentile,
+        NULL::int AS raw_air,
+        at.submitted_at
+      FROM attempts at
+      JOIN scores s ON s.attempt_id = at.id
+      LEFT JOIN assessments a ON a.id = at.assessment_id
+      WHERE at.submitted_at IS NOT NULL
+    ),
+    best_per_test AS (
+      SELECT DISTINCT ON (u.id, unified.source_test_key)
+        u.id AS student_id,
+        u.name AS student_name,
+        u.email,
+        u.roll_number,
+        b.id AS batch_id,
+        COALESCE(b.batch_name, b.name, 'General') AS batch_name,
+        sp.state,
+        unified.test_id,
+        unified.test_title,
+        unified.marks_obtained,
+        unified.total_marks,
+        unified.percentage,
+        unified.raw_percentile,
+        unified.raw_air,
+        unified.submitted_at
+      FROM users u
+      LEFT JOIN batches b ON b.id = u.batch_id
+      LEFT JOIN student_profiles sp ON sp.user_id = u.id
+      JOIN unified_attempts unified ON unified.student_id = u.id
+      WHERE u.institution_id = $1
+        AND u.role = 'candidate'
+        ${batchClause}
+        ${testClause}
+      ORDER BY u.id, unified.source_test_key, unified.percentage DESC, unified.marks_obtained DESC, unified.submitted_at ASC
+    ),
+    aggregated_students AS (
+      SELECT
+        student_id,
+        MAX(student_name) AS student_name,
+        MAX(email) AS email,
+        MAX(roll_number) AS roll_number,
+        MAX(batch_id) AS batch_id,
+        MAX(batch_name) AS batch_name,
+        MAX(state) AS state,
+        COUNT(*)::int AS tests_attempted,
+        ROUND(SUM(marks_obtained), 2)::numeric(10,2) AS score,
+        ROUND(SUM(total_marks), 2)::numeric(10,2) AS max_marks,
+        ROUND(AVG(percentage), 2)::numeric(5,2) AS percentage,
+        AVG(raw_percentile)::numeric AS avg_raw_percentile,
+        MIN(raw_air)::int AS all_india_rank,
+        MAX(submitted_at) AS submitted_at,
+        CASE WHEN COUNT(*) = 1 THEN MAX(test_title) ELSE COUNT(*)::text || ' Evaluated Tests' END AS test_title
+      FROM best_per_test
+      GROUP BY student_id
+    )
+    SELECT
+      student_id,
+      student_name,
+      email,
+      roll_number,
+      batch_id,
+      batch_name,
+      state,
+      tests_attempted,
+      score,
+      max_marks,
+      percentage,
+      CASE
+        WHEN COUNT(*) OVER () <= 1 THEN 100.00::numeric(5,2)
+        WHEN ${hasSpecificTest ? 'TRUE' : 'FALSE'} THEN
+          COALESCE(
+            ROUND(avg_raw_percentile, 2),
+            ROUND((PERCENT_RANK() OVER (ORDER BY score ASC, percentage ASC, submitted_at DESC) * 100)::numeric, 2)
+          )::numeric(5,2)
+        ELSE
+          ROUND((PERCENT_RANK() OVER (ORDER BY percentage ASC, score ASC, submitted_at DESC) * 100)::numeric, 2)::numeric(5,2)
+      END AS percentile,
+      COALESCE(
+        all_india_rank,
+        CASE WHEN ${hasSpecificTest ? 'TRUE' : 'FALSE'}
+          THEN DENSE_RANK() OVER (ORDER BY score DESC, percentage DESC, submitted_at ASC)
+          ELSE DENSE_RANK() OVER (ORDER BY percentage DESC, score DESC, submitted_at ASC)
+        END
+      )::int AS all_india_rank,
+      CASE WHEN ${hasSpecificTest ? 'TRUE' : 'FALSE'}
+        THEN DENSE_RANK() OVER (ORDER BY score DESC, percentage DESC, submitted_at ASC)
+        ELSE DENSE_RANK() OVER (ORDER BY percentage DESC, score DESC, submitted_at ASC)
+      END::int AS institute_rank,
+      CASE WHEN ${hasSpecificTest ? 'TRUE' : 'FALSE'}
+        THEN DENSE_RANK() OVER (PARTITION BY COALESCE(state, 'State') ORDER BY score DESC, percentage DESC, submitted_at ASC)
+        ELSE DENSE_RANK() OVER (PARTITION BY COALESCE(state, 'State') ORDER BY percentage DESC, score DESC, submitted_at ASC)
+      END::int AS state_rank,
+      submitted_at,
+      test_title
+    FROM aggregated_students
+    ORDER BY institute_rank ASC, percentage DESC, score DESC, student_id ASC
+  `;
+
+  const [result, evalTestsRes] = await Promise.all([
+    query(sql, params),
+    query(
+      `SELECT DISTINCT t_id AS id, t_title AS test_name
+       FROM (
+         SELECT ta.test_id AS t_id, COALESCE(t.test_name, t.title) AS t_title
+         FROM test_attempts ta
+         JOIN users u ON u.id = ta.student_id
+         JOIN tests t ON t.id = ta.test_id
+         WHERE u.institution_id = $1 AND ta.submitted_at IS NOT NULL
+         UNION
+         SELECT at.assessment_id AS t_id, a.title AS t_title
+         FROM attempts at
+         JOIN users u ON u.id = at.candidate_id
+         JOIN assessments a ON a.id = at.assessment_id
+         WHERE u.institution_id = $1 AND at.submitted_at IS NOT NULL
+       ) ev
+       WHERE t_id IS NOT NULL AND t_title IS NOT NULL
+       ORDER BY t_title ASC`,
+      [instId]
+    ).catch(() => ({ rows: [] })),
+  ]);
+
+  const rankings = result.rows || [];
 
   const totalStudents = rankings.length;
   const validAirs = rankings.map(r => r.all_india_rank).filter(Boolean);
   const topAir = validAirs.length > 0 ? Math.min(...validAirs) : null;
-  const avgPercentile = totalStudents > 0 
+  const avgPercentile = totalStudents > 0
     ? (rankings.reduce((sum, r) => sum + (parseFloat(r.percentile) || 0), 0) / totalStudents).toFixed(2)
-    : 0;
+    : '0.00';
 
   res.json({
     success: true,
     count: totalStudents,
+    evaluated_tests: evalTestsRes.rows || [],
     summary: {
       top_air: topAir ? `#${topAir} AIR` : 'N/A',
-      avg_percentile: avgPercentile ? `${avgPercentile}%` : '0%',
+      avg_percentile: totalStudents > 0 ? `${avgPercentile}%` : '0%',
       ranked_cohort: totalStudents,
     },
     rankings,

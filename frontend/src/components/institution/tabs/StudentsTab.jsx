@@ -58,15 +58,19 @@ export default function StudentsTab({
   const handleToggleBlock = onToggleBlock || onToggleBlockStudent;
 
   // Local Search & Filtering state
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams.get('search') || '');
   const [selectedBatch, setSelectedBatch] = useState(searchParams.get('batch') || 'All');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [selectedCourse, setSelectedCourse] = useState('All');
 
   useEffect(() => {
     const urlBatch = searchParams.get('batch');
+    const urlSearch = searchParams.get('search');
     if (urlBatch) {
       setSelectedBatch(urlBatch);
+    }
+    if (urlSearch !== null) {
+      setSearch(urlSearch);
     }
   }, [searchParams]);
 
