@@ -179,17 +179,20 @@ export default function TestSeriesTab({
 
         const matchingTests = availableTests.filter((t) => {
           const testPkgId = Number(t.package_id);
-          const seriesId = Number(s.id);
-          const rawId = Number(s.raw?.id || s.raw?.series_id || s.raw?.package_id);
+          const seriesId = Number(s.series_id || s.id);
+          const pkgId = Number(s.package_id || s.raw?.package_id);
 
-          const idMatch = Boolean(testPkgId && (testPkgId === seriesId || testPkgId === rawId));
           const titleMatch = Boolean(
             s.title &&
             t.package_name &&
             s.title.toLowerCase().trim() === t.package_name.toLowerCase().trim()
           );
+          if (titleMatch) return true;
+          if (t.package_name && s.title && t.package_name.toLowerCase().trim() !== s.title.toLowerCase().trim()) {
+            return false;
+          }
 
-          return idMatch || titleMatch;
+          return Boolean(testPkgId && (testPkgId === seriesId || testPkgId === pkgId));
         });
 
         const seriesTests = (Array.isArray(s.tests) && s.tests.length > 0)
@@ -297,7 +300,8 @@ export default function TestSeriesTab({
           is_package: true,
           type: 'package',
           package_id: assignModalItem.raw?.package_id || assignModalItem.raw?.id || assignModalItem.id,
-          series_id: assignModalItem.raw?.series_id || assignModalItem.id,
+          series_id: assignModalItem.raw?.series_id || null,
+          package_title: assignModalItem.title,
           test_ids: testIds,
         });
       }

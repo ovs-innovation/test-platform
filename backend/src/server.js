@@ -136,6 +136,7 @@ const start = async () => {
       CREATE INDEX IF NOT EXISTS idx_assessments_exam_type ON assessments(exam_type);
       ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_access BOOLEAN DEFAULT FALSE;
       ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_exams JSONB DEFAULT '["NEET","JEE"]'::jsonb;
+      ALTER TABLE institutions ADD COLUMN IF NOT EXISTS login_hero_image_url TEXT;
       ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 1;
       ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS is_manually_edited BOOLEAN NOT NULL DEFAULT FALSE;
       ALTER TABLE question_bank ADD COLUMN IF NOT EXISTS manual_edited_at TIMESTAMPTZ;

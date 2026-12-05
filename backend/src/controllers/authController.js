@@ -2003,8 +2003,8 @@ export const getPublicInstitution = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Institution code or identifier is required');
   }
 
-  const result = await query(
-    `SELECT id, name, code, logo_url, logo_badge, tagline, accent_color, city, state, institution_type, is_active
+  const runResolveQuery = () => query(
+    `SELECT id, name, code, logo_url, login_hero_image_url, logo_badge, tagline, accent_color, city, state, institution_type, is_active
      FROM institutions
      WHERE LOWER(code) = $1
         OR LOWER(name) = $1
@@ -2013,6 +2013,18 @@ export const getPublicInstitution = asyncHandler(async (req, res) => {
      LIMIT 1`,
     [cleanId]
   );
+
+  let result;
+  try {
+    result = await runResolveQuery();
+  } catch (err) {
+    if (err?.code === '42703') {
+      await query('ALTER TABLE institutions ADD COLUMN IF NOT EXISTS login_hero_image_url TEXT').catch(() => {});
+      result = await runResolveQuery();
+    } else {
+      throw err;
+    }
+  }
 
   if (result.rowCount === 0) {
     throw ApiError.notFound(`Institution "${identifier}" not found`);
@@ -2030,6 +2042,7 @@ export const getPublicInstitution = asyncHandler(async (req, res) => {
       name: row.name,
       code: row.code,
       logo_url: row.logo_url || (row.code === 'DRON-2026' ? '/edvedum/drona-academy-logo.svg' : null),
+      login_hero_image_url: row.login_hero_image_url || null,
       logo_badge: row.logo_badge || (row.code === 'DRON-2026' ? 'DRO' : row.name.slice(0, 3).toUpperCase()),
       tagline: row.tagline || 'Premier Educational Institution',
       accent_color: row.accent_color || '#2563eb',
@@ -2045,18 +2058,31 @@ export const getPublicInstitution = asyncHandler(async (req, res) => {
  * Public endpoint to list active partner institutions for the student portal switcher
  */
 export const getPublicInstitutions = asyncHandler(async (req, res) => {
-  const result = await query(
-    `SELECT id, name, code, logo_url, logo_badge, tagline, accent_color, city, state, institution_type
+  const runListQuery = () => query(
+    `SELECT id, name, code, logo_url, login_hero_image_url, logo_badge, tagline, accent_color, city, state, institution_type
      FROM institutions
      WHERE is_active = TRUE
      ORDER BY name ASC`
   );
+
+  let result;
+  try {
+    result = await runListQuery();
+  } catch (err) {
+    if (err?.code === '42703') {
+      await query('ALTER TABLE institutions ADD COLUMN IF NOT EXISTS login_hero_image_url TEXT').catch(() => {});
+      result = await runListQuery();
+    } else {
+      throw err;
+    }
+  }
 
   const list = result.rows.map(row => ({
     id: row.id,
     name: row.name,
     code: row.code,
     logo_url: row.logo_url || (row.code === 'DRON-2026' ? '/edvedum/drona-academy-logo.svg' : null),
+    login_hero_image_url: row.login_hero_image_url || null,
     logo_badge: row.logo_badge || (row.code === 'DRON-2026' ? 'DRO' : row.name.slice(0, 3).toUpperCase()),
     tagline: row.tagline || 'Premier Educational Institution',
     accent_color: row.accent_color || '#2563eb',

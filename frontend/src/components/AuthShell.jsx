@@ -10,7 +10,11 @@ import {
   Lock,
   CheckCircle2,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  MapPin,
+  Monitor,
+  FileText,
+  TrendingUp
 } from 'lucide-react';
 import { EDVEDUM_LOGO, EDVEDUM_LOGO_ALT } from '../data/edvedumContent.js';
 import HomeHeroVisual from './landing/HomeHeroVisual.jsx';
@@ -148,6 +152,157 @@ export default function AuthShell({ children, title, subtitle, variant = 'studen
 
   // Mobile / Tablet Collapsible Showcase State
   const [showcaseOpen, setShowcaseOpen] = useState(false);
+
+  if (institution) {
+    const instLocation = institution.city || institution.state || institution.code;
+    const heroImageSrc =
+      institution.login_hero_image_url ||
+      institution.loginHeroImageUrl ||
+      '/edvedum/institute-classroom-hero.jpg';
+
+    return (
+      <div className="relative min-h-screen lg:h-dvh lg:overflow-hidden bg-[#040d21] overflow-x-hidden text-slate-100 flex flex-col px-4 py-3 sm:px-6 sm:py-3.5 lg:px-10 lg:py-3.5 select-none font-sans">
+        {/* Atmospheric navy & warm crimson/amber glow backdrop */}
+        <div className="pointer-events-none fixed inset-0 overflow-hidden">
+          <GeoPatternFlow />
+          <div className="absolute -top-24 -right-24 h-[480px] w-[480px] rounded-full bg-rose-600/30 blur-[130px]" />
+          <div className="absolute -top-8 right-10 h-72 w-[560px] rotate-[-24deg] bg-gradient-to-r from-amber-400/25 via-rose-500/30 to-transparent blur-2xl" />
+          <div className="absolute top-[15%] left-[5%] h-[500px] w-[500px] rounded-full bg-blue-600/20 blur-[150px]" />
+          <div className="absolute -bottom-24 right-[8%] h-[440px] w-[440px] rounded-full bg-blue-500/30 blur-[135px]" />
+          <div className="absolute -bottom-24 -left-16 h-[320px] w-[320px] rounded-full bg-rose-700/20 blur-[130px]" />
+        </div>
+
+        {/* Top-left discrete Back to Home */}
+        <div className="relative z-10 w-full max-w-[1160px] mx-auto shrink-0 mb-3 lg:mb-0 flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md transition hover:border-white/30 hover:bg-white/10"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Home</span>
+          </Link>
+        </div>
+
+        {/* Main Two-Column Showcase + Frosted Sign-In Card */}
+        <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center">
+          <div className="w-full max-w-[1160px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            {/* LEFT SHOWCASE COLUMN */}
+            <div className="lg:col-span-7 flex flex-col justify-center min-w-0">
+              {/* Top Institute Identity Bar */}
+              <div className="flex items-center gap-4">
+                {institution.logo_url ? (
+                  <div className="h-14 w-14 sm:h-16 sm:w-16 xl:h-[74px] xl:w-[74px] rounded-xl bg-white p-1.5 shadow-lg shadow-black/40 overflow-hidden shrink-0 flex items-center justify-center">
+                    <img
+                      src={institution.logo_url}
+                      alt={`${institution.name} Logo`}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-14 w-14 sm:h-16 sm:w-16 xl:h-[74px] xl:w-[74px] rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-bold text-xl shadow-lg flex items-center justify-center shrink-0">
+                    {(institution.name || 'IN').slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl xl:text-[26px] font-bold text-white tracking-tight leading-tight truncate">
+                    {institution.name}
+                  </div>
+                  {instLocation && (
+                    <div className="mt-0.5 flex items-center gap-1.5 text-xs sm:text-sm text-slate-300">
+                      <MapPin className="h-3.5 w-3.5 text-slate-300 shrink-0" />
+                      <span className="truncate">{instLocation}</span>
+                    </div>
+                  )}
+                  <div className="mt-1.5 flex items-center gap-2.5">
+                    <span className="h-px w-7 sm:w-9 bg-gradient-to-r from-transparent to-[#E5C17B]/80" />
+                    <span className="text-[10px] sm:text-[11px] font-medium tracking-[0.22em] text-slate-200 uppercase whitespace-nowrap">
+                      NEET • JEE • FOUNDATION
+                    </span>
+                    <span className="h-px w-7 sm:w-9 bg-gradient-to-l from-transparent to-[#E5C17B]/80" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Hero Headline */}
+              <div className="mt-3 xl:mt-4">
+                <h1 className="text-2xl sm:text-3xl xl:text-[36px] font-bold text-white tracking-tight leading-[1.08]">
+                  {institution.name}
+                </h1>
+                <p className="text-2xl sm:text-3xl xl:text-[36px] font-bold text-[#F3D299] tracking-tight leading-[1.08]">
+                  Student Portal
+                </p>
+
+                <div className="mt-2 h-[2px] w-14 bg-gradient-to-r from-rose-500/80 via-[#F3D299]/80 to-transparent" />
+
+                <p className="mt-1.5 text-xs sm:text-sm text-slate-200/90 max-w-xl">
+                  Your institute's trusted place for assessments and progress.
+                </p>
+              </div>
+
+              {/* Viewport-aware Classroom Photo */}
+              <div className="hidden sm:block mt-2.5 xl:mt-3.5 rounded-xl overflow-hidden border border-white/15 bg-slate-900/60 shadow-2xl shadow-black/60">
+                <img
+                  src={heroImageSrc}
+                  alt={`${institution.name} classroom`}
+                  className="w-full h-48 sm:h-56 lg:h-[clamp(215px,35vh,335px)] object-cover object-top block"
+                />
+              </div>
+
+              {/* Bottom 3 Feature Highlights */}
+              <div className="hidden sm:grid mt-2.5 xl:mt-3.5 grid-cols-3 gap-4 border-t border-white/10 pt-2.5">
+                <div className="flex items-center gap-2 text-xs sm:text-[13px] font-medium text-slate-100">
+                  <Monitor className="h-4 w-4 text-[#F3D299] shrink-0" />
+                  <span>Online Assessments</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs sm:text-[13px] font-medium text-slate-100 border-l border-white/10 pl-4">
+                  <FileText className="h-4 w-4 text-[#F3D299] shrink-0" />
+                  <span>Test Results</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs sm:text-[13px] font-medium text-slate-100 border-l border-white/10 pl-4">
+                  <TrendingUp className="h-4 w-4 text-[#F3D299] shrink-0" />
+                  <span>Learning Progress</span>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT FROSTED-GLASS LOGIN CARD */}
+            <div className="lg:col-span-5">
+              <div className="rounded-3xl border border-white/20 bg-gradient-to-b from-white/[0.08] via-[#0c2252]/25 to-[#061435]/35 backdrop-blur-md p-5 sm:p-6 xl:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.22)]">
+                <h2 className="text-center text-xl sm:text-2xl font-bold text-white tracking-tight">
+                  Student Sign In
+                </h2>
+
+                {/* Frosted Institute Identity Pill */}
+                <div className="mt-3.5 mb-4 rounded-xl border border-white/20 bg-white/[0.05] backdrop-blur-sm px-4 py-2 flex items-center justify-center gap-3 shadow-inner">
+                  {institution.logo_url ? (
+                    <div className="h-9 w-9 rounded-lg bg-white p-0.5 overflow-hidden shrink-0 flex items-center justify-center">
+                      <img
+                        src={institution.logo_url}
+                        alt={`${institution.name} Badge`}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  ) : null}
+                  <span className="text-sm font-semibold text-white truncate">
+                    {institution.name}
+                  </span>
+                  {instLocation && (
+                    <>
+                      <span className="text-white/30">|</span>
+                      <span className="text-sm text-slate-300 truncate">{instLocation}</span>
+                    </>
+                  )}
+                </div>
+
+                {children}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`relative min-h-screen bg-[#051329] overflow-x-hidden text-slate-100 flex flex-col items-center justify-between lg:justify-center p-3.5 sm:p-5 lg:p-6 select-none font-sans ${isAdmin ? 'admin-cbt-auth-env' : ''}`}>

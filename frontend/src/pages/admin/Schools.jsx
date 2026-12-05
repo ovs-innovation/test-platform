@@ -7,6 +7,118 @@ import { Building2, Plus, Search, Key, Mail, School, Users, CheckCircle2, Extern
 import { Badge, ConfirmModal } from '../../components/ui.jsx';
 import InstituteComparisonModal from '../../components/admin/InstituteComparisonModal.jsx';
 
+const DEFAULT_LOGIN_HERO_IMAGE = '/edvedum/institute-classroom-hero.jpg';
+
+/**
+ * Resizes and compresses a raster image file cleanly on a canvas before sending to the backend.
+ */
+function compressImageFile(file, onResult, maxDim = 1280) {
+  const reader = new FileReader();
+  reader.onload = (uploadEvent) => {
+    const rawResult = uploadEvent.target?.result;
+    if (!rawResult || typeof rawResult !== 'string') return;
+    if (file.type === 'image/svg+xml') {
+      onResult(rawResult);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+      onResult(canvas.toDataURL(mime, 0.88));
+    };
+    img.onerror = () => onResult(rawResult);
+    img.src = rawResult;
+  };
+  reader.readAsDataURL(file);
+}
+
+/**
+ * Reusable uploader + URL field + preview for institute logos and login portal banner photos.
+ */
+function SchoolImageUploadField({
+  label,
+  value,
+  onChange,
+  emptyButtonText,
+  changeButtonText = 'Change Image',
+  uploadedLabel = 'Uploaded',
+  removeText = 'Remove',
+  urlPlaceholder = 'Or paste URL: https://...',
+  helperText = null,
+  wide = false,
+  maxDim = 500,
+}) {
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    compressImageFile(file, onChange, maxDim);
+    e.target.value = '';
+  };
+
+  return (
+    <div>
+      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+        {label}
+      </label>
+      <div className="space-y-2">
+        <label className="cursor-pointer flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 py-2.5 px-3 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-blue-500 hover:bg-blue-50/50 transition">
+          <ImageIcon className="h-4 w-4 text-blue-500 shrink-0" />
+          <span className="truncate">{value ? changeButtonText : emptyButtonText}</span>
+          <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+        </label>
+
+        {value ? (
+          <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src={value}
+                alt={`${label} Preview`}
+                className={wide ? 'h-12 w-20 object-cover rounded-lg border border-slate-200 shrink-0' : 'h-8 w-8 object-contain rounded-lg bg-white p-0.5 border border-slate-200 shrink-0'}
+              />
+              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 truncate">
+                {uploadedLabel}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              className="text-[11px] text-rose-500 font-bold hover:underline px-1 shrink-0 cursor-pointer"
+            >
+              {removeText}
+            </button>
+          </div>
+        ) : (
+          <input
+            type="url"
+            placeholder={urlPlaceholder}
+            value={value || ''}
+            onChange={(e) => onChange(e.target.value)}
+            className="w-full rounded-xl border border-slate-300 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 px-3 py-1.5 text-[11px] font-medium text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
+          />
+        )}
+        {helperText && (
+          <p className="text-[10px] text-slate-400 font-medium">{helperText}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Schools() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -52,6 +164,7 @@ export default function Schools() {
     tagline: '',
     logoBadge: '',
     logoUrl: '',
+    loginHeroImageUrl: '',
     totalLicenses: '200',
     gstin: '',
     customPrice: '1999',
@@ -133,6 +246,7 @@ export default function Schools() {
     tagline: 'Premier Educational Institution',
     logoBadge: '',
     logoUrl: '',
+    loginHeroImageUrl: '',
     totalLicenses: '200',
     gstin: '',
     customPrice: '1999',
@@ -202,6 +316,7 @@ export default function Schools() {
       tagline: school.tagline || '',
       logoBadge: school.logoBadge || '',
       logoUrl: school.logoUrl || '',
+      loginHeroImageUrl: school.loginHeroImageUrl || '',
       totalLicenses: String(school.totalLicenses || 200),
       gstin: school.gstin || '',
       customPrice: String(school.customPrice || 1999),
@@ -333,6 +448,7 @@ export default function Schools() {
       tagline: 'Premier Educational Institution',
       logoBadge: lead.schoolName.substring(0, 3).toUpperCase(),
       logoUrl: '',
+      loginHeroImageUrl: '',
       totalLicenses: lead.studentCount || '250',
       accentColor: '#2563eb',
       leadId: lead.id,
@@ -370,19 +486,6 @@ export default function Schools() {
         }
       },
     });
-  };
-
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (uploadEvent) => {
-      setFormData((prev) => ({
-        ...prev,
-        logoUrl: uploadEvent.target.result,
-      }));
-    };
-    reader.readAsDataURL(file);
   };
 
   const handleCopy = (text, id) => {
@@ -437,6 +540,7 @@ export default function Schools() {
         tagline: 'Premier Educational Institution',
         logoBadge: '',
         logoUrl: '',
+        loginHeroImageUrl: '',
         totalLicenses: '200',
         accentColor: '#2563eb',
         leadId: null,
@@ -1039,51 +1143,14 @@ export default function Schools() {
 
               {/* Custom Logo Image (File Upload or URL) & Logo Badge */}
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    School Logo Image
-                  </label>
-                  <div className="space-y-2">
-                    <label className="cursor-pointer flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 py-2.5 px-3 text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-blue-500 hover:bg-blue-50/50 transition">
-                      <ImageIcon className="h-4 w-4 text-blue-500 shrink-0" />
-                      <span className="truncate">{formData.logoUrl ? 'Change Image' : '📁 Upload Logo File'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileUpload}
-                        className="hidden"
-                      />
-                    </label>
-
-                    {formData.logoUrl ? (
-                      <div className="flex items-center justify-between p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
-                        <div className="flex items-center gap-2">
-                          <img
-                            src={formData.logoUrl}
-                            alt="Logo Preview"
-                            className="h-8 w-8 object-contain rounded-lg bg-white p-0.5 border border-slate-200"
-                          />
-                          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Logo Uploaded</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setFormData({ ...formData, logoUrl: '' })}
-                          className="text-[10px] text-rose-500 font-bold hover:underline px-1"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ) : (
-                      <input
-                        type="url"
-                        placeholder="Or paste URL: https://..."
-                        value={formData.logoUrl}
-                        onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
-                        className="w-full rounded-xl border border-slate-300 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 px-3 py-1.5 text-[11px] font-medium text-slate-900 dark:text-white focus:border-blue-500 focus:outline-none"
-                      />
-                    )}
-                  </div>
-                </div>
+                <SchoolImageUploadField
+                  label="School Logo Image"
+                  value={formData.logoUrl}
+                  onChange={(val) => setFormData((prev) => ({ ...prev, logoUrl: val }))}
+                  emptyButtonText="📁 Upload Logo File"
+                  uploadedLabel="Logo Uploaded"
+                  maxDim={500}
+                />
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -1100,6 +1167,19 @@ export default function Schools() {
                   <p className="text-[10px] text-slate-400 mt-1 font-medium">Used if image file is not provided.</p>
                 </div>
               </div>
+
+              <SchoolImageUploadField
+                label="Student Login Portal Banner Image (16:9 Classroom Photo)"
+                value={formData.loginHeroImageUrl}
+                onChange={(val) => setFormData((prev) => ({ ...prev, loginHeroImageUrl: val }))}
+                emptyButtonText="🖼️ Upload Custom Classroom / Institute Photo"
+                changeButtonText="Change Banner Photo"
+                uploadedLabel="Custom Banner Image Set"
+                removeText="Reset to Default"
+                helperText={`Optional. If blank, the default classroom photo (${DEFAULT_LOGIN_HERO_IMAGE}) is shown on the institute student login page.`}
+                wide
+                maxDim={1280}
+              />
 
 
               {/* Student License Limit */}
@@ -1589,6 +1669,36 @@ export default function Schools() {
                     <option value="Pending">🟡 Pending</option>
                     <option value="Partial">🟣 Partial</option>
                   </select>
+                </div>
+              </div>
+
+              {/* Portal Logo & Login Banner Image */}
+              <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-3">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <ImageIcon className="h-4 w-4 text-blue-500" />
+                  <span>Student Login Portal Branding</span>
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <SchoolImageUploadField
+                    label="Institute Logo Image"
+                    value={editFormData.logoUrl}
+                    onChange={(val) => setEditFormData((prev) => ({ ...prev, logoUrl: val }))}
+                    emptyButtonText="📁 Upload Logo File"
+                    uploadedLabel="Logo Ready"
+                    maxDim={500}
+                  />
+                  <SchoolImageUploadField
+                    label="Login Banner Photo (Bigger Image)"
+                    value={editFormData.loginHeroImageUrl}
+                    onChange={(val) => setEditFormData((prev) => ({ ...prev, loginHeroImageUrl: val }))}
+                    emptyButtonText="🖼️ Upload Custom Banner Photo"
+                    changeButtonText="Change Banner Photo"
+                    uploadedLabel="Custom Banner Set"
+                    removeText="Reset Default"
+                    helperText="Shown on left of Student Login page. Leave blank for default classroom photo."
+                    wide
+                    maxDim={1280}
+                  />
                 </div>
               </div>
 

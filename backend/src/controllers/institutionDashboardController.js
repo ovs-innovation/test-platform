@@ -779,9 +779,123 @@ export const assignTestSeries = asyncHandler(async (req, res) => {
   }
 
   const testIdNum = Number(test_id);
+  const isPackage = req.body.is_package === true || req.body.type === 'package';
+  const bodyPackageId = Number(req.body.package_id);
+  const bodySeriesId = Number(req.body.series_id);
+  const bodyTitle = String(req.body.package_title || req.body.title || '').trim();
 
-  // Check institution entitlement: verify if test_id or package belongs to an assigned package for this institution
-  if (!isNaN(testIdNum) && testIdNum > 0) {
+  let resolvedPackageId = !isNaN(bodyPackageId) && bodyPackageId > 0 ? bodyPackageId : null;
+  let resolvedSeriesId = !isNaN(bodySeriesId) && bodySeriesId > 0 ? bodySeriesId : null;
+
+  // Step 1: Unambiguously resolve package_id and test_series.id when assigning a package/series
+  if (isPackage) {
+    // 1a. If package_title is provided, prefer exact title matches on authorized tables
+    if (bodyTitle) {
+      if (!resolvedSeriesId) {
+        const sByTitle = await query(
+          `SELECT id FROM test_series WHERE LOWER(TRIM(title)) = LOWER(TRIM($1)) LIMIT 1`,
+          [bodyTitle]
+        ).catch(() => ({ rows: [] }));
+        if (sByTitle.rows[0]?.id) resolvedSeriesId = sByTitle.rows[0].id;
+      }
+      if (!resolvedPackageId) {
+        const pByTitle = await query(
+          `SELECT id FROM test_packages WHERE LOWER(TRIM(package_name)) = LOWER(TRIM($1)) LIMIT 1`,
+          [bodyTitle]
+        ).catch(() => ({ rows: [] }));
+        if (pByTitle.rows[0]?.id) resolvedPackageId = pByTitle.rows[0].id;
+      }
+    }
+
+    // 1b. If package_id is known (e.g. from institution_packages), resolve test_series STRICTLY by package_name -> title match
+    if (resolvedPackageId && !resolvedSeriesId) {
+      const sFromPkg = await query(
+        `SELECT ts.id
+         FROM test_packages tp
+         JOIN test_series ts ON LOWER(TRIM(ts.title)) = LOWER(TRIM(tp.package_name))
+         WHERE tp.id = $1
+         LIMIT 1`,
+        [resolvedPackageId]
+      ).catch(() => ({ rows: [] }));
+      if (sFromPkg.rows[0]?.id) {
+        resolvedSeriesId = sFromPkg.rows[0].id;
+      }
+    }
+
+    // 1c. If series_id was provided, validate it matches resolvedPackageId's title when both exist
+    if (resolvedSeriesId && !resolvedPackageId) {
+      const pFromSeries = await query(
+        `SELECT tp.id
+         FROM test_series ts
+         JOIN test_packages tp ON LOWER(TRIM(tp.package_name)) = LOWER(TRIM(ts.title))
+         WHERE ts.id = $1
+         LIMIT 1`,
+        [resolvedSeriesId]
+      ).catch(() => ({ rows: [] }));
+      if (pFromSeries.rows[0]?.id) {
+        resolvedPackageId = pFromSeries.rows[0].id;
+      }
+    } else if (resolvedSeriesId && resolvedPackageId) {
+      // Guard against frontend passing tp.id as series_id when test_series.title differs from test_packages.package_name
+      const mismatchCheck = await query(
+        `SELECT ts.id AS series_id, ts.title AS series_title, tp.package_name
+         FROM test_packages tp
+         LEFT JOIN test_series ts ON ts.id = $1
+         WHERE tp.id = $2
+         LIMIT 1`,
+        [resolvedSeriesId, resolvedPackageId]
+      ).catch(() => ({ rows: [] }));
+      const row = mismatchCheck.rows[0];
+      if (row && row.package_name && (!row.series_title || row.series_title.trim().toLowerCase() !== row.package_name.trim().toLowerCase())) {
+        const correctSeries = await query(
+          `SELECT id FROM test_series WHERE LOWER(TRIM(title)) = LOWER(TRIM($1)) LIMIT 1`,
+          [row.package_name]
+        ).catch(() => ({ rows: [] }));
+        resolvedSeriesId = correctSeries.rows[0]?.id || null;
+      }
+    }
+
+    // 1d. Fallback resolution from URL :test_id only if still unresolved (preferring authorized institution packages/series)
+    if (!resolvedSeriesId && !resolvedPackageId && !isNaN(testIdNum) && testIdNum > 0) {
+      const authPkgLookup = await query(
+        `SELECT ip.package_id, ts.id AS series_id
+         FROM institution_packages ip
+         JOIN test_packages tp ON tp.id = ip.package_id
+         LEFT JOIN test_series ts ON LOWER(TRIM(ts.title)) = LOWER(TRIM(tp.package_name))
+         WHERE ip.institution_id = $1
+           AND COALESCE(ip.is_active, TRUE) = TRUE
+           AND (ip.package_id = $2 OR ts.id = $2)
+         LIMIT 1`,
+        [instId, testIdNum]
+      ).catch(() => ({ rows: [] }));
+      if (authPkgLookup.rows[0]) {
+        resolvedPackageId = authPkgLookup.rows[0].package_id;
+        resolvedSeriesId = authPkgLookup.rows[0].series_id || null;
+      } else {
+        const authSeriesLookup = await query(
+          `SELECT ts.id AS series_id, tp.id AS package_id
+           FROM test_series_assignments tsa
+           JOIN test_series ts ON ts.id = tsa.test_series_id
+           LEFT JOIN test_packages tp ON LOWER(TRIM(tp.package_name)) = LOWER(TRIM(ts.title))
+           WHERE ((tsa.assigned_to_type = 'institution' AND tsa.assigned_to_id = $1) OR tsa.assigned_to_type = 'all')
+             AND ts.id = $2
+           LIMIT 1`,
+          [instId, testIdNum]
+        ).catch(() => ({ rows: [] }));
+        if (authSeriesLookup.rows[0]) {
+          resolvedSeriesId = authSeriesLookup.rows[0].series_id;
+          resolvedPackageId = authSeriesLookup.rows[0].package_id || null;
+        }
+      }
+    }
+  }
+
+  // Step 2: Check institution entitlement using cleanly resolved IDs (or single test ID)
+  if ((!isNaN(testIdNum) && testIdNum > 0) || resolvedPackageId || resolvedSeriesId) {
+    const authPkgParam = resolvedPackageId || (!isPackage ? -1 : testIdNum);
+    const authSeriesParam = resolvedSeriesId || (!isPackage ? -1 : testIdNum);
+    const authTestParam = !isNaN(testIdNum) && testIdNum > 0 ? testIdNum : -1;
+
     const isAuthorized = await query(
       `SELECT 1 FROM institution_packages ip
        WHERE ip.institution_id = $1 AND ip.package_id = $2 AND COALESCE(ip.is_active, TRUE) = TRUE
@@ -789,43 +903,37 @@ export const assignTestSeries = asyncHandler(async (req, res) => {
        SELECT 1 FROM test_series ts
        JOIN test_packages tp ON LOWER(TRIM(tp.package_name)) = LOWER(TRIM(ts.title))
        JOIN institution_packages ip ON ip.package_id = tp.id
-       WHERE ip.institution_id = $1 AND ts.id = $2 AND COALESCE(ip.is_active, TRUE) = TRUE
+       WHERE ip.institution_id = $1 AND ts.id = $3 AND COALESCE(ip.is_active, TRUE) = TRUE
+       UNION
+       SELECT 1 FROM test_series_assignments tsa
+       WHERE ((tsa.assigned_to_type = 'institution' AND tsa.assigned_to_id = $1) OR tsa.assigned_to_type = 'all')
+         AND tsa.test_series_id = $3
        UNION
        SELECT 1 FROM package_tests pt
        JOIN institution_packages ip ON ip.package_id = pt.package_id
-       WHERE ip.institution_id = $1 AND pt.test_id = $2 AND COALESCE(ip.is_active, TRUE) = TRUE
+       WHERE ip.institution_id = $1 AND pt.test_id = $4 AND COALESCE(ip.is_active, TRUE) = TRUE
        UNION
        SELECT 1 FROM test_series_tests tst
        JOIN test_series ts ON ts.id = tst.series_id
        JOIN test_packages tp ON LOWER(TRIM(tp.package_name)) = LOWER(TRIM(ts.title))
        JOIN institution_packages ip ON ip.package_id = tp.id
-       WHERE ip.institution_id = $1 AND tst.test_id = $2 AND COALESCE(ip.is_active, TRUE) = TRUE
+       WHERE ip.institution_id = $1 AND tst.test_id = $4 AND COALESCE(ip.is_active, TRUE) = TRUE
        UNION
        SELECT 1 FROM test_series_tests tst
        JOIN test_series_assignments tsa ON tsa.test_series_id = tst.series_id
        WHERE ((tsa.assigned_to_type = 'institution' AND tsa.assigned_to_id = $1) OR tsa.assigned_to_type = 'all')
-         AND tst.test_id = $2
-       UNION
-       SELECT 1 FROM test_series_assignments tsa
-       WHERE ((tsa.assigned_to_type = 'institution' AND tsa.assigned_to_id = $1) OR tsa.assigned_to_type = 'all')
-         AND tsa.test_series_id = $2
-       UNION
-       SELECT 1 FROM test_packages tp
-       JOIN test_series ts ON LOWER(TRIM(ts.title)) = LOWER(TRIM(tp.package_name))
-       JOIN test_series_assignments tsa ON tsa.test_series_id = ts.id
-       WHERE ((tsa.assigned_to_type = 'institution' AND tsa.assigned_to_id = $1) OR tsa.assigned_to_type = 'all')
-         AND tp.id = $2
+         AND tst.test_id = $4
        UNION
        SELECT 1 FROM test_series_assessments tsa
        JOIN test_series_assignments tsa_assign ON tsa_assign.test_series_id = tsa.test_series_id
        WHERE ((tsa_assign.assigned_to_type = 'institution' AND tsa_assign.assigned_to_id = $1) OR tsa_assign.assigned_to_type = 'all')
-         AND tsa.assessment_id = $2
+         AND tsa.assessment_id = $4
        UNION
        SELECT 1 FROM test_assignments ta
-       WHERE ta.test_id = $2 AND (
+       WHERE ta.test_id = $4 AND (
          (ta.assigned_to_type = 'institution' AND ta.assigned_to_id = $1) OR ta.assigned_to_type = 'all'
        )`,
-      [instId, testIdNum]
+      [instId, authPkgParam || -1, authSeriesParam || -1, authTestParam]
     ).catch(() => ({ rowCount: 0 }));
 
     if (isAuthorized.rowCount === 0) {
@@ -837,7 +945,6 @@ export const assignTestSeries = asyncHandler(async (req, res) => {
   }
 
   // Determine list of test IDs to assign (handles single test, explicit tests from payload, or full package/series)
-  const isPackage = req.body.is_package === true || req.body.type === 'package';
   const explicitTestIds = Array.isArray(req.body.test_ids)
     ? req.body.test_ids.map(Number).filter((n) => !isNaN(n) && n > 0)
     : [];
@@ -845,76 +952,79 @@ export const assignTestSeries = asyncHandler(async (req, res) => {
   let testIdsToAssign = [];
   if (explicitTestIds.length > 0) {
     testIdsToAssign = explicitTestIds;
-  } else if (!isNaN(testIdNum) && testIdNum > 0) {
-    if (!isPackage) {
-      // Check if this ID is strictly a standalone test (not a test series or test package)
-      const isSeriesOrPackage = await query(
-        `SELECT 1 FROM test_series WHERE id = $1
+  } else if (isPackage) {
+    const linkedTests = await query(
+      `SELECT DISTINCT item.id FROM (
+         SELECT t.id FROM tests t
+         JOIN package_tests pt ON pt.test_id = t.id
+         WHERE $1::int IS NOT NULL AND pt.package_id = $1
+
          UNION
-         SELECT 1 FROM test_packages WHERE id = $1`,
-        [testIdNum]
-      ).catch(() => ({ rowCount: 0 }));
 
-      if (isSeriesOrPackage.rowCount === 0) {
-        const singleTest = await query(
-          'SELECT id FROM tests WHERE id = $1 AND COALESCE(is_deleted, FALSE) = FALSE UNION SELECT id FROM assessments WHERE id = $1',
-          [testIdNum]
-        );
-        if (singleTest.rowCount > 0) {
-          testIdsToAssign = [testIdNum];
-        }
-      }
-    }
+         SELECT t.id FROM tests t
+         JOIN test_series_tests tst ON tst.test_id = t.id
+         WHERE $2::int IS NOT NULL AND tst.series_id = $2
 
-    if (testIdsToAssign.length === 0) {
-      const linkedTests = await query(
-        `SELECT DISTINCT item.id FROM (
-           SELECT t.id FROM tests t
-           LEFT JOIN package_tests pt ON pt.test_id = t.id
-           LEFT JOIN test_series_tests tst ON tst.test_id = t.id
-           LEFT JOIN test_series_assessments tsa ON tsa.assessment_id = t.id
-           WHERE pt.package_id = $1
-              OR tst.series_id = $1
-              OR tsa.test_series_id = $1
+         UNION
 
-           UNION
-
-           SELECT a.id FROM assessments a
-           JOIN test_series_assessments tsa ON tsa.assessment_id = a.id
-           WHERE tsa.test_series_id = $1
-         ) item`,
-        [testIdNum]
-      );
-      if (linkedTests.rowCount > 0) {
-        testIdsToAssign = linkedTests.rows.map((r) => r.id);
-      } else {
-        // Only assign testIdNum directly if it actually exists in tests table
-        const existsAsTest = await query(
-          'SELECT id FROM tests WHERE id = $1 AND COALESCE(is_deleted, FALSE) = FALSE',
-          [testIdNum]
-        ).catch(() => ({ rowCount: 0 }));
-        if (existsAsTest.rowCount > 0) {
-          testIdsToAssign = [testIdNum];
-        }
-      }
+         SELECT a.id FROM assessments a
+         JOIN test_series_assessments tsa ON tsa.assessment_id = a.id
+         WHERE $2::int IS NOT NULL AND tsa.test_series_id = $2
+       ) item`,
+      [resolvedPackageId, resolvedSeriesId]
+    );
+    testIdsToAssign = linkedTests.rows.map((r) => r.id);
+  } else if (!isNaN(testIdNum) && testIdNum > 0) {
+    const singleTest = await query(
+      'SELECT id FROM tests WHERE id = $1 AND COALESCE(is_deleted, FALSE) = FALSE UNION SELECT id FROM assessments WHERE id = $1',
+      [testIdNum]
+    );
+    if (singleTest.rowCount > 0) {
+      testIdsToAssign = [testIdNum];
     }
   }
 
-  // Also assign test series reference if assigning a series
-  const seriesLookup = await query(
-    `SELECT id FROM test_series WHERE id = $1
-     UNION
-     SELECT ts.id FROM test_series ts
-     JOIN test_packages tp ON LOWER(TRIM(ts.title)) = LOWER(TRIM(tp.package_name))
-     WHERE tp.id = $1
-     UNION
-     SELECT tst.series_id AS id FROM test_series_tests tst WHERE tst.test_id = $1
-     LIMIT 1`,
-    [testIdNum]
-  ).catch(() => ({ rows: [] }));
-  const resolvedSeriesId = seriesLookup.rows[0]?.id;
+  // Record assignment on the exact resolved test_series (for package assignments only)
+  if (isPackage && resolvedSeriesId) {
+    // Self-heal any prior package_id === wrong_series_id collision on this target
+    if (resolvedPackageId && resolvedPackageId !== resolvedSeriesId) {
+      await query(
+        `DELETE FROM test_series_assignments tsa
+         WHERE tsa.test_series_id = $1
+           AND tsa.assigned_to_type = $2
+           AND (tsa.assigned_to_id = $3 OR ($3::int IS NULL AND tsa.assigned_to_id IS NULL))
+           AND NOT EXISTS (
+             SELECT 1 FROM test_series ts
+             JOIN test_packages tp ON LOWER(TRIM(tp.package_name)) = LOWER(TRIM(ts.title))
+             JOIN institution_packages ip ON ip.package_id = tp.id
+             WHERE ts.id = $1 AND ip.institution_id = $4 AND COALESCE(ip.is_active, TRUE) = TRUE
+           )
+           AND NOT EXISTS (
+             SELECT 1 FROM test_series_assignments tsa_inst
+             WHERE tsa_inst.test_series_id = $1
+               AND ((tsa_inst.assigned_to_type = 'institution' AND tsa_inst.assigned_to_id = $4) OR tsa_inst.assigned_to_type = 'all')
+           )`,
+        [resolvedPackageId, assign_to, assignedTargetId, instId]
+      ).catch(() => {});
 
-  if (resolvedSeriesId) {
+      await query(
+        `DELETE FROM student_enrollments se
+         USING users u
+         WHERE se.user_id = u.id
+           AND u.institution_id = $1
+           AND se.test_series_id = $2
+           AND se.payment_id IS NULL
+           AND se.assignment_type IN ('admin_batch', 'admin_institution', 'institution_batch', 'institution_institution', 'institution_student')
+           AND NOT EXISTS (
+             SELECT 1 FROM test_series ts
+             JOIN test_packages tp ON LOWER(TRIM(tp.package_name)) = LOWER(TRIM(ts.title))
+             JOIN institution_packages ip ON ip.package_id = tp.id
+             WHERE ts.id = $2 AND ip.institution_id = $1 AND COALESCE(ip.is_active, TRUE) = TRUE
+           )`,
+        [instId, resolvedPackageId]
+      ).catch(() => {});
+    }
+
     const existingSeriesAssign = await query(
       `SELECT id FROM test_series_assignments WHERE test_series_id = $1 AND assigned_to_type = $2 AND (assigned_to_id = $3 OR ($3::int IS NULL AND assigned_to_id IS NULL))`,
       [resolvedSeriesId, assign_to, assignedTargetId]
@@ -965,23 +1075,21 @@ export const assignTestSeries = asyncHandler(async (req, res) => {
   }
 
   // Fetch test or package name for clear notification title
-  let testName = 'Test Series';
-  if (!isNaN(testIdNum) && testIdNum > 0) {
-    const tRes = await query(
-      `SELECT title AS name FROM test_series WHERE id = $1
-       UNION
-       SELECT package_name AS name FROM test_packages WHERE id = $1
-       UNION
-       SELECT test_name AS name FROM tests WHERE id = $1
-       LIMIT 1`,
-      [testIdNum]
-    ).catch(() => ({ rows: [] }));
-    if (tRes.rowCount > 0 && tRes.rows[0].name) {
-      testName = tRes.rows[0].name;
+  let testName = bodyTitle || 'Test Series';
+  if (!bodyTitle && (resolvedSeriesId || resolvedPackageId || (!isNaN(testIdNum) && testIdNum > 0))) {
+    if (resolvedSeriesId) {
+      const sRes = await query(`SELECT title AS name FROM test_series WHERE id = $1 LIMIT 1`, [resolvedSeriesId]).catch(() => ({ rows: [] }));
+      if (sRes.rows[0]?.name) testName = sRes.rows[0].name;
+    } else if (resolvedPackageId) {
+      const pRes = await query(`SELECT package_name AS name FROM test_packages WHERE id = $1 LIMIT 1`, [resolvedPackageId]).catch(() => ({ rows: [] }));
+      if (pRes.rows[0]?.name) testName = pRes.rows[0].name;
+    } else if (!isNaN(testIdNum) && testIdNum > 0) {
+      const tRes = await query(`SELECT COALESCE(test_name, title) AS name FROM tests WHERE id = $1 LIMIT 1`, [testIdNum]).catch(() => ({ rows: [] }));
+      if (tRes.rows[0]?.name) testName = tRes.rows[0].name;
     }
   }
 
-  // Send candidate notifications
+  // Send candidate notifications & immediately enroll targets for package assignments
   const displayTestCount = validTestsToAssign.length > 0 ? validTestsToAssign.length : (testIdsToAssign.length > 0 ? testIdsToAssign.length : 1);
   const notificationTitle = `New Test Series Unlocked: ${testName}`;
   const notificationBody = `Your institution has assigned "${testName}" (${displayTestCount} CBT tests) to your candidate portal. Go to Assessments to start!`;
@@ -1003,6 +1111,14 @@ export const assignTestSeries = asyncHandler(async (req, res) => {
   }
 
   for (const sid of targetStudentIds) {
+    if (isPackage && resolvedSeriesId) {
+      await query(
+        `INSERT INTO student_enrollments (user_id, test_series_id, status, purchased_at, expires_at, assignment_type)
+         VALUES ($1, $2, 'active', NOW(), NOW() + INTERVAL '365 days', $3)
+         ON CONFLICT (user_id, test_series_id) DO UPDATE SET status = 'active'`,
+        [sid, resolvedSeriesId, `institution_${assign_to}`]
+      ).catch(() => {});
+    }
     await query(
       `INSERT INTO notifications (user_id, title, body, type)
        VALUES ($1, $2, $3, 'test_assigned')`,

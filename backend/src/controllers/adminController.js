@@ -737,6 +737,7 @@ async function ensureInstitutionQbColumns() {
   await query(`
     ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_access BOOLEAN DEFAULT FALSE;
     ALTER TABLE institutions ADD COLUMN IF NOT EXISTS question_bank_exams JSONB DEFAULT '["NEET","JEE"]'::jsonb;
+    ALTER TABLE institutions ADD COLUMN IF NOT EXISTS login_hero_image_url TEXT;
   `).catch(() => {});
 }
 
@@ -751,6 +752,7 @@ export const getInstitutions = asyncHandler(async (_req, res) => {
        i.tagline,
        i.logo_badge AS "logoBadge",
        i.logo_url AS "logoUrl",
+       COALESCE(i.login_hero_image_url, '') AS "loginHeroImageUrl",
        i.accent_color AS "accentColor",
        COALESCE(i.total_licenses, 100)::int AS "totalLicenses",
        COALESCE(i.gstin, '') AS "gstin",
@@ -797,7 +799,7 @@ export const getInstitutions = asyncHandler(async (_req, res) => {
 });
 
 export const createInstitution = asyncHandler(async (req, res) => {
-  const { name, schoolId, email, password, tagline, logoBadge, logoUrl, accentColor, totalLicenses, gstin, customPrice, paymentStatus, leadId, questionBankAccess, questionBankExams } = req.body;
+  const { name, schoolId, email, password, tagline, logoBadge, logoUrl, loginHeroImageUrl, accentColor, totalLicenses, gstin, customPrice, paymentStatus, leadId, questionBankAccess, questionBankExams } = req.body;
 
   if (!name || !schoolId || !email || !password) {
     throw ApiError.badRequest('School Name, School ID, Email, and Password are required.');
@@ -811,15 +813,16 @@ export const createInstitution = asyncHandler(async (req, res) => {
   const pwHash = await hashPassword(password);
   const badge = logoBadge || name.substring(0, 3).toUpperCase();
   const uploadedLogoUrl = logoUrl ? await processAndUploadImage(logoUrl, 'edvedum/institutions') : '';
+  const uploadedHeroUrl = loginHeroImageUrl ? await processAndUploadImage(loginHeroImageUrl, 'edvedum/institutions') : '';
   const qbAccess = Boolean(questionBankAccess);
   const qbExams = normalizeQbExams(questionBankExams);
 
   await ensureInstitutionQbColumns();
 
   const insertRes = await query(
-    `INSERT INTO institutions (code, name, email, password_hash, raw_password, tagline, logo_badge, logo_url, accent_color, total_licenses, gstin, custom_price, payment_status, question_bank_access, question_bank_exams)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15::jsonb)
-     RETURNING id, code AS "schoolId", name, email, raw_password AS "password", tagline, logo_badge AS "logoBadge", logo_url AS "logoUrl", accent_color AS "accentColor", total_licenses AS "totalLicenses", gstin, custom_price AS "customPrice", payment_status AS "paymentStatus", COALESCE(question_bank_access, FALSE) AS "questionBankAccess", COALESCE(question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams", created_at AS "createdAt"`,
+    `INSERT INTO institutions (code, name, email, password_hash, raw_password, tagline, logo_badge, logo_url, login_hero_image_url, accent_color, total_licenses, gstin, custom_price, payment_status, question_bank_access, question_bank_exams)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::jsonb)
+     RETURNING id, code AS "schoolId", name, email, raw_password AS "password", tagline, logo_badge AS "logoBadge", logo_url AS "logoUrl", COALESCE(login_hero_image_url, '') AS "loginHeroImageUrl", accent_color AS "accentColor", total_licenses AS "totalLicenses", gstin, custom_price AS "customPrice", payment_status AS "paymentStatus", COALESCE(question_bank_access, FALSE) AS "questionBankAccess", COALESCE(question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams", created_at AS "createdAt"`,
     [
       schoolId.toUpperCase(),
       name,
@@ -829,6 +832,7 @@ export const createInstitution = asyncHandler(async (req, res) => {
       tagline || 'Premier Educational Institution',
       badge,
       uploadedLogoUrl,
+      uploadedHeroUrl,
       accentColor || '#2563eb',
       Number(totalLicenses) || 200,
       gstin ? gstin.trim().toUpperCase() : '',
@@ -870,7 +874,7 @@ export const createInstitution = asyncHandler(async (req, res) => {
 
 export const updateInstitution = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { name, schoolId, email, password, tagline, logoBadge, logoUrl, accentColor, totalLicenses, gstin, customPrice, paymentStatus, questionBankAccess, questionBankExams } = req.body;
+  const { name, schoolId, email, password, tagline, logoBadge, logoUrl, loginHeroImageUrl, accentColor, totalLicenses, gstin, customPrice, paymentStatus, questionBankAccess, questionBankExams } = req.body;
 
   await ensureInstitutionQbColumns();
 
@@ -893,6 +897,11 @@ export const updateInstitution = asyncHandler(async (req, res) => {
     finalLogoUrl = await processAndUploadImage(logoUrl, `edvedum/institutions/${id}`);
   }
 
+  let finalLoginHeroUrl = loginHeroImageUrl;
+  if (loginHeroImageUrl && typeof loginHeroImageUrl === 'string' && loginHeroImageUrl.startsWith('data:image/')) {
+    finalLoginHeroUrl = await processAndUploadImage(loginHeroImageUrl, `edvedum/institutions/${id}`);
+  }
+
   const nextQbAccess = questionBankAccess !== undefined ? Boolean(questionBankAccess) : Boolean(existing.question_bank_access);
   const nextQbExams = questionBankExams !== undefined ? normalizeQbExams(questionBankExams) : null;
 
@@ -906,15 +915,16 @@ export const updateInstitution = asyncHandler(async (req, res) => {
          tagline = COALESCE($6, tagline),
          logo_badge = COALESCE($7, logo_badge),
          logo_url = COALESCE($8, logo_url),
-         accent_color = COALESCE($9, accent_color),
-         total_licenses = COALESCE($10, total_licenses),
-         gstin = COALESCE($11, gstin),
-         custom_price = COALESCE($12, custom_price),
-         payment_status = COALESCE($13, payment_status),
-         question_bank_access = $14,
-         question_bank_exams = COALESCE($15::jsonb, question_bank_exams)
-     WHERE id = $16
-     RETURNING id, code AS "schoolId", name, email, raw_password AS "password", tagline, logo_badge AS "logoBadge", logo_url AS "logoUrl", accent_color AS "accentColor", total_licenses AS "totalLicenses", gstin, custom_price AS "customPrice", payment_status AS "paymentStatus", COALESCE(question_bank_access, FALSE) AS "questionBankAccess", COALESCE(question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams"`,
+         login_hero_image_url = COALESCE($9, login_hero_image_url),
+         accent_color = COALESCE($10, accent_color),
+         total_licenses = COALESCE($11, total_licenses),
+         gstin = COALESCE($12, gstin),
+         custom_price = COALESCE($13, custom_price),
+         payment_status = COALESCE($14, payment_status),
+         question_bank_access = $15,
+         question_bank_exams = COALESCE($16::jsonb, question_bank_exams)
+     WHERE id = $17
+     RETURNING id, code AS "schoolId", name, email, raw_password AS "password", tagline, logo_badge AS "logoBadge", logo_url AS "logoUrl", COALESCE(login_hero_image_url, '') AS "loginHeroImageUrl", accent_color AS "accentColor", total_licenses AS "totalLicenses", gstin, custom_price AS "customPrice", payment_status AS "paymentStatus", COALESCE(question_bank_access, FALSE) AS "questionBankAccess", COALESCE(question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams"`,
     [
       name,
       schoolId ? schoolId.toUpperCase() : null,
@@ -923,7 +933,8 @@ export const updateInstitution = asyncHandler(async (req, res) => {
       rawPw,
       tagline,
       logoBadge,
-      finalLogoUrl,
+      finalLogoUrl !== undefined ? finalLogoUrl : null,
+      finalLoginHeroUrl !== undefined ? finalLoginHeroUrl : null,
       accentColor,
       totalLicenses ? Number(totalLicenses) : null,
       gstin !== undefined ? gstin.trim().toUpperCase() : null,
@@ -1237,6 +1248,42 @@ export const assignInstitutionPackage = asyncHandler(async (req, res) => {
 export const removeInstitutionPackage = asyncHandler(async (req, res) => {
   const { id, packageId } = req.params;
   await query('DELETE FROM institution_packages WHERE institution_id = $1 AND package_id = $2', [id, packageId]);
+
+  // Clean up corresponding institutional/batch series assignments and non-paid enrollments
+  const seriesRes = await query(
+    `SELECT ts.id AS series_id
+     FROM test_packages tp
+     JOIN test_series ts ON LOWER(TRIM(ts.title)) = LOWER(TRIM(tp.package_name))
+     WHERE tp.id = $1
+     LIMIT 1`,
+    [packageId]
+  ).catch(() => ({ rows: [] }));
+
+  const matchedSeriesId = seriesRes.rows[0]?.series_id;
+  if (matchedSeriesId) {
+    await query(
+      `DELETE FROM test_series_assignments
+       WHERE test_series_id = $1
+         AND (
+           (assigned_to_type = 'institution' AND assigned_to_id = $2)
+           OR (assigned_to_type = 'batch' AND assigned_to_id IN (SELECT id FROM batches WHERE institution_id = $2))
+           OR (assigned_to_type IN ('student', 'individual') AND assigned_to_id IN (SELECT id FROM users WHERE institution_id = $2))
+         )`,
+      [matchedSeriesId, id]
+    ).catch(() => {});
+
+    await query(
+      `DELETE FROM student_enrollments se
+       USING users u
+       WHERE se.user_id = u.id
+         AND u.institution_id = $1
+         AND se.test_series_id = $2
+         AND se.payment_id IS NULL
+         AND se.assignment_type IN ('admin_institution', 'admin_batch', 'institution_institution', 'institution_batch', 'institution_student')`,
+      [id, matchedSeriesId]
+    ).catch(() => {});
+  }
+
   res.json({ success: true, message: 'Package association removed successfully.' });
 });
 

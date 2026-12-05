@@ -16,6 +16,8 @@ import {
   ExternalLink,
   Check,
   X,
+  User,
+  Lock,
 } from 'lucide-react';
 import AuthShell from '../../components/AuthShell.jsx';
 import SelectInstituteModal from '../../components/public/SelectInstituteModal.jsx';
@@ -545,32 +547,6 @@ export default function StudentLogin() {
       subtitle={pageSubtitle}
       institution={activeInstitution}
     >
-      {/* INSTITUTION DEDICATED BADGE & BANNER (when institution is active) */}
-      {institution && (
-        <div className="mb-5 rounded-2xl border border-white/10 bg-gradient-to-r from-slate-900/90 via-[#0b1530] to-slate-900/90 p-3.5 shadow-lg flex items-center justify-between gap-3">
-          <div className="text-left leading-tight">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-white">{institution.name}</span>
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                VERIFIED
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-400 mt-0.5 font-mono">
-              Code: <strong className="text-slate-200">{institution.code}</strong> {institution.city ? `· ${institution.city}` : ''}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsInstituteModalOpen(true)}
-            className="text-[11px] font-semibold text-slate-400 hover:text-cyan-300 transition-colors shrink-0 underline cursor-pointer"
-            title="Switch to another institute"
-          >
-            Switch Institute
-          </button>
-        </div>
-      )}
-
       {/* Login Mode Switcher - shown ONLY for Direct Students. Institute students login directly with Roll No & Password */}
       {!institution && (
         <div className="grid grid-cols-3 p-1 bg-[#050a18]/80 border border-[#1e293b] rounded-2xl mb-6 gap-1">
@@ -621,84 +597,147 @@ export default function StudentLogin() {
 
       {/* MODE 1: ID & PASSWORD LOGIN (For institution students, this is the only form) */}
       {(institution || loginMode === 'id_password') && (
-        <form onSubmit={handleIdPasswordSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-              {institution ? 'Roll No / Enrollment ID *' : 'Student ID *'}
-            </label>
-            <input
-              className="w-full rounded-xl border border-[#2A354A] bg-[#070c18] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-[#00F0FF] focus:outline-none font-mono uppercase transition-colors"
-              type="text"
-              required
-              placeholder={institution ? `e.g. ${institution.code}-001 or 001` : 'e.g. EDV26-10023'}
-              value={studentIdentifier}
-              onChange={(e) => {
-                setStudentIdentifier(e.target.value.toUpperCase());
-                if (error) setError('');
-              }}
-            />
-            <p className="mt-1 text-[11px] text-slate-400">
-              {institution
-                ? `Enter your official Roll Number or Enrollment ID registered with ${institution.name}.`
-                : 'Enter the unique Student ID provided by your institute administrator or sent to your email.'}
-            </p>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Password *
-              </label>
-              <Link to="/forgot-password" className="text-[11px] text-[#00F0FF] hover:underline">
-                Forgot password?
-              </Link>
-            </div>
-            <div className="relative">
-              <input
-                className="w-full rounded-xl border border-[#2A354A] bg-[#070c18] px-4 py-2.5 pr-10 text-sm text-slate-100 placeholder:text-slate-500 focus:border-[#00F0FF] focus:outline-none transition-colors"
-                type={showPassword ? 'text' : 'password'}
-                required
-                placeholder="Enter your password"
-                value={studentPassword}
-                onChange={(e) => {
-                  setStudentPassword(e.target.value);
-                  if (error) setError('');
-                }}
-              />
-              <button
-                type="button"
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-200 cursor-pointer"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-
+        <form onSubmit={handleIdPasswordSubmit} className={institution ? 'space-y-3' : 'space-y-4'}>
           {institution ? (
-            <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-3 text-xs text-blue-300 flex items-start gap-2">
-              <span className="text-sm">🛡️</span>
-              <span>
-                Authorized assessment session for <strong>{institution.name}</strong> students. Your institute code is applied automatically.
-              </span>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-3 text-xs text-blue-300 flex items-start gap-2">
-              <span className="text-sm">💡</span>
-              <span>
-                Don't have your Student ID or password? Check your registered email inbox or ask your administrator to email your credentials.
-              </span>
-            </div>
-          )}
+            <>
+              <div>
+                <label className="block text-xs sm:text-sm font-medium text-slate-200 mb-1">
+                  Roll No. / Enrollment ID
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-300/80">
+                    <User className="h-4 w-4" />
+                  </span>
+                  <input
+                    className="w-full rounded-xl border border-white/20 bg-white/[0.03] focus:bg-white/[0.06] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-300/60 focus:border-sky-400 focus:outline-none uppercase transition-colors backdrop-blur-sm"
+                    type="text"
+                    required
+                    aria-label="Roll No. / Enrollment ID"
+                    placeholder={`e.g. ${institution.code}-001`}
+                    value={studentIdentifier}
+                    onChange={(e) => {
+                      setStudentIdentifier(e.target.value.toUpperCase());
+                      if (error) setError('');
+                    }}
+                  />
+                </div>
+              </div>
 
-          <button
-            type="submit"
-            disabled={loading || !studentIdentifier.trim() || !studentPassword}
-            className="w-full rounded-xl bg-gradient-to-r from-[#0D6EFD] via-[#2563eb] to-[#00F0FF] py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition hover:scale-[1.01] active:scale-[0.99] cursor-pointer disabled:opacity-50 mt-2"
-          >
-            {loading ? 'Authenticating…' : institution ? `Sign In to ${institution.name} →` : 'Log In with Student ID →'}
-          </button>
+              <div>
+                <label className="block text-xs sm:text-sm font-medium text-slate-200 mb-1">
+                  Password
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-300/80">
+                    <Lock className="h-4 w-4" />
+                  </span>
+                  <input
+                    className="w-full rounded-xl border border-white/20 bg-white/[0.03] focus:bg-white/[0.06] pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-300/60 focus:border-sky-400 focus:outline-none transition-colors backdrop-blur-sm"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    aria-label="Password"
+                    placeholder="Enter password"
+                    value={studentPassword}
+                    onChange={(e) => {
+                      setStudentPassword(e.target.value);
+                      if (error) setError('');
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-200 cursor-pointer"
+                    onClick={() => setShowPassword(!showPassword)}
+                    tabIndex={-1}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                <div className="mt-1.5 flex justify-end">
+                  <Link to="/forgot-password" className="text-xs font-medium text-sky-400 hover:text-sky-300 underline underline-offset-2">
+                    Forgot password?
+                  </Link>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading || !studentIdentifier.trim() || !studentPassword}
+                className="w-full rounded-xl bg-gradient-to-r from-[#2563eb] via-[#0ea5e9] to-[#0284c7] py-3 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(14,165,233,0.35)] transition hover:brightness-110 active:scale-[0.99] cursor-pointer disabled:opacity-50"
+              >
+                {loading ? 'Signing in…' : `Sign in to ${institution.name}`}
+              </button>
+            </>
+          ) : (
+            <>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Student ID *
+                </label>
+                <input
+                  className="w-full rounded-xl border border-[#2A354A] bg-[#070c18] px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-[#00F0FF] focus:outline-none font-mono uppercase transition-colors"
+                  type="text"
+                  required
+                  placeholder="e.g. EDV26-10023"
+                  value={studentIdentifier}
+                  onChange={(e) => {
+                    setStudentIdentifier(e.target.value.toUpperCase());
+                    if (error) setError('');
+                  }}
+                />
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Enter the unique Student ID provided by your institute administrator or sent to your email.
+                </p>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                    Password *
+                  </label>
+                  <Link to="/forgot-password" className="text-[11px] text-[#00F0FF] hover:underline">
+                    Forgot password?
+                  </Link>
+                </div>
+                <div className="relative">
+                  <input
+                    className="w-full rounded-xl border border-[#2A354A] bg-[#070c18] px-4 py-2.5 pr-10 text-sm text-slate-100 placeholder:text-slate-500 focus:border-[#00F0FF] focus:outline-none transition-colors"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Enter your password"
+                    value={studentPassword}
+                    onChange={(e) => {
+                      setStudentPassword(e.target.value);
+                      if (error) setError('');
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-200 cursor-pointer"
+                    onClick={() => setShowPassword(!showPassword)}
+                    tabIndex={-1}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-3 text-xs text-blue-300 flex items-start gap-2">
+                <span className="text-sm">💡</span>
+                <span>
+                  Don't have your Student ID or password? Check your registered email inbox or ask your administrator to email your credentials.
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading || !studentIdentifier.trim() || !studentPassword}
+                className="w-full rounded-xl bg-gradient-to-r from-[#0D6EFD] via-[#2563eb] to-[#00F0FF] py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition hover:scale-[1.01] active:scale-[0.99] cursor-pointer disabled:opacity-50 mt-2"
+              >
+                {loading ? 'Authenticating…' : 'Log In with Student ID →'}
+              </button>
+            </>
+          )}
         </form>
       )}
 
@@ -1333,25 +1372,20 @@ export default function StudentLogin() {
       )}
 
       {/* FOOTER & LINKS */}
-      <div className="mt-6 space-y-3 border-t border-[#2A354A]/60 pt-4 text-center">
+      <div className={`border-t text-center ${institution ? 'mt-4 pt-3.5 border-white/10 space-y-1.5' : 'mt-6 pt-4 border-[#2A354A]/60 space-y-3'}`}>
         {institution ? (
           <>
             <p className="text-xs text-slate-300">
-              Need help accessing your <strong>{institution.name}</strong> account?{' '}
-              <span className="text-slate-400 block sm:inline mt-0.5">Please contact your institute teacher or center administrator.</span>
+              Need help? Contact your institute administrator.
             </p>
-            <div className="pt-1 flex items-center justify-center gap-4 text-xs">
+            <div>
               <button
                 type="button"
                 onClick={() => setIsInstituteModalOpen(true)}
-                className="font-semibold text-indigo-400 hover:text-indigo-300 hover:underline cursor-pointer"
+                className="text-xs font-medium text-sky-400 hover:text-sky-300 underline underline-offset-4 cursor-pointer"
               >
-                Switch Institute
+                Switch institute
               </button>
-              <span className="text-slate-600">•</span>
-              <Link to="/student-login" className="font-semibold text-[#00F0FF] hover:underline flex items-center gap-1">
-                <span>Direct Student Login →</span>
-              </Link>
             </div>
           </>
         ) : (
