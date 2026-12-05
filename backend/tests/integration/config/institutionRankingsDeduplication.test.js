@@ -72,6 +72,7 @@ describe('Institution Rankings Deduplication & Aggregation', () => {
     expect(capturedSql).toContain('WITH unified_attempts AS');
     expect(capturedSql).toContain('DENSE_RANK() OVER (ORDER BY percentage DESC, score DESC, submitted_at ASC)');
     expect(capturedSql).not.toMatch(/PARTITION BY COALESCE\(ta\.test_id/);
+    expect(capturedSql).not.toMatch(/\ba\.total_marks\b/);
     expect(data.rankings).toHaveLength(3);
     expect(data.evaluated_tests).toHaveLength(2);
     expect(data.summary.ranked_cohort).toBe(3);

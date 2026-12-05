@@ -1971,10 +1971,10 @@ export const getInstitutionRankings = asyncHandler(async (req, res) => {
         COALESCE(t.test_name, t.title, 'CBT Assessment') AS test_title,
         ta.student_id,
         COALESCE(ta.score, 0)::numeric(10,2) AS marks_obtained,
-        COALESCE(NULLIF(ta.max_marks, 0), 720)::numeric(10,2) AS total_marks,
+        COALESCE(NULLIF(ta.max_marks, 0), NULLIF(t.max_marks, 0), 720)::numeric(10,2) AS total_marks,
         COALESCE(
           ta.percentage,
-          ROUND((COALESCE(ta.score, 0)::numeric / NULLIF(COALESCE(NULLIF(ta.max_marks, 0), 720), 0)) * 100, 2)
+          ROUND((COALESCE(ta.score, 0)::numeric / NULLIF(COALESCE(NULLIF(ta.max_marks, 0), NULLIF(t.max_marks, 0), 720), 0)) * 100, 2)
         )::numeric(5,2) AS percentage,
         ta.percentile::numeric AS raw_percentile,
         ta.all_india_rank::int AS raw_air,
@@ -1991,10 +1991,10 @@ export const getInstitutionRankings = asyncHandler(async (req, res) => {
         COALESCE(a.title, 'CBT Assessment') AS test_title,
         at.candidate_id AS student_id,
         COALESCE(s.marks_obtained, 0)::numeric(10,2) AS marks_obtained,
-        COALESCE(NULLIF(s.total_marks, 0), NULLIF(a.total_marks, 0), 200)::numeric(10,2) AS total_marks,
+        COALESCE(NULLIF(s.total_marks, 0), 200)::numeric(10,2) AS total_marks,
         COALESCE(
           s.percentage,
-          ROUND((COALESCE(s.marks_obtained, 0)::numeric / NULLIF(COALESCE(NULLIF(s.total_marks, 0), NULLIF(a.total_marks, 0), 200), 0)) * 100, 2)
+          ROUND((COALESCE(s.marks_obtained, 0)::numeric / NULLIF(COALESCE(NULLIF(s.total_marks, 0), 200), 0)) * 100, 2)
         )::numeric(5,2) AS percentage,
         s.percentile::numeric AS raw_percentile,
         NULL::int AS raw_air,
