@@ -629,6 +629,7 @@ export const sendCandidateCredentials = asyncHandler(async (req, res) => {
     const password_hash = await hashPassword(finalPassword);
     await query('UPDATE users SET password_hash = $1, raw_password = $2 WHERE id = $3', [password_hash, finalPassword, u.id]);
     await query('UPDATE student_profiles SET raw_password = $1 WHERE user_id = $2', [finalPassword, u.id]).catch(() => {});
+    await invalidateUserAuthCache(u.id).catch(() => {});
   }
 
   let emailSent = false;

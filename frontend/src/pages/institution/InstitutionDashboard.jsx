@@ -283,10 +283,15 @@ export default function InstitutionDashboard() {
 
   const handleUpdateStudent = async (studentId, data) => {
     try {
-      await institutionDashboardService.updateStudent(instId, studentId, data);
-      toast.success('Student record updated');
+      const res = await institutionDashboardService.updateStudent(instId, studentId, data);
       loadDashboardData();
+      return res;
     } catch (err) {
+      if (!isDronaDemoInstitution(profile, instId)) {
+        const msg = err?.response?.data?.message || err?.message || 'Failed to update student';
+        toast.error(msg);
+        throw new Error(msg);
+      }
       setStudents((prev) => prev.map((s) => (s.id === studentId ? { ...s, ...data } : s)));
       toast.success('Student record updated');
     }
@@ -366,21 +371,29 @@ export default function InstitutionDashboard() {
     }
   };
 
-  const handleRegenerateCredentials = async (studentId) => {
+  const handleRegenerateCredentials = async (studentId, customPassword = '') => {
+    const cleanCustom = String(customPassword || '').trim();
+    const payload = cleanCustom ? { password: cleanCustom } : {};
     try {
-      const res = await institutionDashboardService.regenerateCredentials(instId, studentId);
+      const res = await institutionDashboardService.regenerateCredentials(instId, studentId, payload);
       const credData = {
         name: res.name || 'Student',
         email: res.email || '',
         roll_number: res.roll_number || 'N/A',
-        password: res.new_password || res.temp_password || '********',
+        password: res.new_password || res.temp_password || cleanCustom || '********',
       };
       setGeneratedCredsModal(credData);
-      toast.success(`Password regenerated for ${credData.name}`);
+      toast.success(cleanCustom ? `Password updated for ${credData.name}` : `Password regenerated for ${credData.name}`);
+      loadDashboardData();
       return res;
     } catch (err) {
+      if (!isDronaDemoInstitution(profile, instId)) {
+        const msg = err?.response?.data?.message || err?.message || 'Failed to update credentials';
+        toast.error(msg);
+        throw new Error(msg);
+      }
       const targetSt = students.find((s) => s.id === studentId);
-      const tempPass = `Drona@${Math.floor(1000 + Math.random() * 9000)}`;
+      const tempPass = cleanCustom || `Drona@${Math.floor(1000 + Math.random() * 9000)}`;
       const credData = {
         name: targetSt?.name || 'Student',
         email: targetSt?.email || '',
@@ -388,7 +401,7 @@ export default function InstitutionDashboard() {
         password: tempPass,
       };
       setGeneratedCredsModal(credData);
-      toast.success(`Password regenerated for ${credData.name}`);
+      toast.success(`Password updated for ${credData.name}`);
     }
   };
 

@@ -609,7 +609,7 @@ export default function StudentLogin() {
                     <User className="h-4 w-4" />
                   </span>
                   <input
-                    className="w-full rounded-xl border border-white/20 bg-white/[0.03] focus:bg-white/[0.06] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-300/60 focus:border-sky-400 focus:outline-none uppercase transition-colors backdrop-blur-sm"
+                    className="w-full rounded-xl border border-white/20 bg-white/[0.03] focus:bg-white/[0.06] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-300/60 focus:border-sky-400 focus:outline-none uppercase transition-colors backdrop-blur-sm [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_rgba(12,30,68,0.95)] [&:-webkit-autofill]:[-webkit-text-fill-color:#ffffff]"
                     type="text"
                     required
                     aria-label="Roll No. / Enrollment ID"
@@ -632,7 +632,7 @@ export default function StudentLogin() {
                     <Lock className="h-4 w-4" />
                   </span>
                   <input
-                    className="w-full rounded-xl border border-white/20 bg-white/[0.03] focus:bg-white/[0.06] pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-300/60 focus:border-sky-400 focus:outline-none transition-colors backdrop-blur-sm"
+                    className="w-full rounded-xl border border-white/20 bg-white/[0.03] focus:bg-white/[0.06] pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-300/60 focus:border-sky-400 focus:outline-none transition-colors backdrop-blur-sm [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_rgba(12,30,68,0.95)] [&:-webkit-autofill]:[-webkit-text-fill-color:#ffffff]"
                     type={showPassword ? 'text' : 'password'}
                     required
                     aria-label="Password"

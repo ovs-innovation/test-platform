@@ -997,7 +997,7 @@ export const institutionDashboardService = {
   moveBatch: (instId, data) => api.post(`/institution/${instId}/students/move-batch`, data).then((r) => r.data),
 
   bulkUpload: (instId, rows) => api.post(`/institution/${instId}/students/bulk-upload`, { rows }).then((r) => r.data),
-  regenerateCredentials: (instId, studentId) => api.post(`/institution/${instId}/students/${studentId}/regenerate-credentials`).then((r) => r.data),
+  regenerateCredentials: (instId, studentId, data = {}) => api.post(`/institution/${instId}/students/${studentId}/regenerate-credentials`, data).then((r) => r.data),
 
   batches: (instId) => api.get(`/institution/${instId}/batches`).then((r) => r.data),
   createBatch: (instId, data) => api.post(`/institution/${instId}/batches`, data).then((r) => r.data),

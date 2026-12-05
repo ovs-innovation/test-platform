@@ -22,7 +22,10 @@ import {
   ChevronRight,
   Filter,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  EyeOff,
+  Copy,
+  Check
 } from 'lucide-react';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { CustomSelectDropdown } from '../../ui.jsx';
@@ -80,6 +83,21 @@ export default function StudentsTab({
   // Edit student modal state
   const [editingStudent, setEditingStudent] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+
+  // Manage credentials modal state (prevents accidental one-click password reset)
+  const [manageCredsStudent, setManageCredsStudent] = useState(null);
+  const [customCredsPassword, setCustomCredsPassword] = useState('');
+  const [showManagePass, setShowManagePass] = useState(false);
+  const [showInspectPass, setShowInspectPass] = useState(false);
+  const [updatingCreds, setUpdatingCreds] = useState(false);
+  const [copiedPass, setCopiedPass] = useState(false);
+
+  const openManageCredsModal = (student) => {
+    setManageCredsStudent(student);
+    setCustomCredsPassword('');
+    setShowManagePass(false);
+    setCopiedPass(false);
+  };
 
   const handleDelete = async (id) => {
     if (!id || deletingId === id) return;
@@ -488,11 +506,11 @@ export default function StudentsTab({
                     </button>
 
                     <button
-                      onClick={() => onRegenerateCredentials(student.id)}
+                      onClick={() => openManageCredsModal(student)}
                       className={`p-2 rounded-xl border transition ${
                         isDarkMode ? 'border-slate-800 text-cyan-400 hover:bg-cyan-500/10' : 'border-slate-200 text-cyan-700 hover:bg-cyan-50'
                       }`}
-                      title="Regenerate Password"
+                      title="Manage / Reset Password"
                     >
                       <Key className="h-3.5 w-3.5" />
                     </button>
@@ -688,13 +706,13 @@ export default function StudentsTab({
                             </button>
 
                             <button
-                              onClick={() => onRegenerateCredentials(student.id)}
+                              onClick={() => openManageCredsModal(student)}
                               className={`p-1.5 rounded-lg border transition cursor-pointer ${
                                 isDarkMode
                                   ? 'border-slate-800 text-cyan-400 hover:bg-cyan-500/10'
                                   : 'border-slate-200 text-cyan-700 hover:bg-cyan-50 hover:border-cyan-300 shadow-2xs'
                               }`}
-                              title="Regenerate Password"
+                              title="Manage / Reset Password"
                             >
                               <Key className="h-3.5 w-3.5" />
                             </button>
@@ -856,6 +874,53 @@ export default function StudentsTab({
                   <p className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{inspectStudent.average_score || 0}%</p>
                 </div>
               </div>
+
+              <div className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                <div>
+                  <span className={`text-[10px] uppercase font-extrabold block ${textSubtleClass}`}>Login Password</span>
+                  <p className={`font-mono font-bold mt-0.5 ${isDarkMode ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                    {inspectStudent.raw_password
+                      ? (showInspectPass ? inspectStudent.raw_password : '••••••••')
+                      : 'Not stored (use Manage Password to set)'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {inspectStudent.raw_password && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setShowInspectPass((p) => !p)}
+                        className={`p-1.5 rounded-lg border text-xs cursor-pointer ${isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-100'}`}
+                        title={showInspectPass ? 'Hide password' : 'Show password'}
+                      >
+                        {showInspectPass ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(inspectStudent.raw_password);
+                          toast.success('Password copied!');
+                        }}
+                        className={`p-1.5 rounded-lg border text-xs cursor-pointer ${isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-100'}`}
+                        title="Copy password"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = inspectStudent;
+                      setInspectStudent(null);
+                      openManageCredsModal(target);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 font-bold text-[11px] cursor-pointer"
+                  >
+                    Change
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="pt-2 flex justify-end">
@@ -946,6 +1011,132 @@ export default function StudentsTab({
           onSubmit={onEditStudent}
           isDarkMode={isDarkMode}
         />
+      )}
+
+      {/* MANAGE / RESET STUDENT PASSWORD MODAL */}
+      {manageCredsStudent && createPortal(
+        <div className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          <div className={`w-full max-w-md rounded-3xl border shadow-2xl p-6 space-y-5 my-auto ${
+            isDarkMode ? 'bg-[#0B1730] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+          }`}>
+            <div className={`flex items-center justify-between border-b pb-4 ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                  <Key className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className={`text-base font-extrabold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                    Student Login Password
+                  </h3>
+                  <p className={`text-xs ${textMutedClass}`}>{manageCredsStudent.name}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !updatingCreds && setManageCredsStudent(null)}
+                className={`p-1.5 rounded-xl transition cursor-pointer ${isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'}`}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className={`p-3.5 rounded-2xl border space-y-2 text-xs ${isDarkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex justify-between items-center">
+                <span className={textMutedClass}>Roll / Enrollment ID:</span>
+                <span className="font-mono font-bold text-cyan-500">{manageCredsStudent.roll_number || manageCredsStudent.rollNo || 'N/A'}</span>
+              </div>
+              <div className="flex justify-between items-center gap-2">
+                <span className={textMutedClass}>Current Password:</span>
+                {manageCredsStudent.raw_password ? (
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono font-bold text-emerald-500 select-all">
+                      {showManagePass ? manageCredsStudent.raw_password : '••••••••'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowManagePass((p) => !p)}
+                      className="p-1 rounded hover:bg-slate-800/60 text-slate-400 cursor-pointer"
+                      title={showManagePass ? 'Hide password' : 'Show password'}
+                    >
+                      {showManagePass ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(manageCredsStudent.raw_password);
+                        setCopiedPass(true);
+                        toast.success('Current password copied!');
+                        setTimeout(() => setCopiedPass(false), 2000);
+                      }}
+                      className="p-1 rounded hover:bg-slate-800/60 text-slate-400 cursor-pointer"
+                      title="Copy current password"
+                    >
+                      {copiedPass ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
+                ) : (
+                  <span className="text-slate-400 italic">Hidden / legacy account</span>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              <label className={`block font-bold ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>
+                Set New Password (optional)
+              </label>
+              <input
+                type="text"
+                value={customCredsPassword}
+                onChange={(e) => setCustomCredsPassword(e.target.value)}
+                placeholder="Enter exact password (min 6 chars)"
+                className={`w-full rounded-xl border px-3.5 py-2.5 text-xs focus:outline-none ${
+                  isDarkMode ? 'border-slate-700 bg-slate-900 text-white placeholder-slate-500 focus:border-cyan-400' : 'border-slate-300 bg-white text-slate-900 focus:border-blue-500'
+                }`}
+              />
+              <p className={`text-[11px] ${textMutedClass}`}>
+                Closing this box leaves the student's current password unchanged.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 pt-2">
+              <button
+                type="button"
+                disabled={updatingCreds || customCredsPassword.trim().length < 6}
+                onClick={async () => {
+                  setUpdatingCreds(true);
+                  try {
+                    await onRegenerateCredentials(manageCredsStudent.id, customCredsPassword.trim());
+                    setManageCredsStudent(null);
+                  } finally {
+                    setUpdatingCreds(false);
+                  }
+                }}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-xs font-bold text-white shadow-md disabled:opacity-45 cursor-pointer"
+              >
+                {updatingCreds ? 'Updating...' : 'Save Custom Password'}
+              </button>
+              <button
+                type="button"
+                disabled={updatingCreds}
+                onClick={async () => {
+                  setUpdatingCreds(true);
+                  try {
+                    await onRegenerateCredentials(manageCredsStudent.id);
+                    setManageCredsStudent(null);
+                  } finally {
+                    setUpdatingCreds(false);
+                  }
+                }}
+                className={`py-2.5 px-3.5 rounded-xl border text-xs font-bold cursor-pointer disabled:opacity-45 ${
+                  isDarkMode ? 'border-amber-500/30 text-amber-300 hover:bg-amber-500/10' : 'border-amber-300 text-amber-700 hover:bg-amber-50'
+                }`}
+              >
+                Reset Random
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
 
     </div>

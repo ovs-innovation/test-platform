@@ -22,6 +22,7 @@ import { studentLogin } from '../../../src/controllers/authController.js';
 import {
   regenerateStudentCredentials,
   bulkUploadStudents,
+  updateInstitutionStudent,
 } from '../../../src/controllers/institutionDashboardController.js';
 
 function invokeHandler(handler, req) {
@@ -117,7 +118,7 @@ describe('Institute Student Login & Credential Sync Regression Suite', () => {
     expect(payload.user.roll_number).toBe('SS-02');
   });
 
-  it('regenerateStudentCredentials keeps users.password_hash, users.raw_password, and student_profiles.raw_password in sync', async () => {
+  it('regenerateStudentCredentials keeps users.password_hash, users.raw_password, and student_profiles.raw_password in sync and accepts custom password', async () => {
     queryMock
       .mockResolvedValueOnce({
         rowCount: 1,
@@ -144,9 +145,24 @@ describe('Institute Student Login & Credential Sync Regression Suite', () => {
     );
     expect(profileUpdate).toBeDefined();
     expect(profileUpdate[1][0]).toBe(payload.new_password);
+
+    queryMock.mockReset();
+    queryMock
+      .mockResolvedValueOnce({
+        rowCount: 1,
+        rows: [{ id: 102, name: 'Navya', email: 'navya@ss.edu', roll_number: 'SS-02' }],
+      })
+      .mockResolvedValue({ rows: [], rowCount: 1 });
+
+    const { data: customPayload } = await invokeHandler(regenerateStudentCredentials, {
+      institution_id: 44,
+      params: { student_id: '102' },
+      body: { password: 'Navya@2027' },
+    });
+    expect(customPayload.new_password).toBe('Navya@2027');
   });
 
-  it('bulkUploadStudents updates users.password_hash and users.raw_password when re-importing an existing candidate', async () => {
+  it('bulkUploadStudents preserves existing candidate password when CSV omits password and honors CSV password when provided', async () => {
     queryMock.mockImplementation(async (sql) => {
       const s = String(sql).trim();
       if (/SELECT total_licenses, name FROM institutions/i.test(s)) {
@@ -164,7 +180,7 @@ describe('Institute Student Login & Credential Sync Regression Suite', () => {
       return { rowCount: 1, rows: [{ id: 102, class_level: 'Class 12', target_exam: 'NEET' }] };
     });
 
-    const { data: payload } = await invokeHandler(bulkUploadStudents, {
+    const { data: preservedPayload } = await invokeHandler(bulkUploadStudents, {
       institution_id: 44,
       body: {
         rows: [
@@ -178,14 +194,51 @@ describe('Institute Student Login & Credential Sync Regression Suite', () => {
       },
     });
 
-    const generated = payload.credentials[0].generated_password;
-    expect(generated).toMatch(/^Edu@\d{6}$/);
+    expect(preservedPayload.credentials[0].generated_password).toBeNull();
+    expect(preservedPayload.credentials[0].password_preserved).toBe(true);
 
     const existingUserUpdate = queryMock.mock.calls.find(
-      ([sql]) => /UPDATE users[\s\S]*password_hash = \$5[\s\S]*raw_password = \$6/i.test(sql)
+      ([sql]) => /UPDATE users[\s\S]*password_hash = COALESCE\(\$5, password_hash\)/i.test(sql)
     );
     expect(existingUserUpdate).toBeDefined();
-    expect(existingUserUpdate[1][5]).toBe(generated);
-    expect(await bcrypt.compare(generated, existingUserUpdate[1][4])).toBe(true);
+    expect(existingUserUpdate[1][4]).toBeNull();
+    expect(existingUserUpdate[1][5]).toBeNull();
+
+    queryMock.mockClear();
+    const { data: explicitCsvPayload } = await invokeHandler(bulkUploadStudents, {
+      institution_id: 44,
+      body: {
+        rows: [
+          {
+            name: 'Navya',
+            email: 'navya@ss.edu',
+            roll_number: 'SS-02',
+            batch_name: 'General',
+            password: 'Navya@2027',
+          },
+        ],
+      },
+    });
+    expect(explicitCsvPayload.credentials[0].generated_password).toBe('Navya@2027');
+  });
+
+  it('updateInstitutionStudent syncs explicit password updates and leaves password untouched when omitted', async () => {
+    queryMock.mockResolvedValue({
+      rowCount: 1,
+      rows: [{ id: 102, name: 'Navya', email: 'navya@ss.edu', roll_number: 'SS-02', raw_password: 'Navya@2027' }],
+    });
+
+    await invokeHandler(updateInstitutionStudent, {
+      institution_id: 44,
+      params: { student_id: '102' },
+      body: { name: 'Navya', password: 'Navya@2027' },
+    });
+
+    const userUpdateCall = queryMock.mock.calls.find(
+      ([sql]) => /UPDATE users[\s\S]*password_hash = COALESCE/i.test(sql)
+    );
+    expect(userUpdateCall).toBeDefined();
+    expect(userUpdateCall[1][5]).toBe('Navya@2027');
+    expect(await bcrypt.compare('Navya@2027', userUpdateCall[1][4])).toBe(true);
   });
 });

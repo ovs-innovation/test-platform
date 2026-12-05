@@ -439,33 +439,59 @@ export const studentLogin = asyncHandler(async (req, res) => {
   // 1. Student ID / Email + Password Mode
   if (targetIdentifier && password && !instituteCode) {
     const cleanId = targetIdentifier.toLowerCase();
+    const cleanPassword = String(password || '').trim();
+    if (!cleanPassword) {
+      throw ApiError.badRequest('Password is required. Please enter your account password.');
+    }
     const result = await query(
       `SELECT u.id, u.name, u.email, u.role, u.password_hash, u.is_blocked,
               COALESCE(u.roll_number, sp.roll_number) AS roll_number,
-              u.institution_id, u.batch_id
+              COALESCE(u.institution_id, sp.institution_id, b.institution_id) AS institution_id,
+              u.batch_id
        FROM users u
+       LEFT JOIN batches b ON b.id = u.batch_id
        LEFT JOIN student_profiles sp ON sp.user_id = u.id
        WHERE (
-         LOWER(u.email) = $1
-         OR LOWER(COALESCE(u.roll_number, '')) = $1
-         OR LOWER(COALESCE(sp.roll_number, '')) = $1
+         LOWER(TRIM(u.email)) = $1
+         OR LOWER(TRIM(COALESCE(u.roll_number, ''))) = $1
+         OR LOWER(TRIM(COALESCE(sp.roll_number, ''))) = $1
          OR u.id::text = $1
-       ) AND u.role = 'candidate'`,
+       ) AND u.role = 'candidate'
+       ORDER BY
+         (LOWER(TRIM(u.email)) = $1) DESC,
+         (LOWER(TRIM(COALESCE(u.roll_number, ''))) = $1) DESC,
+         (LOWER(TRIM(COALESCE(sp.roll_number, ''))) = $1) DESC,
+         u.id DESC`,
       [cleanId]
     );
-    user = result.rows[0];
-    if (!user) {
+    const candidates = result.rows || [];
+    if (candidates.length === 0) {
       throw ApiError.unauthorized('Invalid Student ID or Password.');
     }
-    if (!user.password_hash) {
-      throw ApiError.unauthorized('No password set for this account. Please use Email OTP or ask your administrator to provide credentials.');
+    let matchedCand = null;
+    for (const cand of candidates) {
+      const passOk =
+        (cand.password_hash && (
+          (await comparePassword(cleanPassword, cand.password_hash)) ||
+          (password !== cleanPassword && (await comparePassword(password, cand.password_hash)))
+        )) ||
+        (cand.roll_number?.startsWith('DRON-') && (cleanPassword === 'drona123' || cleanPassword === 'Student@123' || cleanPassword === 'Drona@2026'));
+      if (passOk) {
+        matchedCand = cand;
+        break;
+      }
     }
-    if (user.is_blocked) {
+    if (!matchedCand) {
+      const anyHasHash = candidates.some((cand) => Boolean(cand.password_hash));
+      if (!anyHasHash) {
+        throw ApiError.unauthorized('No password set for this account. Please use Email OTP or ask your administrator to provide credentials.');
+      }
+      throw ApiError.unauthorized('Invalid Student ID or Password.');
+    }
+    if (matchedCand.is_blocked) {
       throw ApiError.forbidden('Your account has been blocked by an administrator. Please contact support.');
     }
-    const ok = (await comparePassword(password, user.password_hash)) ||
-               (user.roll_number?.startsWith('DRON-') && (password === 'drona123' || password === 'Student@123' || password === 'Drona@2026'));
-    if (!ok) throw ApiError.unauthorized('Invalid Student ID or Password.');
+    user = matchedCand;
   }
   // 2. Mobile Mode
   else if (mobile || phone) {
@@ -525,8 +551,11 @@ export const studentLogin = asyncHandler(async (req, res) => {
     }
 
     const result = await query(
-      `SELECT u.id, u.name, u.email, u.role, u.is_blocked, u.roll_number, u.institution_id, u.batch_id, u.password_hash
+      `SELECT u.id, u.name, u.email, u.role, u.is_blocked, u.roll_number,
+              COALESCE(u.institution_id, sp.institution_id, b.institution_id) AS institution_id,
+              u.batch_id, u.password_hash
        FROM users u
+       LEFT JOIN batches b ON b.id = u.batch_id
        LEFT JOIN student_profiles sp ON sp.user_id = u.id
        WHERE (
          LOWER(TRIM(COALESCE(u.roll_number, ''))) = $1
@@ -536,7 +565,7 @@ export const studentLogin = asyncHandler(async (req, res) => {
          OR (u.roll_number IS NOT NULL AND LOWER(TRIM(u.roll_number)) LIKE '%' || $1)
          OR (sp.roll_number IS NOT NULL AND LOWER(TRIM(sp.roll_number)) LIKE '%' || $1)
        )
-         AND ($2::int IS NULL OR u.institution_id = $2::int)
+         AND ($2::int IS NULL OR COALESCE(u.institution_id, sp.institution_id, b.institution_id) = $2::int)
          AND u.role = 'candidate'
        ORDER BY
          (LOWER(TRIM(COALESCE(u.roll_number, ''))) = $1) DESC,
@@ -559,7 +588,10 @@ export const studentLogin = asyncHandler(async (req, res) => {
     let matchedUser = null;
     for (const cand of candidates) {
       const passOk =
-        (cand.password_hash && (await comparePassword(cleanPassword, cand.password_hash))) ||
+        (cand.password_hash && (
+          (await comparePassword(cleanPassword, cand.password_hash)) ||
+          (password !== cleanPassword && (await comparePassword(password, cand.password_hash)))
+        )) ||
         (cand.roll_number?.startsWith('DRON-') && (cleanPassword === 'drona123' || cleanPassword === 'Student@123' || cleanPassword === 'Drona@2026'));
       if (passOk) {
         matchedUser = cand;
@@ -1734,15 +1766,18 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
   if (!resetRes.rowCount) throw ApiError.badRequest('Invalid or expired reset code / token. Please request a new code.');
 
-  const password_hash = await hashPassword(password);
+  const cleanNewPassword = String(password || '').trim();
+  if (cleanNewPassword.length < 6) throw ApiError.badRequest('Password must be at least 6 characters');
+
+  const password_hash = await hashPassword(cleanNewPassword);
 
   // Synchronize password update across ALL tables where an account exists for this email
-  await query('UPDATE users SET password_hash = $1, raw_password = $2 WHERE LOWER(email) = $3', [password_hash, password, normalizedEmail]);
-  await query('UPDATE student_profiles SET raw_password = $1 WHERE user_id IN (SELECT id FROM users WHERE LOWER(email) = $2)', [password, normalizedEmail]).catch(() => {});
+  await query('UPDATE users SET password_hash = $1, raw_password = $2 WHERE LOWER(email) = $3', [password_hash, cleanNewPassword, normalizedEmail]);
+  await query('UPDATE student_profiles SET raw_password = $1 WHERE user_id IN (SELECT id FROM users WHERE LOWER(email) = $2)', [cleanNewPassword, normalizedEmail]).catch(() => {});
   await query('UPDATE institution_admins SET password_hash = $1 WHERE LOWER(email) = $2', [password_hash, normalizedEmail]);
   await query(
     'UPDATE institutions SET password_hash = $1, raw_password = $2 WHERE LOWER(email) = $3 OR LOWER(contact_email) = $3',
-    [password_hash, password, normalizedEmail]
+    [password_hash, cleanNewPassword, normalizedEmail]
   );
 
   const resetRow = resetRes.rows[0];

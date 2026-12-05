@@ -122,6 +122,7 @@ export const listInstitutionStudents = asyncHandler(async (req, res) => {
 
   let sql = `
     SELECT u.id, u.name, u.email, u.roll_number, u.is_blocked, u.created_at,
+           COALESCE(u.raw_password, sp.raw_password, '') AS raw_password,
            b.id AS batch_id, COALESCE(b.batch_name, b.name) AS batch_name,
            sp.phone AS mobile, sp.class AS class_level, sp.target_exam, sp.status AS student_status,
            COALESCE(att.tests_completed, 0)::int AS tests_completed,
@@ -267,8 +268,13 @@ export const addInstitutionStudent = asyncHandler(async (req, res) => {
 export const updateInstitutionStudent = asyncHandler(async (req, res) => {
   const instId = req.institution_id;
   const { student_id } = req.params;
-  const { name, email, mobile, batch_id, roll_number, class: studentClass, target_exam } = req.body;
+  const { name, email, mobile, batch_id, roll_number, class: studentClass, target_exam, password } = req.body;
   const cleanRoll = roll_number ? String(roll_number).trim().toUpperCase() : null;
+  const cleanPassword = password !== undefined && password !== null ? String(password).trim() : '';
+
+  if (cleanPassword && cleanPassword.length < 6) {
+    throw ApiError.badRequest('Password must be at least 6 characters.');
+  }
 
   if (cleanRoll) {
     const dupRoll = await query(
@@ -280,15 +286,20 @@ export const updateInstitutionStudent = asyncHandler(async (req, res) => {
     }
   }
 
+  const nextPassHash = cleanPassword ? await hashPassword(cleanPassword) : null;
+  const nextRawPass = cleanPassword || null;
+
   const result = await query(
     `UPDATE users
      SET name = COALESCE($1, name),
          email = COALESCE($2, email),
          batch_id = COALESCE($3, batch_id),
-         roll_number = COALESCE($4, roll_number)
-     WHERE id = $5 AND institution_id = $6
-     RETURNING id, name, email, institution_id, batch_id, roll_number`,
-    [name ? String(name).trim() : null, email ? email.trim().toLowerCase() : null, batch_id, cleanRoll, Number(student_id), instId]
+         roll_number = COALESCE($4, roll_number),
+         password_hash = COALESCE($5, password_hash),
+         raw_password = COALESCE($6, raw_password)
+     WHERE id = $7 AND institution_id = $8
+     RETURNING id, name, email, institution_id, batch_id, roll_number, raw_password`,
+    [name ? String(name).trim() : null, email ? email.trim().toLowerCase() : null, batch_id, cleanRoll, nextPassHash, nextRawPass, Number(student_id), instId]
   );
 
   if (result.rowCount === 0) throw ApiError.notFound('Student not found in this institution');
@@ -299,10 +310,15 @@ export const updateInstitutionStudent = asyncHandler(async (req, res) => {
          class = COALESCE($2, class),
          target_exam = COALESCE($3, target_exam),
          batch_id = COALESCE($4, batch_id),
-         roll_number = COALESCE($5, roll_number)
-     WHERE user_id = $6`,
-    [mobile ? mobile.trim() : null, studentClass, target_exam, batch_id, cleanRoll, Number(student_id)]
+         roll_number = COALESCE($5, roll_number),
+         raw_password = COALESCE($6, raw_password)
+     WHERE user_id = $7`,
+    [mobile ? mobile.trim() : null, studentClass, target_exam, batch_id, cleanRoll, nextRawPass, Number(student_id)]
   );
+
+  if (cleanPassword) {
+    await invalidateUserAuthCache(Number(student_id)).catch(() => {});
+  }
 
   res.json({ success: true, student: result.rows[0], message: 'Student updated successfully' });
 });
@@ -508,11 +524,28 @@ export const bulkUploadStudents = asyncHandler(async (req, res) => {
       const finalClass = rowClass || batchClass || 'Class 12';
       const finalTarget = rowTarget || batchTarget || 'NEET';
 
-      const rawPass = `Edu@${Math.floor(100000 + Math.random() * 900000)}`;
-      const passHash = await hashPassword(rawPass);
+      const csvRawPassword = row.password !== undefined ? row.password : (row.Password !== undefined ? row.Password : row['Password']);
+      const cleanCsvPassword = csvRawPassword !== undefined && csvRawPassword !== null ? String(csvRawPassword).trim() : '';
+
+      if (cleanCsvPassword && cleanCsvPassword.length < 6) {
+        failedRows.push({ row: i + 1, data: row, reason: 'Password in CSV must be at least 6 characters.' });
+        continue;
+      }
+
+      const isExistingCandidate = existing.rowCount > 0 && existing.rows[0].role === 'candidate';
+      let rawPass = null;
+      let passHash = null;
+
+      if (cleanCsvPassword) {
+        rawPass = cleanCsvPassword;
+        passHash = await hashPassword(rawPass);
+      } else if (!isExistingCandidate) {
+        rawPass = `Edu@${Math.floor(100000 + Math.random() * 900000)}`;
+        passHash = await hashPassword(rawPass);
+      }
 
       let studentId;
-      if (existing.rowCount > 0 && existing.rows[0].role === 'candidate') {
+      if (isExistingCandidate) {
         studentId = existing.rows[0].id;
         await query(
           `UPDATE users
@@ -520,8 +553,8 @@ export const bulkUploadStudents = asyncHandler(async (req, res) => {
                institution_id = $2,
                batch_id = COALESCE($3, batch_id),
                roll_number = COALESCE($4, roll_number),
-               password_hash = $5,
-               raw_password = $6
+               password_hash = COALESCE($5, password_hash),
+               raw_password = COALESCE($6, raw_password)
            WHERE id = $7`,
           [String(name).trim(), instId, batchId, finalRollNumber, passHash, rawPass, studentId]
         );
@@ -563,6 +596,10 @@ export const bulkUploadStudents = asyncHandler(async (req, res) => {
         ).catch(() => {});
       }
 
+      if (rawPass && isExistingCandidate) {
+        await invalidateUserAuthCache(studentId).catch(() => {});
+      }
+
       successCount++;
       generatedCredentials.push({
         student_id: studentId,
@@ -570,7 +607,8 @@ export const bulkUploadStudents = asyncHandler(async (req, res) => {
         email: normEmail,
         roll_number: finalRollNumber,
         batch_name: batchName || 'General Batch',
-        generated_password: rawPass,
+        generated_password: rawPass || null,
+        password_preserved: !rawPass && isExistingCandidate,
       });
     } catch (err) {
       failedRows.push({ row: i + 1, data: row, reason: err.message });
@@ -604,6 +642,12 @@ export const getBulkUploadTemplate = asyncHandler(async (_req, res) => {
 export const regenerateStudentCredentials = asyncHandler(async (req, res) => {
   const instId = req.institution_id;
   const { student_id } = req.params;
+  const requestedPassword = req.body?.password ?? req.body?.custom_password;
+  const cleanRequested = requestedPassword !== undefined && requestedPassword !== null ? String(requestedPassword).trim() : '';
+
+  if (cleanRequested && cleanRequested.length < 6) {
+    throw ApiError.badRequest('Password must be at least 6 characters.');
+  }
 
   const userRes = await query(
     `SELECT id, name, email, roll_number FROM users WHERE id = $1 AND institution_id = $2`,
@@ -612,7 +656,7 @@ export const regenerateStudentCredentials = asyncHandler(async (req, res) => {
   if (userRes.rowCount === 0) throw ApiError.notFound('Student not found in this institution');
 
   const u = userRes.rows[0];
-  const newPass = `Edu@${Math.floor(100000 + Math.random() * 900000)}`;
+  const newPass = cleanRequested || `Edu@${Math.floor(100000 + Math.random() * 900000)}`;
   const passHash = await hashPassword(newPass);
 
   await query(`UPDATE users SET password_hash = $1, raw_password = $2 WHERE id = $3`, [passHash, newPass, u.id]);
@@ -626,7 +670,7 @@ export const regenerateStudentCredentials = asyncHandler(async (req, res) => {
       [
         u.id,
         'Password Reset Alert',
-        `Your institution administrator has reset your account password to: ${newPass}. Please log in with this temporary password and update it in Settings.`,
+        `Your institution administrator has updated your account password to: ${newPass}. Please use this password to log in.`,
       ]
     );
   } catch (_) {}
@@ -638,7 +682,7 @@ export const regenerateStudentCredentials = asyncHandler(async (req, res) => {
     email: u.email,
     roll_number: u.roll_number || 'N/A',
     new_password: newPass,
-    message: 'Password regenerated successfully.',
+    message: cleanRequested ? 'Password updated successfully.' : 'Password regenerated successfully.',
   });
 });
 

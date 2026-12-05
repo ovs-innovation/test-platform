@@ -2,6 +2,8 @@ import crypto from 'crypto';
 import { query } from '../config/db.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
+import { hashPassword, comparePassword } from '../utils/password.js';
+import { invalidateUserAuthCache } from '../middleware/auth.js';
 import { solveStudentDoubt, callGeminiAIStream, callOpenRouterAIStream, generatePersonalized7DayPlan } from '../services/geminiService.js';
 import { getCachedAIReport, saveCachedAIReport } from '../services/aiReportCache.js';
 import { getTopperComparison } from '../services/topperComparisonService.js';
@@ -69,12 +71,18 @@ export const updateProfile = asyncHandler(async (req, res) => {
 
 export const changePassword = asyncHandler(async (req, res) => {
   const { current_password, new_password } = req.body;
+  const cleanNewPassword = String(new_password || '').trim();
+  if (cleanNewPassword.length < 6) {
+    throw ApiError.badRequest('Password must be at least 6 characters.');
+  }
   const userRes = await query('SELECT password_hash FROM users WHERE id = $1', [req.user.id]);
-  const valid = await comparePassword(current_password, userRes.rows[0].password_hash);
+  const valid = await comparePassword(String(current_password || '').trim(), userRes.rows[0].password_hash) ||
+                await comparePassword(current_password, userRes.rows[0].password_hash);
   if (!valid) throw ApiError.unauthorized('Current password is incorrect');
-  const password_hash = await hashPassword(new_password);
-  await query('UPDATE users SET password_hash = $1, raw_password = $2 WHERE id = $3', [password_hash, new_password.trim(), req.user.id]);
-  await query('UPDATE student_profiles SET raw_password = $1 WHERE user_id = $2', [new_password.trim(), req.user.id]).catch(() => {});
+  const password_hash = await hashPassword(cleanNewPassword);
+  await query('UPDATE users SET password_hash = $1, raw_password = $2 WHERE id = $3', [password_hash, cleanNewPassword, req.user.id]);
+  await query('UPDATE student_profiles SET raw_password = $1 WHERE user_id = $2', [cleanNewPassword, req.user.id]).catch(() => {});
+  await invalidateUserAuthCache(req.user.id).catch(() => {});
   res.json({ message: 'Password changed' });
 });
 

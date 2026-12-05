@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Edit3, X, Save, AlertCircle } from 'lucide-react';
+import { Edit3, X, Save, AlertCircle, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { Spinner } from '../../ui.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 
@@ -21,7 +21,9 @@ export default function EditStudentModal({
     target_exam: 'NEET',
     batch_id: '',
     roll_number: '',
+    password: '',
   });
+  const [showNewPassword, setShowNewPassword] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -36,7 +38,9 @@ export default function EditStudentModal({
         target_exam: student.target_exam || student.target || 'NEET',
         batch_id: student.batch_id ? String(student.batch_id) : '',
         roll_number: student.roll_number || student.rollNo || '',
+        password: '',
       });
+      setShowNewPassword(false);
       setError('');
     }
   }, [student]);
@@ -69,6 +73,12 @@ export default function EditStudentModal({
       return;
     }
 
+    const cleanPassword = form.password.trim();
+    if (cleanPassword && cleanPassword.length < 6) {
+      setError('New password must be at least 6 characters.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -80,6 +90,7 @@ export default function EditStudentModal({
         target_exam: form.target_exam,
         batch_id: form.batch_id ? Number(form.batch_id) : null,
         roll_number: form.roll_number.trim(),
+        ...(cleanPassword ? { password: cleanPassword } : {}),
       });
       toast.success(`Student profile for "${form.name.trim()}" updated successfully.`);
       onClose();
@@ -234,6 +245,39 @@ export default function EditStudentModal({
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Optional Password Update */}
+          <div className="space-y-1.5 pt-1">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                <KeyRound className="h-3.5 w-3.5 text-cyan-400" />
+                <span>Update Password <span className="font-normal text-slate-400">(optional)</span></span>
+              </label>
+              {student.raw_password && (
+                <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded select-all">
+                  Current: {student.raw_password}
+                </span>
+              )}
+            </div>
+            <div className="relative">
+              <input
+                type={showNewPassword ? 'text' : 'password'}
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Leave blank to keep existing password unchanged"
+                className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 pr-10 py-2.5 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword((p) => !p)}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-white cursor-pointer"
+                tabIndex={-1}
+              >
+                {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           {/* FOOTER ACTIONS */}

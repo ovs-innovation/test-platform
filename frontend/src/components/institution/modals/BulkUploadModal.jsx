@@ -113,11 +113,15 @@ export default function BulkUploadModal({
           const name = r.name || r.Name || r['Full Name'];
           const email = r.email || r.Email || r['Email Address'];
           const roll = r.roll_number || r.RollNo || r['Roll Number'];
+          const rawCsvPass = r.password !== undefined ? r.password : (r.Password !== undefined ? r.Password : r['Password']);
+          const csvPass = rawCsvPass !== undefined && rawCsvPass !== null ? String(rawCsvPass).trim() : '';
 
           if (!name || !email) {
             failed.push({ rowNumber: idx + 2, data: r, reason: 'Missing Name or Email' });
           } else if (!email.includes('@')) {
             failed.push({ rowNumber: idx + 2, data: r, reason: 'Invalid email format' });
+          } else if (csvPass && csvPass.length < 6) {
+            failed.push({ rowNumber: idx + 2, data: r, reason: 'Password must be at least 6 characters' });
           } else if (seenEmails.has(email.toLowerCase())) {
             failed.push({ rowNumber: idx + 2, data: r, reason: 'Duplicate email in CSV' });
           } else {
@@ -130,6 +134,7 @@ export default function BulkUploadModal({
               batch_name: r.batch_name || r.batch || r['batch_name'] || r['batch'] || r['Batch Name'] || '',
               class: r.class || r.Class || 'Class 12',
               target_exam: r.target_exam || r.TargetExam || r['target_exam'] || 'NEET',
+              ...(csvPass ? { password: csvPass } : {}),
             });
           }
         });
@@ -245,9 +250,9 @@ export default function BulkUploadModal({
             <div className={`p-4 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-50 border-slate-200/90'}`}>
               <h4 className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">CSV Upload Instructions</h4>
               <ul className={`text-xs space-y-1.5 list-disc list-inside ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
-                <li>Ensure columns match standard headers: <code className={`font-mono px-1.5 py-0.5 rounded text-[11px] ${isDarkMode ? 'bg-slate-800 text-indigo-300' : 'bg-slate-200 text-indigo-900 font-semibold'}`}>name, email, mobile, batch_name, roll_number, class, target_exam</code>.</li>
+                <li>Ensure columns match standard headers: <code className={`font-mono px-1.5 py-0.5 rounded text-[11px] ${isDarkMode ? 'bg-slate-800 text-indigo-300' : 'bg-slate-200 text-indigo-900 font-semibold'}`}>name, email, mobile, batch_name, roll_number, class, target_exam</code> (plus optional <code className={`font-mono px-1 py-0.5 rounded text-[11px] ${isDarkMode ? 'bg-slate-800 text-indigo-300' : 'bg-slate-200 text-indigo-900 font-semibold'}`}>password</code>).</li>
                 <li>Email address must be unique for each student.</li>
-                <li>Duplicate roll numbers in the same institution will be flagged.</li>
+                <li>Existing student passwords are preserved automatically unless a new password value is supplied in the CSV.</li>
                 <li>Downloaded template includes sample valid student rows.</li>
               </ul>
 
