@@ -1,27 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useOutletContext, Outlet } from 'react-router-dom';
 import InstitutionPortalLayout from '../../components/institution/InstitutionPortalLayout.jsx';
 
-import OverviewTab from '../../components/institution/tabs/OverviewTab.jsx';
-import StudentsTab from '../../components/institution/tabs/StudentsTab.jsx';
-import BatchesTab from '../../components/institution/tabs/BatchesTab.jsx';
-import BatchDetailTab from '../../components/institution/tabs/BatchDetailTab.jsx';
-import TestSeriesTab from '../../components/institution/tabs/TestSeriesTab.jsx';
-import TestAssignmentsTab from '../../components/institution/tabs/TestAssignmentsTab.jsx';
-import PaperCheckingTab from '../../components/institution/tabs/PaperCheckingTab.jsx';
-import EbooksTab from '../../components/institution/tabs/EbooksTab.jsx';
-import AnalyticsTab from '../../components/institution/tabs/AnalyticsTab.jsx';
-import RankingsTab from '../../components/institution/tabs/RankingsTab.jsx';
-import ReportsTab from '../../components/institution/tabs/ReportsTab.jsx';
-import AttendanceTab from '../../components/institution/tabs/AttendanceTab.jsx';
-import PaymentsTab from '../../components/institution/tabs/PaymentsTab.jsx';
-import NotificationsTab from '../../components/institution/tabs/NotificationsTab.jsx';
-import ProfileTab from '../../components/institution/tabs/ProfileTab.jsx';
-import SettingsTab from '../../components/institution/tabs/SettingsTab.jsx';
-import QuestionBankTestBuilder from '../../components/institution/QuestionBankTestBuilder.jsx';
+const OverviewTab = lazy(() => import('../../components/institution/tabs/OverviewTab.jsx'));
+const StudentsTab = lazy(() => import('../../components/institution/tabs/StudentsTab.jsx'));
+const BatchesTab = lazy(() => import('../../components/institution/tabs/BatchesTab.jsx'));
+const BatchDetailTab = lazy(() => import('../../components/institution/tabs/BatchDetailTab.jsx'));
+const TestSeriesTab = lazy(() => import('../../components/institution/tabs/TestSeriesTab.jsx'));
+const TestAssignmentsTab = lazy(() => import('../../components/institution/tabs/TestAssignmentsTab.jsx'));
+const PaperCheckingTab = lazy(() => import('../../components/institution/tabs/PaperCheckingTab.jsx'));
+const EbooksTab = lazy(() => import('../../components/institution/tabs/EbooksTab.jsx'));
+const AnalyticsTab = lazy(() => import('../../components/institution/tabs/AnalyticsTab.jsx'));
+const RankingsTab = lazy(() => import('../../components/institution/tabs/RankingsTab.jsx'));
+const ReportsTab = lazy(() => import('../../components/institution/tabs/ReportsTab.jsx'));
+const AttendanceTab = lazy(() => import('../../components/institution/tabs/AttendanceTab.jsx'));
+const PaymentsTab = lazy(() => import('../../components/institution/tabs/PaymentsTab.jsx'));
+const NotificationsTab = lazy(() => import('../../components/institution/tabs/NotificationsTab.jsx'));
+const ProfileTab = lazy(() => import('../../components/institution/tabs/ProfileTab.jsx'));
+const SettingsTab = lazy(() => import('../../components/institution/tabs/SettingsTab.jsx'));
+const QuestionBankTestBuilder = lazy(() => import('../../components/institution/QuestionBankTestBuilder.jsx'));
 
-import AddStudentModal from '../../components/institution/modals/AddStudentModal.jsx';
-import BulkUploadModal from '../../components/institution/modals/BulkUploadModal.jsx';
+const AddStudentModal = lazy(() => import('../../components/institution/modals/AddStudentModal.jsx'));
+const BulkUploadModal = lazy(() => import('../../components/institution/modals/BulkUploadModal.jsx'));
 
 import { institutionDashboardService } from '../../lib/services.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -111,6 +111,7 @@ export default function InstitutionDashboard() {
           if (!parsedId || String(parsedId) === String(instId)) {
             savedProfile = parsed;
             setProfile(parsed);
+            setLoading(false);
             if (isDronaDemoInstitution(parsed, instId) && Array.isArray(parsed?.students) && parsed.students.length > 0) {
               setStudents(parsed.students);
             }
@@ -118,7 +119,7 @@ export default function InstitutionDashboard() {
         } catch (_) {}
       }
 
-      // 1. Fetch Profile & update localStorage immediately
+      // 1. Fetch Profile & unblock portal UI immediately once profile resolves
       const profilePromise = institutionDashboardService.profile(instId).then((profRes) => {
         if (profRes?.profile) {
           setProfile(profRes.profile);
@@ -127,8 +128,12 @@ export default function InstitutionDashboard() {
             localStorage.setItem('edvedum_active_school', JSON.stringify(profRes.profile));
           } catch (_) {}
         }
+        setLoading(false);
         return profRes;
-      }).catch(() => null);
+      }).catch(() => {
+        setLoading(false);
+        return null;
+      });
 
       // 2. Fetch Students & Batches immediately
       const studentsPromise = institutionDashboardService.students(instId).then((studRes) => {
@@ -662,44 +667,52 @@ export default function InstitutionDashboard() {
       onOpenAssignTest={() => navigate('/institution/test-series')}
       outletContext={outletContext}
     >
-      <Outlet context={outletContext} />
+      <Suspense
+        fallback={
+          <div className="py-16 flex items-center justify-center">
+            <Spinner className="h-8 w-8 text-indigo-500" />
+          </div>
+        }
+      >
+        <Outlet context={outletContext} />
 
-      {/* GLOBAL MODALS */}
-      {showAddStudentModal && (
-        <AddStudentModal
-          isOpen={true}
-          batches={batches}
-          onClose={() => setShowAddStudentModal(false)}
-          onSubmit={handleAddStudent}
-          availableLicenses={
-            profile?.total_licenses
-              ? Math.max(0, profile.total_licenses - students.length)
-              : Math.max(0, 50 - students.length)
-          }
-          isDarkMode={isDarkMode}
-        />
-      )}
+        {/* GLOBAL MODALS */}
+        {showAddStudentModal && (
+          <AddStudentModal
+            isOpen={true}
+            batches={batches}
+            onClose={() => setShowAddStudentModal(false)}
+            onSubmit={handleAddStudent}
+            availableLicenses={
+              profile?.total_licenses
+                ? Math.max(0, profile.total_licenses - students.length)
+                : Math.max(0, 50 - students.length)
+            }
+            isDarkMode={isDarkMode}
+          />
+        )}
 
-      {showBulkUploadModal && (
-        <BulkUploadModal
-          isOpen={true}
-          batches={batches}
-          onClose={() => setShowBulkUploadModal(false)}
-          onUploadSubmit={handleBulkUpload}
-          onDownloadTemplate={() => {
-            import('../../lib/csv.js').then(({ downloadFromApi }) => {
-              downloadFromApi(`/institution/${instId}/students/bulk-upload/template`, 'student_bulk_upload_template.csv');
-            });
-          }}
-          availableLicenses={
-            profile?.total_licenses
-              ? Math.max(0, profile.total_licenses - students.length)
-              : Math.max(0, 50 - students.length)
-          }
-          instId={instId}
-          isDarkMode={isDarkMode}
-        />
-      )}
+        {showBulkUploadModal && (
+          <BulkUploadModal
+            isOpen={true}
+            batches={batches}
+            onClose={() => setShowBulkUploadModal(false)}
+            onUploadSubmit={handleBulkUpload}
+            onDownloadTemplate={() => {
+              import('../../lib/csv.js').then(({ downloadFromApi }) => {
+                downloadFromApi(`/institution/${instId}/students/bulk-upload/template`, 'student_bulk_upload_template.csv');
+              });
+            }}
+            availableLicenses={
+              profile?.total_licenses
+                ? Math.max(0, profile.total_licenses - students.length)
+                : Math.max(0, 50 - students.length)
+            }
+            instId={instId}
+            isDarkMode={isDarkMode}
+          />
+        )}
+      </Suspense>
 
       {/* GENERATED CREDENTIALS MODAL */}
       {generatedCredsModal && (

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import {
   FileCheck,
   Plus,
@@ -9,9 +9,10 @@ import {
 } from 'lucide-react';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { paperCheckingService } from '../../../lib/services.js';
-import PaperCheckingCreateModal from '../paperChecking/PaperCheckingCreateModal.jsx';
 import PaperCheckingScanPanel from '../paperChecking/PaperCheckingScanPanel.jsx';
 import PaperCheckingReviewWorkspace from '../paperChecking/PaperCheckingReviewWorkspace.jsx';
+
+const PaperCheckingCreateModal = lazy(() => import('../paperChecking/PaperCheckingCreateModal.jsx'));
 
 export default function PaperCheckingTab({
   institution,
@@ -33,26 +34,16 @@ export default function PaperCheckingTab({
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [busyAction, setBusyAction] = useState('');
+  const selectedJobIdRef = useRef(null);
+  const loadedJobIdRef = useRef(null);
 
-  const loadJobs = useCallback(async () => {
-    if (!activeInstId) return;
-    setLoadingJobs(true);
-    try {
-      const res = await paperCheckingService.listJobs(activeInstId);
-      const list = Array.isArray(res?.jobs) ? res.jobs : [];
-      setJobs(list);
-      if (list.length > 0 && !selectedJobId) {
-        setSelectedJobId(list[0].id);
-      }
-    } catch (err) {
-      console.error('Failed to load paper checking jobs:', err);
-    } finally {
-      setLoadingJobs(false);
-    }
-  }, [activeInstId, selectedJobId]);
+  useEffect(() => {
+    selectedJobIdRef.current = selectedJobId;
+  }, [selectedJobId]);
 
   const loadJobDetail = useCallback(async (id) => {
     if (!activeInstId || !id) return;
+    loadedJobIdRef.current = id;
     setLoadingDetail(true);
     try {
       const res = await paperCheckingService.getJob(activeInstId, id);
@@ -64,12 +55,35 @@ export default function PaperCheckingTab({
     }
   }, [activeInstId]);
 
+  const loadJobs = useCallback(async () => {
+    if (!activeInstId) return;
+    setLoadingJobs(true);
+    try {
+      const res = await paperCheckingService.listJobs(activeInstId);
+      const list = Array.isArray(res?.jobs) ? res.jobs : [];
+      setJobs(list);
+      if (list.length > 0 && !selectedJobIdRef.current) {
+        const firstId = list[0].id;
+        selectedJobIdRef.current = firstId;
+        setSelectedJobId(firstId);
+        // Kick off detail fetch immediately without waiting for extra effect round-trip
+        loadJobDetail(firstId);
+      }
+    } catch (err) {
+      console.error('Failed to load paper checking jobs:', err);
+    } finally {
+      setLoadingJobs(false);
+    }
+  }, [activeInstId, loadJobDetail]);
+
   useEffect(() => {
     loadJobs();
   }, [loadJobs]);
 
   useEffect(() => {
-    if (selectedJobId) loadJobDetail(selectedJobId);
+    if (selectedJobId && loadedJobIdRef.current !== selectedJobId) {
+      loadJobDetail(selectedJobId);
+    }
   }, [selectedJobId, loadJobDetail]);
 
   const applyJobUpdate = (res, successMsg) => {
@@ -376,7 +390,7 @@ export default function PaperCheckingTab({
           <div>
             <div className="flex items-center gap-2">
               <FileCheck className="w-5 h-5 text-indigo-500" />
-              <h3 className="text-base font-black">Handwritten Paper Checking Workbench</h3>
+              <h2 className="text-base font-black">Handwritten Paper Checking Workbench</h2>
             </div>
             <p className={`text-xs mt-0.5 ${mutedCls}`}>
               Upload question paper PDFs & handwritten scans, check scan quality, review OCR & question mapping side-by-side, and approve reports before sharing.
@@ -386,6 +400,7 @@ export default function PaperCheckingTab({
             <button
               type="button"
               onClick={loadJobs}
+              aria-label="Refresh paper checking jobs"
               className={`p-2 rounded-xl border cursor-pointer ${isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-slate-300 hover:bg-slate-100 text-slate-700'}`}
               title="Refresh Jobs"
             >
@@ -406,9 +421,9 @@ export default function PaperCheckingTab({
       {/* Main Split: Jobs Queue + Active Job Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className={`lg:col-span-3 ${cardCls} space-y-2 max-h-[760px] overflow-y-auto`}>
-          <h4 className={`text-xs font-extrabold uppercase tracking-wider mb-2 ${mutedCls}`}>
+          <h3 className={`text-xs font-extrabold uppercase tracking-wider mb-2 ${mutedCls}`}>
             Checking Jobs ({jobs.length})
-          </h4>
+          </h3>
           {jobs.length === 0 ? (
             <p className={`text-xs py-6 text-center ${mutedCls}`}>
               No checking jobs yet. Click &ldquo;New Checking Job&rdquo; to start.
@@ -556,16 +571,20 @@ export default function PaperCheckingTab({
         </div>
       </div>
 
-      <PaperCheckingCreateModal
-        isOpen={createOpen}
-        onClose={() => setCreateOpen(false)}
-        onCreate={handleCreateJob}
-        batches={batches}
-        students={students}
-        availableTests={availableTests}
-        isDarkMode={isDarkMode}
-        submitting={creating}
-      />
+      {createOpen && (
+        <Suspense fallback={null}>
+          <PaperCheckingCreateModal
+            isOpen={createOpen}
+            onClose={() => setCreateOpen(false)}
+            onCreate={handleCreateJob}
+            batches={batches}
+            students={students}
+            availableTests={availableTests}
+            isDarkMode={isDarkMode}
+            submitting={creating}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

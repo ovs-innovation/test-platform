@@ -221,9 +221,9 @@ export default function InstitutionPortalLayout({
 
             {(!sidebarCollapsed || mobileDrawerOpen) && (
               <div className="space-y-0.5 truncate my-auto">
-                <h2 className={`font-black text-sm sm:text-base truncate leading-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                <p className={`font-black text-sm sm:text-base truncate leading-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                   {currentInst?.name || 'Partner Institution'}
-                </h2>
+                </p>
                 <span className="inline-block text-[11px] font-bold tracking-wider uppercase text-slate-400 font-mono leading-none">
                   ID: {currentInst?.schoolId || currentInst?.code || (currentInst?.id ? `INST-${currentInst.id}` : 'INST')}
                 </span>
@@ -232,6 +232,8 @@ export default function InstitutionPortalLayout({
           </div>
 
           <button
+            type="button"
+            aria-label="Close navigation menu"
             onClick={() => setMobileDrawerOpen(false)}
             className="p-2 rounded-xl text-slate-400 hover:text-white lg:hidden"
           >
@@ -277,6 +279,8 @@ export default function InstitutionPortalLayout({
         <div className={`border-t shrink-0 ${sidebarCollapsed && !mobileDrawerOpen ? 'p-2' : 'p-4'} ${isDarkMode ? 'border-slate-800/80 bg-[#0A1628]' : 'border-slate-200 bg-white'
           }`}>
           <button
+            type="button"
+            aria-label={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             title={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
             className={`hidden lg:flex items-center justify-center transition cursor-pointer ${sidebarCollapsed && !mobileDrawerOpen
@@ -324,6 +328,8 @@ export default function InstitutionPortalLayout({
           {/* Left: Mobile Drawer Trigger & Breadcrumbs */}
           <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 sm:flex-initial my-auto">
             <button
+              type="button"
+              aria-label="Open navigation menu"
               onClick={() => setMobileDrawerOpen(true)}
               className={`p-2 sm:p-2.5 rounded-2xl border lg:hidden cursor-pointer shrink-0 ${isDarkMode ? 'border-slate-800 bg-slate-900 text-slate-300' : 'border-slate-200 bg-slate-100 text-slate-700'
                 }`}
@@ -433,6 +439,9 @@ export default function InstitutionPortalLayout({
             {/* Notification Bell */}
             <div className="relative" ref={notifRef}>
               <button
+                type="button"
+                aria-label="Notifications"
+                aria-expanded={notifDropdownOpen}
                 onClick={() => {
                   setQuickActionOpen(false);
                   setProfileDropdownOpen(false);
@@ -536,6 +545,8 @@ export default function InstitutionPortalLayout({
 
             {/* Light / Dark Mode Toggle */}
             <button
+              type="button"
+              aria-label={isDarkMode ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
               onClick={() => setIsDarkMode && setIsDarkMode(!isDarkMode)}
               className={`h-9 w-9 sm:h-10 sm:w-10 rounded-xl sm:rounded-2xl border flex items-center justify-center transition cursor-pointer ${isDarkMode
                 ? 'border-slate-800 bg-slate-900 text-amber-400 hover:bg-slate-800'
@@ -549,6 +560,9 @@ export default function InstitutionPortalLayout({
             {/* Profile Dropdown */}
             <div className="relative" ref={profileRef}>
               <button
+                type="button"
+                aria-label="Institution profile menu"
+                aria-expanded={profileDropdownOpen}
                 onClick={() => {
                   setQuickActionOpen(false);
                   setNotifDropdownOpen(false);
@@ -616,7 +630,7 @@ export default function InstitutionPortalLayout({
         </header>
 
         {/* PORTAL MAIN CONTENT CANVAS */}
-        <main className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 w-full max-w-[1700px] mx-auto animate-in fade-in duration-300">
+        <main className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 w-full max-w-[1700px] mx-auto">
           {children || <Outlet context={outletContext} />}
         </main>
       </div>

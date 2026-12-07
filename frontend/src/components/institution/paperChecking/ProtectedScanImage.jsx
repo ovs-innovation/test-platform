@@ -44,5 +44,5 @@ export default function ProtectedScanImage({ src, alt, className = '' }) {
     return <div className="text-[11px] text-slate-400 p-4 text-center">Loading protected scan...</div>;
   }
 
-  return <img src={blobUrl} alt={alt} className={className} />;
+  return <img src={blobUrl} alt={alt} decoding="async" className={className} />;
 }
