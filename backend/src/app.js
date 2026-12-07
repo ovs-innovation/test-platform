@@ -113,12 +113,24 @@ app.use('/uploads', (req, res, next) => {
       message: 'Direct access to proctoring media is restricted. Use authenticated signed playback URLs.',
     });
   }
+  if (req.path.startsWith('/paper_checking') || req.path.startsWith('paper_checking')) {
+    return res.status(403).json({
+      error: 'Forbidden',
+      message: 'Direct access to paper checking files is restricted. Use authenticated institute or student endpoints.',
+    });
+  }
   res.removeHeader('X-Frame-Options');
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   res.setHeader('Content-Security-Policy', "frame-ancestors *");
   next();
 }, express.static(uploadsDir), express.static(ebooksDir));
 app.use('/ebooks', (req, res, next) => {
+  if (req.path.startsWith('/paper_checking') || req.path.startsWith('paper_checking')) {
+    return res.status(403).json({
+      error: 'Forbidden',
+      message: 'Direct access to paper checking files is restricted. Use authenticated institute or student endpoints.',
+    });
+  }
   res.removeHeader('X-Frame-Options');
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   res.setHeader('Content-Security-Policy', "frame-ancestors *");

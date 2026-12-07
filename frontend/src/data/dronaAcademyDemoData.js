@@ -749,6 +749,23 @@ export const DRONA_ANALYTICS = {
       tests: 4,
     },
   ],
+  chapter_performance: [
+    { chapter: 'Rotational Motion', subject: 'Physics', attempted_count: 42, correct_count: 19, accuracy_rate: 45.2 },
+    { chapter: 'Equilibrium', subject: 'Chemistry', attempted_count: 38, correct_count: 20, accuracy_rate: 52.6 },
+    { chapter: 'Electrostatics', subject: 'Physics', attempted_count: 45, correct_count: 26, accuracy_rate: 57.8 },
+    { chapter: 'Genetics', subject: 'Biology', attempted_count: 50, correct_count: 34, accuracy_rate: 68.0 },
+  ],
+  paper_results: [
+    {
+      id: 901,
+      title: 'Sunday Minor Test: Physics & Chemistry',
+      batch_names: 'NEET Super 30 Elite, NEET Achievers Batch A',
+      expected_students: 20,
+      submitted_count: 18,
+      avg_score: 78.4,
+      is_pdf_only: false,
+    },
+  ],
 };
 
 export const DRONA_RANKINGS = DRONA_STUDENTS.map((st, idx) => ({
@@ -859,6 +876,8 @@ export function getFilteredDronaAnalytics(testId = 'All', batchId = 'All') {
         tests: 4,
       },
     ],
+    chapter_performance: DRONA_ANALYTICS.chapter_performance,
+    paper_results: DRONA_ANALYTICS.paper_results,
   };
 }
 

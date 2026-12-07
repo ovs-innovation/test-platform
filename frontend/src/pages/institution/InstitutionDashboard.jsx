@@ -8,6 +8,7 @@ import BatchesTab from '../../components/institution/tabs/BatchesTab.jsx';
 import BatchDetailTab from '../../components/institution/tabs/BatchDetailTab.jsx';
 import TestSeriesTab from '../../components/institution/tabs/TestSeriesTab.jsx';
 import TestAssignmentsTab from '../../components/institution/tabs/TestAssignmentsTab.jsx';
+import PaperCheckingTab from '../../components/institution/tabs/PaperCheckingTab.jsx';
 import EbooksTab from '../../components/institution/tabs/EbooksTab.jsx';
 import AnalyticsTab from '../../components/institution/tabs/AnalyticsTab.jsx';
 import RankingsTab from '../../components/institution/tabs/RankingsTab.jsx';
@@ -836,10 +837,11 @@ export function InstBatchesTabWrapper() {
     <BatchesTab
       batches={ctx.batches}
       students={ctx.students}
+      analytics={ctx.analytics}
       onCreateBatch={ctx.onCreateBatch}
       onUpdateBatch={ctx.onUpdateBatch}
       onArchiveBatch={ctx.onArchiveBatch}
-      onNavigateTab={(tab, batchId) => navigate(`/institution/${tab}${batchId ? `?batch=${batchId}` : ''}`)}
+      onNavigatePath={(path) => navigate(path)}
       isDarkMode={ctx.isDarkMode}
     />
   );
@@ -899,6 +901,7 @@ export function InstTestAssignmentsTabWrapper() {
 
 export function InstAnalyticsTabWrapper() {
   const ctx = useOutletContext();
+  const navigate = useNavigate();
   return (
     <AnalyticsTab
       institution={ctx.profile || ctx.institution}
@@ -908,6 +911,7 @@ export function InstAnalyticsTabWrapper() {
       availableTests={ctx.availableTests}
       instId={ctx.instId || ctx.profile?.id || ctx.institution?.id || 1}
       isDarkMode={ctx.isDarkMode}
+      onNavigatePath={(path) => navigate(path)}
     />
   );
 }
@@ -1023,9 +1027,25 @@ export function InstBatchDetailTabWrapper() {
     <BatchDetailTab
       institution={ctx.profile || ctx.institution}
       instId={ctx.instId || ctx.profile?.id || ctx.institution?.id || 1}
+      batches={ctx.batches}
       masterStudents={ctx.students}
       allTestSeries={ctx.availableSeries}
       allAvailableTests={ctx.availableTests}
+      onUpdateBatch={ctx.onUpdateBatch}
+      isDarkMode={ctx.isDarkMode}
+    />
+  );
+}
+
+export function InstPaperCheckingTabWrapper() {
+  const ctx = useOutletContext();
+  return (
+    <PaperCheckingTab
+      institution={ctx.profile || ctx.institution}
+      students={ctx.students}
+      batches={ctx.batches}
+      availableTests={ctx.availableTests}
+      instId={ctx.instId || ctx.profile?.id || ctx.institution?.id || 1}
       isDarkMode={ctx.isDarkMode}
     />
   );

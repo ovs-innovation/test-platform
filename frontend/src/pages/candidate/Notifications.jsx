@@ -55,6 +55,16 @@ function getNotificationStyle(title = '', type = '', link = '') {
       actionText: 'View Receipt',
     };
   }
+  if (type === 'paper_checking_report' || lower.includes('checked paper report')) {
+    return {
+      badgeClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-500/20',
+      borderClass: 'border-l-4 border-l-cyan-600',
+      category: 'Checked Paper Report',
+      iconClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
+      actionLink: link || '/analytics',
+      actionText: 'View Report',
+    };
+  }
   return {
     badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/20',
     borderClass: 'border-l-4 border-l-amber-500',

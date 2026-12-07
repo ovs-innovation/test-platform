@@ -721,6 +721,9 @@ export const studentService = {
     return api.post(`/student/forum/${id}/reply`, { body, imageUrl }).then((r) => r.data);
   },
   calendar: () => withUserCache('student_calendar', () => api.get('/student/calendar').then((r) => r.data)),
+  paperCheckingReports: () => api.get('/student/paper-checking-reports').then((r) => r.data),
+  downloadPaperCheckingReportPdf: (jobId) =>
+    api.get(`/student/paper-checking-reports/${jobId}/pdf`, { responseType: 'blob' }).then((r) => r.data),
 };
 
 export const calendarService = {
@@ -1055,6 +1058,68 @@ export const institutionDashboardService = {
   addIncidentNotes: (instId, id, notes) => api.post(`/institution/${instId}/incidents/${id}/notes`, { notes }).then((r) => r.data),
   updateIncidentStatus: (instId, id, data) => api.patch(`/institution/${instId}/incidents/${id}/status`, data).then((r) => r.data),
   resolveIncident: (instId, id, data) => api.post(`/institution/${instId}/incidents/${id}/resolve`, data).then((r) => r.data),
+};
+
+export const paperCheckingService = {
+  listJobs: (instId, params) => api.get(`/institution/${instId}/paper-checking/jobs`, { params }).then((r) => r.data),
+  createJob: (instId, formData) =>
+    api.post(`/institution/${instId}/paper-checking/jobs`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 300000,
+    }).then((r) => r.data),
+  getJob: (instId, jobId) => api.get(`/institution/${instId}/paper-checking/jobs/${jobId}`).then((r) => r.data),
+  uploadPages: (instId, jobId, formData) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/pages`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then((r) => r.data),
+  replacePage: (instId, jobId, pageId, formData) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/pages/${pageId}/replace`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then((r) => r.data),
+  rotatePage: (instId, jobId, pageId, degrees = 90) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/pages/${pageId}/rotate`, { degrees }).then((r) => r.data),
+  reorderPages: (instId, jobId, pageIds) =>
+    api.put(`/institution/${instId}/paper-checking/jobs/${jobId}/pages/reorder`, { page_ids: pageIds }).then((r) => r.data),
+  deletePage: (instId, jobId, pageId) =>
+    api.delete(`/institution/${instId}/paper-checking/jobs/${jobId}/pages/${pageId}`).then((r) => r.data),
+  runQualityCheck: (instId, jobId, data = {}) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/quality-check`, data).then((r) => r.data),
+  assignStudent: (instId, jobId, data) =>
+    api.put(`/institution/${instId}/paper-checking/jobs/${jobId}/assign-student`, data).then((r) => r.data),
+  generateAiDraftKey: (instId, jobId) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/generate-ai-key`).then((r) => r.data),
+  approveKey: (instId, jobId) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/approve-key`).then((r) => r.data),
+  updateQuestion: (instId, jobId, questionId, data) =>
+    api.put(`/institution/${instId}/paper-checking/jobs/${jobId}/questions/${questionId}`, data).then((r) => r.data),
+  addQuestion: (instId, jobId, data) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/questions`, data).then((r) => r.data),
+  deleteQuestion: (instId, jobId, questionId) =>
+    api.delete(`/institution/${instId}/paper-checking/jobs/${jobId}/questions/${questionId}`).then((r) => r.data),
+  uploadAnswerKey: (instId, jobId, formData) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/answer-key`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then((r) => r.data),
+  addManualEvaluation: (instId, jobId, data) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/evaluations`, data).then((r) => r.data),
+  downloadQuestionPaperPdf: (instId, jobId) =>
+    api.get(`/institution/${instId}/paper-checking/jobs/${jobId}/question-paper`, { responseType: 'blob' }).then((r) => r.data),
+  extractAndGrade: (instId, jobId, data = {}) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/extract-and-grade`, data, { timeout: 300000 }).then((r) => r.data),
+  updateEvaluation: (instId, jobId, evalId, data) =>
+    api.put(`/institution/${instId}/paper-checking/jobs/${jobId}/evaluations/${evalId}`, data).then((r) => r.data),
+  regradeJob: (instId, jobId) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/regrade`).then((r) => r.data),
+  generateDraftReport: (instId, jobId) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/generate-draft-report`).then((r) => r.data),
+  updateReportGuidance: (instId, jobId, data) =>
+    api.put(`/institution/${instId}/paper-checking/jobs/${jobId}/report-guidance`, data).then((r) => r.data),
+  approveReport: (instId, jobId) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/approve-report`).then((r) => r.data),
+  shareReport: (instId, jobId) =>
+    api.post(`/institution/${instId}/paper-checking/jobs/${jobId}/share-report`).then((r) => r.data),
+  downloadReportPdf: (instId, jobId) =>
+    api.get(`/institution/${instId}/paper-checking/jobs/${jobId}/report/pdf`, { responseType: 'blob' }).then((r) => r.data),
 };
 
 export const institutionReportsService = {
