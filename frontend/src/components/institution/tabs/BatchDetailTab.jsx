@@ -5,36 +5,143 @@ import {
   ArrowLeft,
   Users,
   Plus,
-  Upload,
   Search,
   BookOpen,
   TrendingUp,
   Award,
   Trash2,
-  CheckCircle2,
   AlertCircle,
   X,
-  CheckSquare,
-  Square,
-  FileText,
-  Filter
+  Edit,
 } from 'lucide-react';
 import { institutionDashboardService } from '../../../lib/services.js';
 import { useToast } from '../../../context/ToastContext.jsx';
-import { Spinner, CustomSelectDropdown } from '../../ui.jsx';
+import { Spinner } from '../../ui.jsx';
 import {
   DRONA_BATCHES,
   DRONA_STUDENTS,
   DRONA_TESTS,
   isDronaDemoInstitution,
 } from '../../../data/dronaAcademyDemoData.js';
+import {
+  AVATAR_COLORS,
+  getInstitutionTheme,
+  normalizeStreamLabel,
+  getStreamTagClasses,
+  getScoreColor,
+  formatDelta,
+  getInitials,
+} from '../institutionTheme.js';
+
+function ScoreMeter({ value, isDarkMode, className = 'w-[70px] h-1.5' }) {
+  const num = Math.max(0, Math.min(100, Number(value || 0)));
+  const trackCls = isDarkMode ? 'bg-[#22305a]' : 'bg-[#dfe4f1]';
+  return (
+    <span className={`inline-block rounded-full align-middle mr-2 overflow-hidden ${trackCls} ${className}`}>
+      <span
+        className="block h-full rounded-full"
+        style={{
+          width: `${Math.max(3, num)}%`,
+          backgroundColor: getScoreColor(num, isDarkMode),
+        }}
+      />
+    </span>
+  );
+}
+
+function getStreamStrokeColor(stream, isDarkMode) {
+  if (stream === 'NEET') return isDarkMode ? '#2fd4b5' : '#0f9e86';
+  if (stream === 'JEE') return isDarkMode ? '#f6b54a' : '#b8740a';
+  return isDarkMode ? '#5b5cf0' : '#4b4ce0';
+}
+
+function BatchTrendChart({ trend = [], stream, isDarkMode }) {
+  const points = Array.isArray(trend) ? trend : [];
+  if (points.length === 0) {
+    const theme = getInstitutionTheme(isDarkMode);
+    return (
+      <div className={`h-[220px] flex flex-col items-center justify-center rounded-xl border border-dashed text-center px-4 ${theme.lineCls}`}>
+        <TrendingUp className={`h-6 w-6 mb-2 opacity-60 ${theme.faintCls}`} />
+        <p className={`text-sm font-semibold ${theme.mutedCls}`}>No test trend yet</p>
+        <p className={`text-xs mt-1 ${theme.faintCls}`}>
+          Average score per test plots here once students submit tests in this batch.
+        </p>
+      </div>
+    );
+  }
+
+  const width = 620;
+  const height = 225;
+  const margin = { l: 38, r: 58, t: 16, b: 28 };
+  const strokeColor = getStreamStrokeColor(stream, isDarkMode);
+  const gridStroke = isDarkMode ? '#22305a' : '#dfe4f1';
+  const axisText = isDarkMode ? '#a3aecb' : '#4f5a7a';
+
+  const vals = points.map((p) => Number(p.avg_score || 0));
+  const lo = Math.max(0, Math.floor((Math.min(...vals) - 10) / 10) * 10);
+  const hi = Math.min(100, Math.max(lo + 20, Math.ceil((Math.max(...vals) + 10) / 10) * 10));
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(lo + (hi - lo) * f));
+
+  const n = points.length;
+  const xPos = (i) => (n === 1 ? (width - margin.l - margin.r) / 2 + margin.l : margin.l + (i * (width - margin.l - margin.r)) / (n - 1));
+  const yPos = (v) => margin.t + ((hi - v) / (hi - lo || 1)) * (height - margin.t - margin.b);
+
+  const coords = points.map((p, i) => ({
+    x: xPos(i),
+    y: yPos(Number(p.avg_score || 0)),
+    val: Math.round(Number(p.avg_score || 0)),
+    label: p.test_date
+      ? new Date(p.test_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+      : String(p.test_name || '').slice(0, 10),
+  }));
+
+  const linePath = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const areaPath =
+    coords.length > 1
+      ? `${linePath} L${coords[coords.length - 1].x.toFixed(1)} ${yPos(lo).toFixed(1)} L${coords[0].x.toFixed(1)} ${yPos(lo).toFixed(1)} Z`
+      : '';
+  const last = coords[coords.length - 1];
+
+  return (
+    <div className="w-full h-[225px]">
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible" role="img" aria-label="Batch average per test">
+        {ticks.map((t, idx) => (
+          <g key={idx}>
+            <line x1={margin.l} x2={width - margin.r} y1={yPos(t)} y2={yPos(t)} stroke={gridStroke} />
+            <text x={margin.l - 8} y={yPos(t) + 4} textAnchor="end" fill={axisText} fontSize="11.5">
+              {t}%
+            </text>
+          </g>
+        ))}
+
+        {coords.map((p, idx) => (
+          <text key={idx} x={p.x} y={height - 8} textAnchor="middle" fill={axisText} fontSize="11">
+            {p.label}
+          </text>
+        ))}
+
+        {areaPath && <path d={areaPath} fill={strokeColor} opacity="0.14" />}
+        {coords.length > 1 && <path d={linePath} fill="none" stroke={strokeColor} strokeWidth="2.5" strokeLinejoin="round" />}
+        {coords.map((p, idx) => (
+          <circle key={idx} cx={p.x} cy={p.y} r="3.5" fill={strokeColor} />
+        ))}
+        {last && (
+          <text x={last.x + 10} y={last.y + 4} fill={strokeColor} fontSize="12" fontWeight="600">
+            {last.val}%
+          </text>
+        )}
+      </svg>
+    </div>
+  );
+}
 
 export default function BatchDetailTab({
   institution = null,
   instId,
+  batches = [],
   masterStudents = [],
-  allTestSeries = [],
   allAvailableTests = [],
+  onUpdateBatch,
   isDarkMode = true,
 }) {
   const isDronaDemo = isDronaDemoInstitution(institution, instId);
@@ -42,9 +149,19 @@ export default function BatchDetailTab({
   const navigate = useNavigate();
   const toast = useToast();
 
+  const initialBatch = useMemo(() => {
+    const list = Array.isArray(batches) ? batches : [];
+    const fromProp = list.find((b) => String(b.id) === String(batchId));
+    if (fromProp) return fromProp;
+    if (isDronaDemo) {
+      return DRONA_BATCHES.find((b) => String(b.id) === String(batchId)) || DRONA_BATCHES[0];
+    }
+    return null;
+  }, [batches, batchId, isDronaDemo]);
+
   const [activeTab, setActiveTab] = useState('students');
-  const [loading, setLoading] = useState(true);
-  const [batch, setBatch] = useState(null);
+  const [loading, setLoading] = useState(!initialBatch);
+  const [batch, setBatch] = useState(initialBatch);
   const [batchStudents, setBatchStudents] = useState([]);
   const [batchTests, setBatchTests] = useState([]);
   const [performance, setPerformance] = useState(null);
@@ -52,15 +169,26 @@ export default function BatchDetailTab({
 
   // Modals state
   const [showAddStudentsModal, setShowAddStudentsModal] = useState(false);
-  const [showBulkAddModal, setShowBulkAddModal] = useState(false);
   const [showAssignTestModal, setShowAssignTestModal] = useState(false);
+  const [showEditBatchModal, setShowEditBatchModal] = useState(false);
+
+  // Edit batch form
+  const [editForm, setEditForm] = useState({
+    batch_name: '',
+    academic_year: '2026-2027',
+    class_level: 'Class 12',
+    target_exam: 'NEET UG',
+    faculty_name: '',
+    max_capacity: 50,
+    status: 'active',
+  });
+  const [savingEdit, setSavingEdit] = useState(false);
 
   // Add Students modal states
   const [selectedStudentIds, setSelectedStudentIds] = useState([]);
   const [modalSearch, setModalSearch] = useState('');
-  const [modalClassFilter, setModalClassFilter] = useState('All');
   const [modalExamFilter, setModalExamFilter] = useState('All');
-  const [modalAssignmentFilter, setModalAssignmentFilter] = useState('Unassigned'); // 'Unassigned' or 'All'
+  const [modalAssignmentFilter, setModalAssignmentFilter] = useState('Unassigned');
   const [submittingAdd, setSubmittingAdd] = useState(false);
   const [addError, setAddError] = useState('');
 
@@ -88,7 +216,7 @@ export default function BatchDetailTab({
       ]);
 
       const foundBatch = isDronaDemo
-        ? (DRONA_BATCHES.find((b) => String(b.id) === String(batchId)) || DRONA_BATCHES[0])
+        ? DRONA_BATCHES.find((b) => String(b.id) === String(batchId)) || DRONA_BATCHES[0]
         : null;
 
       if (detailRes?.batch) {
@@ -100,7 +228,7 @@ export default function BatchDetailTab({
       if (Array.isArray(studentsRes?.students)) {
         setBatchStudents(studentsRes.students);
       } else {
-        const pool = masterStudents.length > 0 ? masterStudents : (isDronaDemo ? DRONA_STUDENTS : []);
+        const pool = masterStudents.length > 0 ? masterStudents : isDronaDemo ? DRONA_STUDENTS : [];
         const targetStudents = pool.filter(
           (s) =>
             String(s.batch_id) === String(batchId) ||
@@ -113,7 +241,7 @@ export default function BatchDetailTab({
       if (testsRes?.tests && (testsRes.tests.length > 0 || !isDronaDemo)) {
         setBatchTests(testsRes.tests);
       } else {
-        setBatchTests(allAvailableTests.length > 0 ? allAvailableTests : (isDronaDemo ? DRONA_TESTS : []));
+        setBatchTests(allAvailableTests.length > 0 ? allAvailableTests : isDronaDemo ? DRONA_TESTS : []);
       }
 
       if (perfRes?.performance) {
@@ -121,13 +249,17 @@ export default function BatchDetailTab({
       } else {
         setPerformance({
           avg_score: foundBatch?.average_score || 0,
+          average_score: foundBatch?.average_score || 0,
           highest_score: foundBatch?.highest_score || 0,
           total_students: foundBatch?.student_count || 0,
           active_students: foundBatch?.active_students || 0,
+          participation_rate: foundBatch?.student_count ? 100 : 0,
+          test_trend: [],
+          subject_performance: [],
+          students: [],
         });
       }
-    } catch (err) {
-      console.warn('Batch detail fallback engaged:', err);
+    } catch (_) {
       if (isDronaDemo) {
         const foundBatch = DRONA_BATCHES.find((b) => String(b.id) === String(batchId)) || DRONA_BATCHES[0];
         setBatch(foundBatch);
@@ -139,7 +271,6 @@ export default function BatchDetailTab({
     }
   };
 
-  // Filter batch students
   const filteredBatchStudents = useMemo(() => {
     return batchStudents.filter(
       (st) =>
@@ -149,39 +280,57 @@ export default function BatchDetailTab({
     );
   }, [batchStudents, search]);
 
-  // Master students available for assignment
   const eligibleMasterStudents = useMemo(() => {
     return masterStudents.filter((st) => {
       const matchesSearch =
         (st.name || '').toLowerCase().includes(modalSearch.toLowerCase()) ||
         (st.email || '').toLowerCase().includes(modalSearch.toLowerCase()) ||
         (st.roll_number || '').toLowerCase().includes(modalSearch.toLowerCase());
-
-      const matchesClass =
-        modalClassFilter === 'All' ||
-        (st.class_level || st.class || '').toLowerCase().includes(modalClassFilter.toLowerCase());
-
       const matchesExam =
-        modalExamFilter === 'All' ||
-        (st.target_exam || '').toLowerCase().includes(modalExamFilter.toLowerCase());
-
+        modalExamFilter === 'All' || (st.target_exam || '').toLowerCase().includes(modalExamFilter.toLowerCase());
       const matchesAssignment =
-        modalAssignmentFilter === 'All' ||
-        (modalAssignmentFilter === 'Unassigned' && !st.batch_id);
-
-      return matchesSearch && matchesClass && matchesExam && matchesAssignment;
+        modalAssignmentFilter === 'All' || (modalAssignmentFilter === 'Unassigned' && !st.batch_id);
+      return matchesSearch && matchesExam && matchesAssignment;
     });
-  }, [masterStudents, modalSearch, modalClassFilter, modalExamFilter, modalAssignmentFilter]);
+  }, [masterStudents, modalSearch, modalExamFilter, modalAssignmentFilter]);
 
-  // Capacity calculations
   const maxCapacity = batch?.max_capacity || 50;
   const currentCount = batchStudents.length;
   const availableSeats = Math.max(0, maxCapacity - currentCount);
-
-  // Check if selected additions exceed capacity
   const isCapacityExceeded = selectedStudentIds.length > availableSeats;
 
-  // Add students handler
+  const openEditModal = () => {
+    setEditForm({
+      batch_name: batch?.batch_name || batch?.name || '',
+      academic_year: batch?.academic_year || '2026-2027',
+      class_level: batch?.class_level || 'Class 12',
+      target_exam: batch?.target_exam || 'NEET UG',
+      faculty_name: batch?.faculty_name || '',
+      max_capacity: batch?.max_capacity || 50,
+      status: batch?.status || 'active',
+    });
+    setShowEditBatchModal(true);
+  };
+
+  const handleSaveBatchEdit = async (e) => {
+    e.preventDefault();
+    if (!editForm.batch_name.trim()) return;
+    setSavingEdit(true);
+    try {
+      if (typeof onUpdateBatch === 'function') {
+        await onUpdateBatch(batchId, editForm);
+      } else {
+        await institutionDashboardService.updateBatch(instId, batchId, editForm);
+      }
+      setShowEditBatchModal(false);
+      await loadBatchData();
+    } catch (err) {
+      toast.error(err.message || 'Failed to update batch');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const handleAddSelectedStudents = async () => {
     if (selectedStudentIds.length === 0) return;
     if (isCapacityExceeded) {
@@ -205,7 +354,6 @@ export default function BatchDetailTab({
     }
   };
 
-  // Remove student handler
   const handleConfirmRemove = async () => {
     if (!confirmRemoveStudent) return;
     try {
@@ -218,7 +366,6 @@ export default function BatchDetailTab({
     }
   };
 
-  // Assign test series handler
   const handleAssignTestSubmit = async (e) => {
     e.preventDefault();
     if (!selectedTestId) return;
@@ -240,680 +387,848 @@ export default function BatchDetailTab({
     }
   };
 
-  const textMutedClass = isDarkMode ? 'text-slate-400' : 'text-slate-600';
-  const textSubtleClass = isDarkMode ? 'text-slate-500' : 'text-slate-500';
+  const theme = getInstitutionTheme(isDarkMode);
+  const inputCls = isDarkMode
+    ? 'border-[#22305a] bg-[#0a1022] text-[#eef1fb] placeholder-[#7d89ad] focus:border-[#5b5cf0]'
+    : 'border-[#dfe4f1] bg-[#f8f9fd] text-[#121933] placeholder-[#6b7596] focus:border-[#4b4ce0]';
 
   if (loading && !batch) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <Spinner size="lg" className="text-purple-500" />
-        <p className={`text-xs mt-3 font-semibold ${textMutedClass}`}>Loading batch details...</p>
+        <Spinner size="lg" className="text-[#5b5cf0]" />
+        <p className={`text-xs mt-3 font-semibold ${theme.mutedCls}`}>Loading batch details...</p>
       </div>
     );
   }
 
+  const batchName = batch?.batch_name || batch?.name || `Batch #${batchId}`;
+  const streamLabel = normalizeStreamLabel(batch?.target_exam || 'NEET');
+  const avgScore = Number(performance?.average_score ?? performance?.avg_score ?? batch?.average_score ?? 0);
+  const scoreDelta = formatDelta(performance?.score_change);
+  const improvingCount = Number(performance?.improving_count ?? 0);
+  const followupCount = Number(performance?.followup_count ?? 0);
+  const totalStudents = Number(performance?.total_students ?? currentCount);
+  const activeStudents = Number(performance?.active_students ?? 0);
+  const participationRate = Number(
+    performance?.participation_rate ?? (totalStudents > 0 ? Math.round((activeStudents / totalStudents) * 100) : 0)
+  );
+  const subjectPerf = Array.isArray(performance?.subject_performance) ? performance.subject_performance : [];
+  const testTrend = Array.isArray(performance?.test_trend) ? performance.test_trend : [];
+  const perfStudents = Array.isArray(performance?.students) ? performance.students : [];
+  const isActive = (batch?.status || 'active').toLowerCase() === 'active';
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      {/* BACK BUTTON & HEADER */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 animate-in fade-in duration-200">
+      {/* 1. BACK BUTTON & HEADER (.hello) */}
+      <div>
         <button
+          type="button"
           onClick={() => navigate('/institution/batches')}
-          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
-            isDarkMode ? 'border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-          }`}
+          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-[10px] border text-xs font-semibold transition cursor-pointer ${theme.btnOutlineCls}`}
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Batches</span>
         </button>
       </div>
 
-      {/* BATCH HEADER CARD */}
-      <div className={`rounded-3xl border p-6 sm:p-8 shadow-2xs space-y-6 ${
-        isDarkMode ? 'bg-[#0E1726] border-slate-800 text-white' : 'bg-white border-slate-200/90 text-slate-900 shadow-sm'
-      }`}>
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-xs font-black uppercase ${
-                isDarkMode ? 'bg-purple-500/10 border-purple-500/20 text-purple-400' : 'bg-purple-50 border-purple-200 text-purple-700'
-              }`}>
-                {batch?.target_exam || 'NEET UG'} • {batch?.class_level || 'Class 12'} • {batch?.academic_year || '2026–2027'}
-              </span>
-
-              <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-xs font-bold ${
-                (batch?.status || 'active').toLowerCase() === 'active'
-                  ? (isDarkMode ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-emerald-50 border-emerald-200 text-emerald-700')
-                  : (isDarkMode ? 'bg-slate-800 border-slate-700 text-slate-400' : 'bg-slate-100 border-slate-300 text-slate-600')
-              }`}>
-                Status: {batch?.status ? batch.status.charAt(0).toUpperCase() + batch.status.slice(1) : 'Active'}
-              </span>
-            </div>
-
-            <h1 className={`text-2xl sm:text-3xl font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-              {batch?.batch_name || batch?.name || `Batch #${batchId}`}
-            </h1>
-
-            <p className={`text-xs font-semibold ${textMutedClass}`}>
-              Faculty / Coordinator: <span className={isDarkMode ? 'text-slate-200' : 'text-slate-800'}>{batch?.faculty_name || 'Unassigned Faculty'}</span>
-            </p>
-          </div>
-
-          {/* QUICK STAT BADGES */}
-          <div className="flex flex-wrap items-center gap-4">
-            <div className={`p-4 rounded-2xl border min-w-[140px] text-center ${
-              isDarkMode ? 'bg-slate-900/80 border-slate-800' : 'bg-slate-50 border-slate-200'
-            }`}>
-              <span className={`text-[10px] font-bold uppercase block ${textMutedClass}`}>Batch Enrolled</span>
-              <span className="text-2xl font-black text-cyan-600 dark:text-cyan-400">{currentCount}</span>
-              <span className={`text-[10px] font-bold block ${textSubtleClass}`}>/ {maxCapacity} Max Seats</span>
-            </div>
-
-            <div className={`p-4 rounded-2xl border min-w-[140px] text-center ${
-              isDarkMode ? 'bg-slate-900/80 border-slate-800' : 'bg-slate-50 border-slate-200'
-            }`}>
-              <span className={`text-[10px] font-bold uppercase block ${textMutedClass}`}>Batch Average</span>
-              <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{batch?.average_score || 0}%</span>
-              <span className={`text-[10px] font-bold block ${textSubtleClass}`}>Accuracy Score</span>
-            </div>
+      <section className="flex flex-wrap items-end justify-between gap-4 pt-1 pb-1">
+        <div className="max-w-2xl space-y-1.5">
+          <h2 className={`text-2xl sm:text-[30px] font-bold tracking-tight leading-tight ${theme.titleCls}`}>
+            {batchName}
+          </h2>
+          <div className={`flex flex-wrap items-center gap-2 text-sm ${theme.mutedCls}`}>
+            <span className={`inline-block text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full ${getStreamTagClasses(streamLabel, isDarkMode)}`}>
+              {streamLabel}
+            </span>
+            <span>{batch?.class_level || 'Class 12'}</span>
+            <span>·</span>
+            <span>{batch?.academic_year || '2026-2027'}</span>
+            <span>·</span>
+            <span>{batch?.faculty_name || 'Unassigned Faculty'}</span>
+            <span>·</span>
+            <span>{currentCount} of {maxCapacity} seats used</span>
+            <span
+              className={`inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                isActive
+                  ? isDarkMode ? 'bg-[#16213f] text-[#3ddc97]' : 'bg-[#eef1f9] text-[#13865a]'
+                  : isDarkMode ? 'bg-[#16213f] text-[#a3aecb]' : 'bg-[#eef1f9] text-[#4f5a7a]'
+              }`}
+            >
+              {isActive ? 'Active' : 'Inactive'}
+            </span>
           </div>
         </div>
 
-        {/* NAVIGATION TABS */}
-        <div className={`flex border-b gap-6 text-xs font-extrabold ${isDarkMode ? 'border-slate-800/80' : 'border-slate-200'}`}>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
-            onClick={() => setActiveTab('students')}
-            className={`pb-3 border-b-2 transition flex items-center gap-2 cursor-pointer ${
-              activeTab === 'students'
-                ? 'border-purple-500 text-purple-600 dark:text-purple-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
+            type="button"
+            onClick={openEditModal}
+            className={`inline-flex items-center gap-2 rounded-[10px] border px-3.5 py-2 text-sm font-semibold transition cursor-pointer ${theme.btnOutlineCls}`}
           >
-            <Users className="h-4 w-4" />
-            <span>Students ({currentCount})</span>
+            <Edit className="h-4 w-4" />
+            <span>Edit batch</span>
           </button>
-
           <button
-            onClick={() => setActiveTab('tests')}
-            className={`pb-3 border-b-2 transition flex items-center gap-2 cursor-pointer ${
-              activeTab === 'tests'
-                ? 'border-purple-500 text-purple-600 dark:text-purple-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
+            type="button"
+            onClick={() => {
+              setSelectedStudentIds([]);
+              setModalSearch('');
+              setAddError('');
+              setShowAddStudentsModal(true);
+            }}
+            className={`inline-flex items-center gap-2 rounded-[10px] border px-3.5 py-2 text-sm font-semibold transition cursor-pointer ${theme.btnOutlineCls}`}
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add students</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAssignTestModal(true)}
+            className="inline-flex items-center gap-2 rounded-[10px] bg-[#5b5cf0] hover:bg-[#4b4ce0] px-3.5 py-2 text-sm font-semibold text-white transition cursor-pointer"
           >
             <BookOpen className="h-4 w-4" />
-            <span>Assigned Test Series ({batchTests.length})</span>
+            <span>Assign test</span>
           </button>
+        </div>
+      </section>
 
-          <button
-            onClick={() => setActiveTab('performance')}
-            className={`pb-3 border-b-2 transition flex items-center gap-2 cursor-pointer ${
-              activeTab === 'performance'
-                ? 'border-purple-500 text-purple-600 dark:text-purple-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <TrendingUp className="h-4 w-4" />
-            <span>Performance</span>
-          </button>
+      {/* 2. FOUR KPI CARDS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div className={`rounded-2xl border p-4 sm:p-5 ${theme.cardCls}`}>
+          <div className={`text-[13px] font-semibold ${theme.mutedCls}`}>Batch average</div>
+          <div className="text-[30px] font-bold tracking-tight leading-tight mt-1 mb-0.5 tabular-nums">
+            {Math.round(avgScore)}%
+          </div>
+          <div className={`text-[13px] ${theme.faintCls}`}>
+            {scoreDelta ? (
+              <>
+                <span className={scoreDelta.tone === 'up' ? 'text-[#3ddc97] font-semibold' : scoreDelta.tone === 'down' ? 'text-[#ff7a7a] font-semibold' : 'font-semibold'}>
+                  {scoreDelta.text}
+                </span>{' '}
+                pts over recent tests
+              </>
+            ) : (
+              `${performance?.total_attempts || 0} submission(s) recorded`
+            )}
+          </div>
+        </div>
+
+        <div className={`rounded-2xl border p-4 sm:p-5 ${theme.cardCls}`}>
+          <div className={`text-[13px] font-semibold ${theme.mutedCls}`}>Improving</div>
+          <div className="text-[30px] font-bold tracking-tight leading-tight mt-1 mb-0.5 tabular-nums">
+            {improvingCount}
+          </div>
+          <div className={`text-[13px] ${theme.faintCls}`}>Up 10+ pts over recent tests</div>
+        </div>
+
+        <div className={`rounded-2xl border p-4 sm:p-5 ${theme.cardCls}`}>
+          <div className={`text-[13px] font-semibold ${theme.mutedCls}`}>Need follow-up</div>
+          <div className="text-[30px] font-bold tracking-tight leading-tight mt-1 mb-0.5 tabular-nums">
+            {followupCount}
+          </div>
+          <div className={`text-[13px] ${theme.faintCls}`}>Score drops, low avg, or 0 attempts</div>
+        </div>
+
+        <div className={`rounded-2xl border p-4 sm:p-5 ${theme.cardCls}`}>
+          <div className={`text-[13px] font-semibold ${theme.mutedCls}`}>Test participation</div>
+          <div className="text-[30px] font-bold tracking-tight leading-tight mt-1 mb-0.5 tabular-nums">
+            {participationRate}%
+          </div>
+          <div className={`text-[13px] ${theme.faintCls}`}>
+            {activeStudents} of {totalStudents} students attempted
+          </div>
         </div>
       </div>
 
-      {/* TAB 1: BATCH STUDENTS */}
+      {/* 3. CLEAN TABS BAR (.tabs) */}
+      <div className={`flex border-b gap-1 overflow-x-auto ${theme.lineCls}`} role="tablist">
+        {[
+          { id: 'students', label: `Students (${currentCount})`, icon: Users },
+          { id: 'tests', label: `Assigned Test Series (${batchTests.length})`, icon: BookOpen },
+          { id: 'performance', label: 'Performance', icon: TrendingUp },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const selected = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3.5 py-2.5 text-sm font-semibold border-b-2 transition inline-flex items-center gap-2 whitespace-nowrap cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#5b5cf0] ${
+                selected
+                  ? `border-[#5b5cf0] ${theme.titleCls}`
+                  : `border-transparent ${theme.mutedCls} hover:${theme.titleCls}`
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* TAB 1: STUDENTS IN THIS BATCH */}
       {activeTab === 'students' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="relative w-full sm:w-72">
-              <Search className={`absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} />
+        <section className={`rounded-2xl border p-5 space-y-4 ${theme.cardCls}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="relative flex-1 min-w-[220px] sm:max-w-xs">
+              <Search className={`absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 ${theme.faintCls}`} />
               <input
-                type="text"
+                type="search"
                 placeholder="Search students in batch..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className={`w-full py-2.5 pl-10 pr-3 text-xs font-semibold rounded-2xl border transition ${
-                  isDarkMode ? 'border-slate-800 bg-[#0E1726] text-white placeholder-slate-500' : 'border-slate-200 bg-white text-slate-900 placeholder-slate-400'
-                }`}
+                className={`w-full h-[40px] pl-10 pr-3 text-sm rounded-[10px] border outline-none transition ${inputCls}`}
               />
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <button
-                onClick={() => {
-                  setSelectedStudentIds([]);
-                  setModalSearch('');
-                  setAddError('');
-                  setShowAddStudentsModal(true);
-                }}
-                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:scale-105 transition cursor-pointer"
-              >
-                <Plus className="h-4 w-4" />
-                <span>+ Add Students</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedStudentIds([]);
+                setModalSearch('');
+                setAddError('');
+                setShowAddStudentsModal(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-[10px] bg-[#5b5cf0] hover:bg-[#4b4ce0] px-3.5 py-2 text-sm font-semibold text-white transition cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add students</span>
+            </button>
           </div>
 
           {filteredBatchStudents.length > 0 ? (
-            <div className={`rounded-2xl border overflow-hidden shadow-2xs ${
-              isDarkMode ? 'bg-[#0E1726] border-slate-800' : 'bg-white border-slate-200'
-            }`}>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className={`border-b text-[11px] font-black uppercase tracking-wider ${
-                      isDarkMode ? 'bg-slate-900/60 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-600'
-                    }`}>
-                      <th className="py-3.5 px-4">Student Name</th>
-                      <th className="py-3.5 px-4">Roll Number</th>
-                      <th className="py-3.5 px-4">Class</th>
-                      <th className="py-3.5 px-4">Target Exam</th>
-                      <th className="py-3.5 px-4">Email / Mobile</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/40">
-                    {filteredBatchStudents.map((st) => (
-                      <tr key={st.id} className={`transition ${isDarkMode ? 'hover:bg-slate-800/30' : 'hover:bg-slate-50'}`}>
-                        <td className="py-3.5 px-4 font-bold">
-                          <div className={`font-extrabold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{st.name}</div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded border ${
-                            isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'
-                          }`}>
-                            {st.roll_number || 'N/A'}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 font-medium">{st.class_level || st.class || 'Class 12'}</td>
-                        <td className="py-3.5 px-4">
-                          <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            isDarkMode ? 'bg-blue-500/10 border-blue-500/20 text-blue-400' : 'bg-blue-50 border-blue-200 text-blue-700'
-                          }`}>
-                            {st.target_exam || 'NEET'}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className={`text-xs ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{st.email}</div>
-                          {st.mobile && <div className={`text-[10px] ${textSubtleClass}`}>{st.mobile}</div>}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span className={`inline-flex items-center gap-1 text-[11px] font-bold ${
-                            st.is_blocked ? 'text-rose-500' : 'text-emerald-500'
-                          }`}>
-                            <span className={`h-1.5 w-1.5 rounded-full ${st.is_blocked ? 'bg-rose-500' : 'bg-emerald-500'}`}></span>
-                            {st.is_blocked ? 'Blocked' : 'Active'}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-right">
-                          <button
-                            onClick={() => setConfirmRemoveStudent(st)}
-                            className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition cursor-pointer font-bold text-xs inline-flex items-center gap-1"
-                            title="Remove from Batch"
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className={`border-b ${theme.lineCls}`}>
+                    <th className={`text-left text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Student</th>
+                    <th className={`text-left text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Roll number</th>
+                    <th className={`text-left text-xs font-semibold py-2 px-2 hidden md:table-cell ${theme.faintCls}`}>Class</th>
+                    <th className={`text-left text-xs font-semibold py-2 px-2 hidden sm:table-cell ${theme.faintCls}`}>Stream</th>
+                    <th className={`text-left text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Status</th>
+                    <th className={`text-right text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredBatchStudents.map((st, idx) => (
+                    <tr key={st.id} className={`border-b last:border-b-0 ${theme.lineCls} ${theme.rowHoverCls} transition`}>
+                      <td className="py-2.5 px-2">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className="h-8 w-8 rounded-full grid place-items-center text-xs font-bold text-white shrink-0"
+                            style={{ backgroundColor: AVATAR_COLORS[idx % AVATAR_COLORS.length] }}
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            <span>Remove</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                            {getInitials(st.name)}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="font-semibold leading-tight truncate">{st.name}</div>
+                            <div className={`text-xs truncate ${theme.faintCls}`}>
+                              {st.email}{st.mobile ? ` · ${st.mobile}` : ''}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-2 font-mono text-xs">{st.roll_number || '—'}</td>
+                      <td className={`py-2.5 px-2 hidden md:table-cell ${theme.mutedCls}`}>
+                        {st.class_level || st.class || 'Class 12'}
+                      </td>
+                      <td className="py-2.5 px-2 hidden sm:table-cell">
+                        <span className={`inline-block text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full ${getStreamTagClasses(st.target_exam, isDarkMode)}`}>
+                          {normalizeStreamLabel(st.target_exam || streamLabel)}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-2">
+                        <span
+                          className={`inline-block text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full ${
+                            st.is_blocked
+                              ? isDarkMode ? 'bg-[rgba(255,122,122,0.12)] text-[#ff7a7a]' : 'bg-[rgba(201,56,56,0.08)] text-[#c93838]'
+                              : isDarkMode ? 'bg-[#16213f] text-[#3ddc97]' : 'bg-[#eef1f9] text-[#13865a]'
+                          }`}
+                        >
+                          {st.is_blocked ? 'Blocked' : 'Active'}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-2 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmRemoveStudent(st)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                            isDarkMode ? 'text-[#ff7a7a] hover:bg-[rgba(255,122,122,0.12)]' : 'text-[#c93838] hover:bg-[rgba(201,56,56,0.08)]'
+                          }`}
+                          title="Remove from batch"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Remove</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ) : (
-            <div className={`rounded-3xl border p-12 text-center space-y-3 ${
-              isDarkMode ? 'bg-[#0E1726] border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-700 shadow-sm'
-            }`}>
-              <Users className="h-10 w-10 text-purple-400 mx-auto" />
-              <h3 className={`text-lg font-extrabold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                {search ? 'No matching students found' : 'No students in this batch yet'}
-              </h3>
-              <p className={`text-xs max-w-sm mx-auto ${textMutedClass}`}>
-                {search ? 'Try adjusting your search query.' : 'Click below to assign existing institution students to this batch.'}
+            <div className={`py-10 text-center rounded-xl border border-dashed ${theme.lineCls}`}>
+              <Users className={`h-7 w-7 mx-auto mb-2 opacity-60 ${theme.faintCls}`} />
+              <p className={`text-sm font-semibold ${theme.mutedCls}`}>
+                {search ? 'No matching students in this batch' : 'No students enrolled in this batch yet'}
               </p>
               {!search && (
                 <button
+                  type="button"
                   onClick={() => {
                     setSelectedStudentIds([]);
                     setModalSearch('');
                     setAddError('');
                     setShowAddStudentsModal(true);
                   }}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-500 transition cursor-pointer mt-2"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-[10px] bg-[#5b5cf0] hover:bg-[#4b4ce0] px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
                 >
-                  <Plus className="h-4 w-4" />
-                  <span>+ Add Students</span>
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add students</span>
                 </button>
               )}
             </div>
           )}
-        </div>
+        </section>
       )}
 
       {/* TAB 2: ASSIGNED TEST SERIES */}
       {activeTab === 'tests' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className={`text-base font-extrabold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-              Batch Test Papers & Series ({batchTests.length})
-            </h3>
+        <section className="space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className={`text-[17px] font-bold tracking-tight ${theme.titleCls}`}>
+                Batch test papers &amp; series ({batchTests.length})
+              </h3>
+              <p className={`text-[13px] ${theme.mutedCls}`}>
+                Tests and series available to students in {batchName}.
+              </p>
+            </div>
             <button
+              type="button"
               onClick={() => setShowAssignTestModal(true)}
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:scale-105 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[10px] bg-[#5b5cf0] hover:bg-[#4b4ce0] px-3.5 py-2 text-sm font-semibold text-white transition cursor-pointer"
             >
               <BookOpen className="h-4 w-4" />
-              <span>Assign Test Series</span>
+              <span>Assign test series</span>
             </button>
           </div>
 
           {batchTests.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {batchTests.map((t) => (
-                <div
-                  key={t.id}
-                  className={`rounded-2xl border p-5 space-y-3 ${
-                    isDarkMode ? 'bg-[#0E1726] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900 shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className={`inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                        isDarkMode ? 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400' : 'bg-cyan-50 border-cyan-200 text-cyan-700'
-                      }`}>
+                <div key={t.id} className={`rounded-2xl border p-5 space-y-3 ${theme.cardCls}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className={`inline-block text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full ${getStreamTagClasses(t.test_type || streamLabel, isDarkMode)}`}>
                         {t.test_type || 'CBT Assessment'}
                       </span>
-                      <h4 className={`text-base font-extrabold mt-1 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.test_name}</h4>
+                      <h4 className={`text-base font-bold mt-2 ${theme.titleCls}`}>{t.test_name || t.title}</h4>
                     </div>
-                    <span className="text-xs font-bold text-emerald-500">Active</span>
+                    <span className={`text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
+                      isDarkMode ? 'bg-[#16213f] text-[#3ddc97]' : 'bg-[#eef1f9] text-[#13865a]'
+                    }`}>
+                      Active
+                    </span>
                   </div>
 
-                  <div className={`grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t ${isDarkMode ? 'border-slate-800' : 'border-slate-100'}`}>
+                  <div className={`grid grid-cols-3 gap-2 pt-3 border-t text-xs ${theme.lineCls}`}>
                     <div>
-                      <span className={`text-[10px] block ${textMutedClass}`}>Duration</span>
-                      <span className="font-bold">{t.duration_minutes || 180} mins</span>
+                      <span className={`block ${theme.faintCls}`}>Duration</span>
+                      <span className="font-semibold tabular-nums">{t.duration_minutes || 180} mins</span>
                     </div>
                     <div>
-                      <span className={`text-[10px] block ${textMutedClass}`}>Max Marks</span>
-                      <span className="font-bold">{t.max_marks || 720}</span>
+                      <span className={`block ${theme.faintCls}`}>Max marks</span>
+                      <span className="font-semibold tabular-nums">{t.max_marks || 720}</span>
                     </div>
                     <div>
-                      <span className={`text-[10px] block ${textMutedClass}`}>Assigned</span>
-                      <span className="font-bold text-purple-400">Batch</span>
+                      <span className={`block ${theme.faintCls}`}>Scope</span>
+                      <span className="font-semibold">Batch</span>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className={`rounded-3xl border p-12 text-center space-y-3 ${
-              isDarkMode ? 'bg-[#0E1726] border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-700 shadow-sm'
-            }`}>
-              <BookOpen className="h-10 w-10 text-cyan-400 mx-auto" />
-              <h3 className={`text-lg font-extrabold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>No Test Series Assigned to Batch</h3>
-              <p className={`text-xs max-w-sm mx-auto ${textMutedClass}`}>Assign AIETS test papers to enable candidates in this batch to attempt tests.</p>
+            <div className={`rounded-2xl border p-10 text-center space-y-2.5 ${theme.cardCls}`}>
+              <BookOpen className={`h-7 w-7 mx-auto opacity-60 ${theme.faintCls}`} />
+              <p className={`text-sm font-semibold ${theme.mutedCls}`}>No test series assigned to this batch yet</p>
               <button
+                type="button"
                 onClick={() => setShowAssignTestModal(true)}
-                className="inline-flex items-center gap-2 rounded-2xl bg-cyan-600 px-4 py-2 text-xs font-bold text-white hover:bg-cyan-500 transition cursor-pointer mt-2"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-[10px] bg-[#5b5cf0] hover:bg-[#4b4ce0] px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
               >
-                <BookOpen className="h-4 w-4" />
-                <span>Assign Test Series</span>
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>Assign test series</span>
               </button>
             </div>
           )}
-        </div>
+        </section>
       )}
 
-      {/* TAB 3: BATCH PERFORMANCE */}
+      {/* TAB 3: PERFORMANCE (Matches P.batch in prototype) */}
       {activeTab === 'performance' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className={`p-5 rounded-2xl border ${isDarkMode ? 'bg-[#0E1726] border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <span className={`text-xs font-bold ${textMutedClass}`}>Batch Students</span>
-              <div className="text-2xl font-black mt-1 text-purple-500">{performance?.total_students || currentCount}</div>
-            </div>
-            <div className={`p-5 rounded-2xl border ${isDarkMode ? 'bg-[#0E1726] border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <span className={`text-xs font-bold ${textMutedClass}`}>Tests Attempted</span>
-              <div className="text-2xl font-black mt-1 text-cyan-500">{performance?.tests_attempted || 0}</div>
-            </div>
-            <div className={`p-5 rounded-2xl border ${isDarkMode ? 'bg-[#0E1726] border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <span className={`text-xs font-bold ${textMutedClass}`}>Average Score</span>
-              <div className="text-2xl font-black mt-1 text-emerald-500">{performance?.average_score || 0}%</div>
-            </div>
-            <div className={`p-5 rounded-2xl border ${isDarkMode ? 'bg-[#0E1726] border-slate-800' : 'bg-white border-slate-200 shadow-sm'}`}>
-              <span className={`text-xs font-bold ${textMutedClass}`}>Highest Score</span>
-              <div className="text-2xl font-black mt-1 text-amber-500">{performance?.highest_score || 0}%</div>
-            </div>
+        <div className="space-y-3.5">
+          {/* Chart + Subjects row */}
+          <div className="grid grid-cols-1 xl:grid-cols-[1.65fr_1fr] gap-3.5">
+            <section className={`rounded-2xl border p-5 ${theme.cardCls}`}>
+              <h3 className="text-[17px] font-bold tracking-tight">Batch average per test</h3>
+              <p className={`text-[13px] mt-1 mb-3 ${theme.mutedCls}`}>
+                Score as % of maximum marks across recent tests.
+              </p>
+              <BatchTrendChart trend={testTrend} stream={streamLabel} isDarkMode={isDarkMode} />
+            </section>
+
+            <section className={`rounded-2xl border p-5 ${theme.cardCls}`}>
+              <h3 className="text-[17px] font-bold tracking-tight">Subjects</h3>
+              <p className={`text-[13px] mt-1 mb-3 ${theme.mutedCls}`}>Accuracy across attempted tests.</p>
+              {subjectPerf.length > 0 ? (
+                <div className="space-y-1">
+                  {subjectPerf.map((s) => {
+                    const acc = Math.max(0, Math.min(100, Number(s.accuracy_rate || 0)));
+                    return (
+                      <div key={s.subject} className="grid grid-cols-[110px_minmax(0,1fr)_52px] items-center gap-3 py-1.5 text-sm">
+                        <span className="font-medium truncate">{s.subject}</span>
+                        <span className={`h-2.5 rounded-full relative overflow-hidden ${theme.trackBgCls}`}>
+                          <span
+                            className="block h-full rounded-full"
+                            style={{ width: `${Math.max(2, acc)}%`, backgroundColor: getScoreColor(acc, isDarkMode) }}
+                          />
+                        </span>
+                        <span className="text-right tabular-nums whitespace-nowrap font-semibold">{Math.round(acc)}%</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className={`py-8 text-center rounded-xl border border-dashed ${theme.lineCls}`}>
+                  <p className={`text-sm font-semibold ${theme.mutedCls}`}>No subject accuracy data yet</p>
+                  <p className={`text-xs mt-1 ${theme.faintCls}`}>Subject bars appear after students complete CBT tests.</p>
+                </div>
+              )}
+            </section>
           </div>
 
-          {/* STUDENT PERFORMANCE TABLE */}
-          {performance?.students && performance.students.length > 0 ? (
-            <div className={`rounded-2xl border overflow-hidden shadow-2xs ${
-              isDarkMode ? 'bg-[#0E1726] border-slate-800' : 'bg-white border-slate-200'
-            }`}>
-              <div className="p-4 border-b border-slate-800 font-extrabold text-xs">Batch Student Score Breakdown</div>
+          {/* Student Performance Breakdown Table */}
+          <section className={`rounded-2xl border p-5 ${theme.cardCls}`}>
+            <h3 className="text-[17px] font-bold tracking-tight">Students in this batch</h3>
+            <p className={`text-[13px] mt-1 mb-3 ${theme.mutedCls}`}>Sorted by average score across attempted tests.</p>
+
+            {perfStudents.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full border-collapse text-sm">
                   <thead>
-                    <tr className={`border-b text-[11px] font-black uppercase tracking-wider ${
-                      isDarkMode ? 'bg-slate-900/60 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-600'
-                    }`}>
-                      <th className="py-3 px-4">Student Name</th>
-                      <th className="py-3 px-4">Roll Number</th>
-                      <th className="py-3 px-4">Tests Attempted</th>
-                      <th className="py-3 px-4">Average Score</th>
-                      <th className="py-3 px-4">Highest Score</th>
+                    <tr className={`border-b ${theme.lineCls}`}>
+                      <th className={`text-left text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Student</th>
+                      <th className={`text-left text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Roll number</th>
+                      <th className={`text-right text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Tests done</th>
+                      <th className={`text-right text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Avg score</th>
+                      <th className={`text-right text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Change</th>
+                      <th className={`text-right text-xs font-semibold py-2 px-2 ${theme.faintCls}`}>Highest score</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/40">
-                    {performance.students.map((st) => (
-                      <tr key={st.student_id}>
-                        <td className="py-3 px-4 font-bold">{st.student_name}</td>
-                        <td className="py-3 px-4 font-mono">{st.roll_number || 'N/A'}</td>
-                        <td className="py-3 px-4 font-semibold">{st.attempts_count}</td>
-                        <td className="py-3 px-4 font-black text-emerald-400">{st.average_score}%</td>
-                        <td className="py-3 px-4 font-black text-cyan-400">{st.highest_score}%</td>
-                      </tr>
-                    ))}
+                  <tbody>
+                    {perfStudents.map((st, idx) => {
+                      const delta = formatDelta(st.score_change);
+                      return (
+                        <tr key={st.student_id || idx} className={`border-b last:border-b-0 ${theme.lineCls}`}>
+                          <td className="py-2.5 px-2">
+                            <div className="flex items-center gap-2.5">
+                              <span
+                                className="h-7 w-7 rounded-full grid place-items-center text-[11px] font-bold text-white shrink-0"
+                                style={{ backgroundColor: AVATAR_COLORS[idx % AVATAR_COLORS.length] }}
+                              >
+                                {getInitials(st.student_name)}
+                              </span>
+                              <span className="font-semibold">{st.student_name}</span>
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-2 font-mono text-xs">{st.roll_number || '—'}</td>
+                          <td className="py-2.5 px-2 text-right tabular-nums">{st.attempts_count || 0}</td>
+                          <td className="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">
+                            <ScoreMeter value={st.average_score} isDarkMode={isDarkMode} className="hidden sm:inline-block w-[70px] h-1.5" />
+                            {Math.round(Number(st.average_score || 0))}%
+                          </td>
+                          <td className="py-2.5 px-2 text-right tabular-nums whitespace-nowrap">
+                            {delta ? (
+                              <span className={delta.tone === 'up' ? 'text-[#3ddc97] font-semibold' : delta.tone === 'down' ? 'text-[#ff7a7a] font-semibold' : ''}>
+                                {delta.text}
+                              </span>
+                            ) : (
+                              <span className={theme.faintCls}>—</span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-2 text-right tabular-nums font-semibold">
+                            {Math.round(Number(st.highest_score || 0))}%
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
-            </div>
-          ) : (
-            <div className={`rounded-3xl border p-12 text-center space-y-2 ${
-              isDarkMode ? 'bg-[#0E1726] border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-700'
-            }`}>
-              <Award className="h-10 w-10 text-amber-400 mx-auto" />
-              <h4 className="font-extrabold text-base">No Test Attempt Data Available Yet</h4>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">Performance metrics will automatically calculate as candidates in this batch attempt CBT tests.</p>
-            </div>
-          )}
+            ) : (
+              <div className={`py-8 text-center rounded-xl border border-dashed ${theme.lineCls}`}>
+                <Award className={`h-7 w-7 mx-auto mb-2 opacity-60 ${theme.faintCls}`} />
+                <p className={`text-sm font-semibold ${theme.mutedCls}`}>No test attempt data available yet</p>
+                <p className={`text-xs mt-1 ${theme.faintCls}`}>
+                  Performance metrics calculate automatically as students in this batch complete CBT tests.
+                </p>
+              </div>
+            )}
+          </section>
         </div>
       )}
 
-      {/* MODAL 1: ADD EXISTING STUDENTS TO BATCH */}
-      {showAddStudentsModal && createPortal(
-        <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          <div className={`w-full max-w-2xl rounded-3xl border shadow-2xl p-6 space-y-5 my-auto max-h-[90vh] flex flex-col ${
-            isDarkMode ? 'bg-[#0B1730] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}>
-            <div className="flex items-center justify-between border-b pb-4 border-slate-800">
-              <div>
-                <h3 className={`text-lg font-extrabold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                  Add Students to Batch: {batch?.batch_name || batch?.name}
-                </h3>
-                <p className={`text-xs ${textMutedClass}`}>
-                  Select students from your institution roster. Available seats: <span className="font-bold text-emerald-400">{availableSeats}</span> of {maxCapacity}.
-                </p>
-              </div>
-              <button onClick={() => setShowAddStudentsModal(false)} className="p-1 rounded-lg text-slate-400 hover:text-white">
-                <X className="h-5 w-5" />
-              </button>
+      {/* MODAL: EDIT BATCH */}
+      {showEditBatchModal &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+            <div className={`w-full max-w-md rounded-2xl border shadow-2xl p-6 space-y-4 my-auto ${theme.cardCls}`}>
+              <h3 className={`text-lg font-bold ${theme.titleCls}`}>Edit batch details</h3>
+              <form onSubmit={handleSaveBatchEdit} className="space-y-3.5 text-sm">
+                <div>
+                  <label className={`block text-xs font-semibold mb-1.5 ${theme.mutedCls}`}>Batch name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.batch_name}
+                    onChange={(e) => setEditForm({ ...editForm, batch_name: e.target.value })}
+                    className={`w-full py-2 px-3 rounded-[10px] border outline-none transition ${inputCls}`}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={`block text-xs font-semibold mb-1.5 ${theme.mutedCls}`}>Faculty</label>
+                    <input
+                      type="text"
+                      value={editForm.faculty_name}
+                      onChange={(e) => setEditForm({ ...editForm, faculty_name: e.target.value })}
+                      className={`w-full py-2 px-3 rounded-[10px] border outline-none transition ${inputCls}`}
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-xs font-semibold mb-1.5 ${theme.mutedCls}`}>Seats *</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="10000"
+                      required
+                      value={editForm.max_capacity}
+                      onChange={(e) => setEditForm({ ...editForm, max_capacity: Number(e.target.value) })}
+                      className={`w-full py-2 px-3 rounded-[10px] border outline-none transition ${inputCls}`}
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={`block text-xs font-semibold mb-1.5 ${theme.mutedCls}`}>Academic year</label>
+                    <input
+                      type="text"
+                      value={editForm.academic_year}
+                      onChange={(e) => setEditForm({ ...editForm, academic_year: e.target.value })}
+                      className={`w-full py-2 px-3 rounded-[10px] border outline-none transition ${inputCls}`}
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-xs font-semibold mb-1.5 ${theme.mutedCls}`}>Status</label>
+                    <select
+                      value={editForm.status}
+                      onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                      className={`w-full py-2 px-3 rounded-[10px] border outline-none cursor-pointer ${inputCls}`}
+                    >
+                      <option value="active">Active</option>
+                      <option value="inactive">Inactive</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowEditBatchModal(false)}
+                    className={`px-4 py-2 rounded-[10px] border text-sm font-semibold cursor-pointer ${theme.btnOutlineCls}`}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingEdit}
+                    className="inline-flex items-center gap-2 px-5 py-2 rounded-[10px] bg-[#5b5cf0] hover:bg-[#4b4ce0] text-sm font-semibold text-white cursor-pointer disabled:opacity-50"
+                  >
+                    {savingEdit && <Spinner size="sm" />}
+                    <span>Save changes</span>
+                  </button>
+                </div>
+              </form>
             </div>
+          </div>,
+          document.body
+        )}
 
-            {addError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>{addError}</span>
+      {/* MODAL 1: ADD EXISTING STUDENTS TO BATCH */}
+      {showAddStudentsModal &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+            <div className={`w-full max-w-2xl rounded-2xl border shadow-2xl p-6 space-y-4 my-auto max-h-[90vh] flex flex-col ${theme.cardCls}`}>
+              <div className={`flex items-center justify-between border-b pb-3.5 ${theme.lineCls}`}>
+                <div>
+                  <h3 className={`text-lg font-bold ${theme.titleCls}`}>Add students to {batchName}</h3>
+                  <p className={`text-xs mt-0.5 ${theme.mutedCls}`}>
+                    Available seats: <span className="font-semibold text-[#3ddc97]">{availableSeats}</span> of {maxCapacity}.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddStudentsModal(false)}
+                  className={`p-1.5 rounded-lg cursor-pointer ${theme.mutedCls} hover:${theme.titleCls}`}
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
-            )}
 
-            {/* SEARCH & FILTERS */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="relative">
-                <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} />
-                <input
-                  type="text"
-                  placeholder="Search student..."
-                  value={modalSearch}
-                  onChange={(e) => setModalSearch(e.target.value)}
-                  className={`w-full py-2 pl-9 pr-3 text-xs font-semibold rounded-xl border ${
-                    isDarkMode ? 'border-slate-800 bg-slate-900 text-white placeholder-slate-500' : 'border-slate-200 bg-slate-50 text-slate-900'
-                  }`}
-                />
-              </div>
+              {addError && (
+                <div className={`p-3 rounded-xl text-xs font-semibold flex items-center gap-2 ${
+                  isDarkMode ? 'bg-[rgba(255,122,122,0.12)] text-[#ff7a7a]' : 'bg-[rgba(201,56,56,0.08)] text-[#c93838]'
+                }`}>
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{addError}</span>
+                </div>
+              )}
 
-              <div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="relative">
+                  <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 ${theme.faintCls}`} />
+                  <input
+                    type="text"
+                    placeholder="Search student..."
+                    value={modalSearch}
+                    onChange={(e) => setModalSearch(e.target.value)}
+                    className={`w-full py-2 pl-9 pr-3 text-xs rounded-[10px] border outline-none ${inputCls}`}
+                  />
+                </div>
                 <select
                   value={modalAssignmentFilter}
                   onChange={(e) => setModalAssignmentFilter(e.target.value)}
-                  className={`w-full py-2 px-3 text-xs font-semibold rounded-xl border ${
-                    isDarkMode ? 'border-slate-800 bg-slate-900 text-slate-200' : 'border-slate-200 bg-slate-50 text-slate-800'
-                  }`}
+                  className={`w-full py-2 px-3 text-xs rounded-[10px] border outline-none ${inputCls}`}
                 >
-                  <option value="Unassigned">Unassigned Students</option>
-                  <option value="All">All Institution Students</option>
+                  <option value="Unassigned">Unassigned students</option>
+                  <option value="All">All institution students</option>
                 </select>
-              </div>
-
-              <div>
                 <select
                   value={modalExamFilter}
                   onChange={(e) => setModalExamFilter(e.target.value)}
-                  className={`w-full py-2 px-3 text-xs font-semibold rounded-xl border ${
-                    isDarkMode ? 'border-slate-800 bg-slate-900 text-slate-200' : 'border-slate-200 bg-slate-50 text-slate-800'
-                  }`}
+                  className={`w-full py-2 px-3 text-xs rounded-[10px] border outline-none ${inputCls}`}
                 >
-                  <option value="All">All Target Exams</option>
+                  <option value="All">All target exams</option>
                   <option value="NEET">NEET</option>
                   <option value="JEE">JEE</option>
                   <option value="Foundation">Foundation</option>
                 </select>
               </div>
-            </div>
 
-            {/* STUDENTS LIST TABLE */}
-            <div className="flex-1 overflow-y-auto border rounded-2xl border-slate-800/80 max-h-72">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className={`border-b text-[10px] font-black uppercase ${
-                    isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-400' : 'bg-slate-100 border-slate-200 text-slate-600'
-                  }`}>
-                    <th className="py-2.5 px-3 w-10 text-center">
-                      <input
-                        type="checkbox"
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            const selectable = eligibleMasterStudents
-                              .filter((st) => String(st.batch_id) !== String(batchId))
-                              .map((st) => st.id);
-                            setSelectedStudentIds(selectable);
-                          } else {
-                            setSelectedStudentIds([]);
-                          }
-                        }}
-                        checked={
-                          selectedStudentIds.length > 0 &&
-                          selectedStudentIds.length === eligibleMasterStudents.filter((st) => String(st.batch_id) !== String(batchId)).length
-                        }
-                        className="rounded border-slate-700 cursor-pointer"
-                      />
-                    </th>
-                    <th className="py-2.5 px-3">Student Name</th>
-                    <th className="py-2.5 px-3">Roll No</th>
-                    <th className="py-2.5 px-3">Target Exam</th>
-                    <th className="py-2.5 px-3">Current Batch</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/40">
-                  {eligibleMasterStudents.length > 0 ? (
-                    eligibleMasterStudents.map((st) => {
-                      const isAlreadyInBatch = String(st.batch_id) === String(batchId);
-                      const isSelected = selectedStudentIds.includes(st.id);
-
-                      return (
-                        <tr
-                          key={st.id}
-                          onClick={() => {
-                            if (isAlreadyInBatch) return;
-                            if (isSelected) {
-                              setSelectedStudentIds(selectedStudentIds.filter((id) => id !== st.id));
+              <div className={`flex-1 overflow-y-auto border rounded-xl max-h-72 ${theme.lineCls}`}>
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className={`border-b ${theme.lineCls} ${isDarkMode ? 'bg-[#16213f]' : 'bg-[#eef1f9]'}`}>
+                      <th className="py-2.5 px-3 w-10 text-center">
+                        <input
+                          type="checkbox"
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedStudentIds(
+                                eligibleMasterStudents.filter((st) => String(st.batch_id) !== String(batchId)).map((st) => st.id)
+                              );
                             } else {
-                              setSelectedStudentIds([...selectedStudentIds, st.id]);
+                              setSelectedStudentIds([]);
                             }
                           }}
-                          className={`transition cursor-pointer ${
-                            isAlreadyInBatch
-                              ? 'opacity-50 bg-slate-900/30 cursor-not-allowed'
-                              : isSelected
-                              ? (isDarkMode ? 'bg-purple-900/20' : 'bg-purple-50')
-                              : (isDarkMode ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50')
-                          }`}
-                        >
-                          <td className="py-2.5 px-3 text-center">
-                            <input
-                              type="checkbox"
-                              disabled={isAlreadyInBatch}
-                              checked={isSelected || isAlreadyInBatch}
-                              onChange={() => {}}
-                              className="rounded border-slate-700 cursor-pointer"
-                            />
-                          </td>
-                          <td className="py-2.5 px-3 font-bold">{st.name}</td>
-                          <td className="py-2.5 px-3 font-mono text-[11px]">{st.roll_number || 'N/A'}</td>
-                          <td className="py-2.5 px-3">{st.target_exam || 'NEET'}</td>
-                          <td className="py-2.5 px-3 font-medium">
-                            {isAlreadyInBatch ? (
-                              <span className="text-emerald-400 font-bold">✓ Already in Batch</span>
-                            ) : st.batch_name ? (
-                              <span className="text-slate-400">{st.batch_name}</span>
-                            ) : (
-                              <span className="text-amber-400 font-bold">Unassigned</span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })
-                  ) : (
-                    <tr>
-                      <td colSpan="5" className="py-8 text-center text-xs text-slate-400">
-                        No matching students found in master roster.
-                      </td>
+                          checked={
+                            selectedStudentIds.length > 0 &&
+                            selectedStudentIds.length === eligibleMasterStudents.filter((st) => String(st.batch_id) !== String(batchId)).length
+                          }
+                          className="cursor-pointer"
+                        />
+                      </th>
+                      <th className={`py-2.5 px-3 font-semibold ${theme.faintCls}`}>Student</th>
+                      <th className={`py-2.5 px-3 font-semibold ${theme.faintCls}`}>Roll no</th>
+                      <th className={`py-2.5 px-3 font-semibold ${theme.faintCls}`}>Exam</th>
+                      <th className={`py-2.5 px-3 font-semibold ${theme.faintCls}`}>Current batch</th>
                     </tr>
+                  </thead>
+                  <tbody>
+                    {eligibleMasterStudents.length > 0 ? (
+                      eligibleMasterStudents.map((st) => {
+                        const isAlreadyInBatch = String(st.batch_id) === String(batchId);
+                        const isSelected = selectedStudentIds.includes(st.id);
+                        return (
+                          <tr
+                            key={st.id}
+                            onClick={() => {
+                              if (isAlreadyInBatch) return;
+                              setSelectedStudentIds(
+                                isSelected ? selectedStudentIds.filter((id) => id !== st.id) : [...selectedStudentIds, st.id]
+                              );
+                            }}
+                            className={`border-b last:border-b-0 ${theme.lineCls} transition ${
+                              isAlreadyInBatch
+                                ? 'opacity-50 cursor-not-allowed'
+                                : isSelected
+                                  ? isDarkMode ? 'bg-[#5b5cf0]/20 cursor-pointer' : 'bg-[#4b4ce0]/10 cursor-pointer'
+                                  : `${theme.rowHoverCls} cursor-pointer`
+                            }`}
+                          >
+                            <td className="py-2.5 px-3 text-center">
+                              <input
+                                type="checkbox"
+                                disabled={isAlreadyInBatch}
+                                checked={isSelected || isAlreadyInBatch}
+                                onChange={() => {}}
+                                className="cursor-pointer"
+                              />
+                            </td>
+                            <td className="py-2.5 px-3 font-semibold">{st.name}</td>
+                            <td className="py-2.5 px-3 font-mono">{st.roll_number || '—'}</td>
+                            <td className="py-2.5 px-3">{st.target_exam || 'NEET'}</td>
+                            <td className="py-2.5 px-3">
+                              {isAlreadyInBatch ? (
+                                <span className="text-[#3ddc97] font-semibold">Already in batch</span>
+                              ) : st.batch_name ? (
+                                <span className={theme.mutedCls}>{st.batch_name}</span>
+                              ) : (
+                                <span className="text-[#f6b54a] font-semibold">Unassigned</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan="5" className={`py-8 text-center text-xs ${theme.mutedCls}`}>
+                          No matching students found in roster.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className={`flex flex-wrap items-center justify-between gap-3 pt-3 border-t ${theme.lineCls}`}>
+                <div className="text-xs">
+                  <span className="font-bold text-[#5b5cf0]">{selectedStudentIds.length}</span> student(s) selected
+                  {isCapacityExceeded && (
+                    <span className="ml-2 font-semibold text-[#ff7a7a]">
+                      (Exceeds seats by {selectedStudentIds.length - availableSeats})
+                    </span>
                   )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* CAPACITY SUMMARY & ACTION FOOTER */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-800">
-              <div className="text-xs">
-                <span className="font-extrabold text-purple-400">{selectedStudentIds.length}</span> Student(s) Selected
-                {isCapacityExceeded && (
-                  <span className="ml-2 font-bold text-rose-500">
-                    (Exceeds capacity by {selectedStudentIds.length - availableSeats})
-                  </span>
-                )}
-              </div>
-
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowAddStudentsModal(false)}
-                  className={`px-4 py-2 rounded-xl border text-xs font-bold ${
-                    isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-700'
-                  }`}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  disabled={submittingAdd || selectedStudentIds.length === 0 || isCapacityExceeded}
-                  onClick={handleAddSelectedStudents}
-                  className="px-5 py-2 rounded-xl bg-purple-600 font-bold text-xs text-white hover:bg-purple-500 disabled:opacity-50 cursor-pointer shadow-md"
-                >
-                  {submittingAdd ? 'Adding...' : 'Add Selected Students'}
-                </button>
+                </div>
+                <div className="flex justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddStudentsModal(false)}
+                    className={`px-4 py-2 rounded-[10px] border text-sm font-semibold cursor-pointer ${theme.btnOutlineCls}`}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submittingAdd || selectedStudentIds.length === 0 || isCapacityExceeded}
+                    onClick={handleAddSelectedStudents}
+                    className="px-4 py-2 rounded-[10px] bg-[#5b5cf0] hover:bg-[#4b4ce0] font-semibold text-sm text-white disabled:opacity-50 cursor-pointer"
+                  >
+                    {submittingAdd ? 'Adding...' : 'Add selected students'}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* MODAL 2: ASSIGN TEST SERIES MODAL */}
-      {showAssignTestModal && createPortal(
-        <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          <div className={`w-full max-w-md rounded-3xl border shadow-2xl p-6 space-y-5 my-auto ${
-            isDarkMode ? 'bg-[#0B1730] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}>
-            <h3 className={`text-lg font-extrabold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-              Assign Test Series to {batch?.batch_name || batch?.name}
-            </h3>
+      {showAssignTestModal &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+            <div className={`w-full max-w-md rounded-2xl border shadow-2xl p-6 space-y-4 my-auto ${theme.cardCls}`}>
+              <h3 className={`text-lg font-bold ${theme.titleCls}`}>Assign test to {batchName}</h3>
+              <form onSubmit={handleAssignTestSubmit} className="space-y-4 text-sm">
+                <div>
+                  <label className={`block text-xs font-semibold mb-1.5 ${theme.mutedCls}`}>Available test paper *</label>
+                  <select
+                    required
+                    value={selectedTestId}
+                    onChange={(e) => setSelectedTestId(e.target.value)}
+                    className={`w-full py-2.5 px-3 rounded-[10px] border outline-none cursor-pointer ${inputCls}`}
+                  >
+                    <option value="">-- Choose test paper --</option>
+                    {allAvailableTests.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.test_name || t.title} ({t.duration_minutes || 180}m · {t.max_marks || 720} marks)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAssignTestModal(false)}
+                    className={`px-4 py-2 rounded-[10px] border text-sm font-semibold cursor-pointer ${theme.btnOutlineCls}`}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submittingAssignTest || !selectedTestId}
+                    className="px-4 py-2 rounded-[10px] bg-[#5b5cf0] hover:bg-[#4b4ce0] font-semibold text-sm text-white cursor-pointer disabled:opacity-50"
+                  >
+                    {submittingAssignTest ? 'Assigning...' : 'Assign to batch'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
 
-            <form onSubmit={handleAssignTestSubmit} className="space-y-4 text-xs">
-              <div>
-                <label className={`block font-semibold uppercase mb-1 ${textMutedClass}`}>Select Available Test Paper *</label>
-                <select
-                  required
-                  value={selectedTestId}
-                  onChange={(e) => setSelectedTestId(e.target.value)}
-                  className={`w-full py-2.5 px-3 rounded-xl border transition cursor-pointer ${
-                    isDarkMode ? 'border-slate-800 bg-slate-900 text-slate-200' : 'border-slate-200 bg-slate-50 text-slate-800'
-                  }`}
-                >
-                  <option value="">-- Choose Test Paper --</option>
-                  {allAvailableTests.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.test_name} ({t.duration_minutes || 180}m • {t.max_marks || 720} marks)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-2">
+      {/* CONFIRMATION DIALOG: REMOVE STUDENT */}
+      {confirmRemoveStudent &&
+        createPortal(
+          <div className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className={`w-full max-w-sm rounded-2xl border shadow-2xl p-6 space-y-4 my-auto ${theme.cardCls}`}>
+              <h4 className={`font-bold text-base ${isDarkMode ? 'text-[#ff7a7a]' : 'text-[#c93838]'}`}>
+                Remove student from batch?
+              </h4>
+              <p className={`text-sm ${theme.mutedCls}`}>
+                Remove <strong className={theme.titleCls}>{confirmRemoveStudent.name}</strong> from{' '}
+                <strong className={theme.titleCls}>{batchName}</strong>?
+              </p>
+              <p className={`text-xs p-3 rounded-xl border ${theme.panel2Cls} ${theme.lineCls}`}>
+                This does not delete the student account; they remain active in the Students directory as unassigned.
+              </p>
+              <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAssignTestModal(false)}
-                  className={`px-4 py-2 rounded-xl border text-xs font-bold ${
-                    isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-100'
-                  }`}
+                  onClick={() => setConfirmRemoveStudent(null)}
+                  className={`px-4 py-2 rounded-[10px] border text-sm font-semibold cursor-pointer ${theme.btnOutlineCls}`}
                 >
                   Cancel
                 </button>
                 <button
-                  type="submit"
-                  disabled={submittingAssignTest || !selectedTestId}
-                  className="px-5 py-2.5 rounded-xl bg-cyan-600 font-bold text-xs text-white hover:bg-cyan-500 shadow-md cursor-pointer disabled:opacity-50"
+                  type="button"
+                  onClick={handleConfirmRemove}
+                  className={`px-4 py-2 rounded-[10px] text-sm font-semibold text-white cursor-pointer ${
+                    isDarkMode ? 'bg-[#ff5c5c] hover:bg-[#e14949]' : 'bg-[#c93838] hover:bg-[#b02b2b]'
+                  }`}
                 >
-                  {submittingAssignTest ? 'Assigning...' : 'Assign to Batch'}
+                  Confirm remove
                 </button>
               </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* CONFIRMATION DIALOG: REMOVE STUDENT */}
-      {confirmRemoveStudent && createPortal(
-        <div className="fixed inset-0 z-[110] bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className={`w-full max-w-sm rounded-3xl border shadow-2xl p-6 space-y-4 my-auto ${
-            isDarkMode ? 'bg-[#0B1730] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}>
-            <h4 className="font-extrabold text-base text-rose-500">Remove Student from Batch?</h4>
-            <p className="text-xs text-slate-300">
-              Are you sure you want to remove <span className="font-bold text-white">{confirmRemoveStudent.name}</span> from batch <span className="font-bold text-purple-400">{batch?.batch_name}</span>?
-            </p>
-            <p className="text-[11px] text-slate-400 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
-              Note: This action does <span className="font-bold text-amber-400">NOT</span> delete the student account. They will remain active in the Institution Master Student Directory as an Unassigned student.
-            </p>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                onClick={() => setConfirmRemoveStudent(null)}
-                className="px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold text-slate-300 hover:bg-slate-800"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleConfirmRemove}
-                className="px-4 py-2 rounded-xl bg-rose-600 text-xs font-bold text-white hover:bg-rose-500"
-              >
-                Confirm Remove
-              </button>
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -106,6 +106,9 @@ const InstQuestionBankTabWrapper = lazy(() =>
 const InstTestAssignmentsTabWrapper = lazy(() =>
   import('./pages/institution/InstitutionDashboard.jsx').then((m) => ({ default: m.InstTestAssignmentsTabWrapper }))
 );
+const InstPaperCheckingTabWrapper = lazy(() =>
+  import('./pages/institution/InstitutionDashboard.jsx').then((m) => ({ default: m.InstPaperCheckingTabWrapper }))
+);
 const InstEbooksTabWrapper = lazy(() =>
   import('./pages/institution/InstitutionDashboard.jsx').then((m) => ({ default: m.InstEbooksTabWrapper }))
 );
@@ -198,6 +201,7 @@ export default function App() {
           <Route path="batches" element={<InstBatchesTabWrapper />} />
           <Route path="batches/:batchId" element={<InstBatchDetailTabWrapper />} />
           <Route path="test-series" element={<InstTestSeriesTabWrapper />} />
+          <Route path="paper-checking" element={<InstPaperCheckingTabWrapper />} />
           <Route path="question-bank" element={<InstQuestionBankTabWrapper />} />
           <Route path="test-assignments" element={<Navigate to="/institution/test-series" replace />} />
           <Route path="ebooks" element={<InstEbooksTabWrapper />} />

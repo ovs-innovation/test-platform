@@ -15,11 +15,16 @@ import {
   Filter,
   Layers,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  FileCheck,
+  Download
 } from 'lucide-react';
+import PaperCheckingReportView from '../../components/institution/paperChecking/PaperCheckingReportView.jsx';
 
 export default function Analytics() {
   const [data, setData] = useState(null);
+  const [paperReports, setPaperReports] = useState([]);
+  const [expandedPaperReportId, setExpandedPaperReportId] = useState(null);
   const [state, setState] = useState('loading');
   const [hoveredScoreTrend, setHoveredScoreTrend] = useState(null);
   const [hoveredAccuracyTrend, setHoveredAccuracyTrend] = useState(null);
@@ -30,11 +35,31 @@ export default function Analytics() {
   const load = async () => {
     setState('loading');
     try {
-      const res = await studentService.analytics();
+      const [res, prRes] = await Promise.all([
+        studentService.analytics(),
+        studentService.paperCheckingReports().catch(() => ({ reports: [] })),
+      ]);
       setData(res);
+      setPaperReports(Array.isArray(prRes?.reports) ? prRes.reports : []);
       setState('done');
     } catch {
       setState('error');
+    }
+  };
+
+  const handleDownloadSharedPaperPdf = async (jobId, title = 'paper_report') => {
+    try {
+      const blob = await studentService.downloadPaperCheckingReportPdf(jobId);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `checked_${String(title).replace(/[^\w.-]+/g, '_')}_${jobId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to download checked paper report PDF:', err);
     }
   };
 
@@ -792,6 +817,68 @@ export default function Analytics() {
           </div>
         </div>
       </div>
+
+      {/* Approved & Shared Institution Checked Paper Reports */}
+      {paperReports.length > 0 && (
+        <div className="bg-white dark:bg-[#0d1424] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <FileCheck className="w-5 h-5 text-indigo-500" />
+                <span>Checked Handwritten Paper Reports</span>
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Approved offline exam evaluations shared by your institution administrator.
+              </p>
+            </div>
+          </div>
+          <div className="space-y-4">
+            {paperReports.map((pr) => {
+              const isExpanded = expandedPaperReportId === pr.id;
+              return (
+                <div
+                  key={pr.id}
+                  className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#070c18] p-4 space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{pr.paper_title}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {pr.institution_name} · {pr.exam_name} ({pr.subject})
+                      </p>
+                      <p className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">
+                        Score: {pr.summary_metrics?.awarded_marks ?? 0} / {pr.summary_metrics?.max_marks ?? 0} ({pr.summary_metrics?.percentage ?? 0}%)
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {pr.report_payload?.metrics && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedPaperReportId(isExpanded ? null : pr.id)}
+                          className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                          {isExpanded ? 'Hide Details' : 'View Full Report'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadSharedPaperPdf(pr.id, pr.paper_title)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>PDF</span>
+                      </button>
+                    </div>
+                  </div>
+                  {isExpanded && pr.report_payload?.metrics && (
+                    <PaperCheckingReportView report={pr.report_payload} isDarkMode="auto" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { verifySmtpConnection } from './utils/email.js';
 import { initScheduler } from './jobs/scheduler.js';
 import { startPaymentReconciliationCron } from './jobs/reconcilePayments.js';
 import { AiJobManager } from './services/ai/aiJobManager.js';
+import { ensurePaperCheckingSchema } from './services/paperChecking/schemaHelper.js';
 
 const LISTEN_RETRIES = 15;
 const LISTEN_RETRY_MS = 400;
@@ -172,6 +173,9 @@ const start = async () => {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
     `).catch(() => {});
+    ensurePaperCheckingSchema(pool).catch((err) => {
+      console.warn('[PaperChecking] Schema readiness notice:', err.message);
+    });
   }
 
   // Asynchronously verify SMTP connection without blocking server startup

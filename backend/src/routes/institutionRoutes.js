@@ -74,8 +74,55 @@ import {
   pickRandomInstitutionBankQuestions,
   createInstitutionTestFromQuestionBank,
 } from '../controllers/institutionDashboardController.js';
+import {
+  listPaperCheckingJobs,
+  createPaperCheckingJob,
+  getPaperCheckingJob,
+  uploadAdditionalAnswerPages,
+  replacePaperCheckingPage,
+  rotatePaperCheckingPage,
+  reorderPaperCheckingPages,
+  deletePaperCheckingPage,
+  runJobQualityCheck,
+  assignPaperCheckingStudent,
+  generateAiDraftKeyForJob,
+  approvePaperCheckingKey,
+  updatePaperCheckingQuestion,
+  addPaperCheckingQuestion,
+  deletePaperCheckingQuestion,
+  uploadPaperCheckingAnswerKey,
+  addManualPaperCheckingEvaluation,
+  extractAndGradePaperCheckingJob,
+  updatePaperCheckingEvaluation,
+  regradePaperCheckingJob,
+  generateDraftPaperCheckingReport,
+  updatePaperCheckingGuidance,
+  approvePaperCheckingReport,
+  sharePaperCheckingReport,
+  downloadPaperCheckingReportPdf,
+  streamPaperCheckingPageImage,
+  streamPaperCheckingQuestionPaper,
+  listPaperCheckingAuditLogs,
+} from '../controllers/paperCheckingController.js';
 import { pdfUploadMiddleware } from '../middleware/pdfUpload.js';
 import multer from 'multer';
+
+const paperCheckingUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024, files: 45 },
+});
+
+const paperCheckingCreateUpload = paperCheckingUpload.fields([
+  { name: 'question_paper', maxCount: 1 },
+  { name: 'answer_key', maxCount: 1 },
+  { name: 'answer_pages', maxCount: 40 },
+]);
+
+const paperCheckingPagesUpload = paperCheckingUpload.fields([
+  { name: 'answer_pages', maxCount: 40 },
+  { name: 'answer_key', maxCount: 1 },
+  { name: 'file', maxCount: 1 },
+]);
 
 const diagramUpload = multer({
   storage: multer.memoryStorage(),
@@ -182,5 +229,35 @@ router.patch('/:id/incidents/:incident_id/assign', validate(assignIncidentSchema
 router.post('/:id/incidents/:incident_id/notes', validate(addIncidentNotesSchema), addInvestigationNotes);
 router.patch('/:id/incidents/:incident_id/status', validate(updateIncidentStatusSchema), updateIncidentStatus);
 router.post('/:id/incidents/:incident_id/resolve', validate(resolveIncidentSchema), resolveIncident);
+
+// 13. Paper Checking (Question Paper PDF + Handwritten Answer Sheet Scans + Review & Approval)
+router.get('/:id/paper-checking/jobs', listPaperCheckingJobs);
+router.post('/:id/paper-checking/jobs', paperCheckingCreateUpload, createPaperCheckingJob);
+router.get('/:id/paper-checking/jobs/:jobId', getPaperCheckingJob);
+router.post('/:id/paper-checking/jobs/:jobId/pages', paperCheckingPagesUpload, uploadAdditionalAnswerPages);
+router.put('/:id/paper-checking/jobs/:jobId/pages/reorder', reorderPaperCheckingPages);
+router.post('/:id/paper-checking/jobs/:jobId/pages/:pageId/replace', paperCheckingPagesUpload, replacePaperCheckingPage);
+router.post('/:id/paper-checking/jobs/:jobId/pages/:pageId/rotate', rotatePaperCheckingPage);
+router.delete('/:id/paper-checking/jobs/:jobId/pages/:pageId', deletePaperCheckingPage);
+router.post('/:id/paper-checking/jobs/:jobId/quality-check', runJobQualityCheck);
+router.put('/:id/paper-checking/jobs/:jobId/assign-student', assignPaperCheckingStudent);
+router.post('/:id/paper-checking/jobs/:jobId/generate-ai-key', generateAiDraftKeyForJob);
+router.post('/:id/paper-checking/jobs/:jobId/approve-key', approvePaperCheckingKey);
+router.put('/:id/paper-checking/jobs/:jobId/questions/:questionId', updatePaperCheckingQuestion);
+router.post('/:id/paper-checking/jobs/:jobId/questions', addPaperCheckingQuestion);
+router.delete('/:id/paper-checking/jobs/:jobId/questions/:questionId', deletePaperCheckingQuestion);
+router.post('/:id/paper-checking/jobs/:jobId/answer-key', paperCheckingPagesUpload, uploadPaperCheckingAnswerKey);
+router.post('/:id/paper-checking/jobs/:jobId/evaluations', addManualPaperCheckingEvaluation);
+router.post('/:id/paper-checking/jobs/:jobId/extract-and-grade', extractAndGradePaperCheckingJob);
+router.put('/:id/paper-checking/jobs/:jobId/evaluations/:evalId', updatePaperCheckingEvaluation);
+router.post('/:id/paper-checking/jobs/:jobId/regrade', regradePaperCheckingJob);
+router.post('/:id/paper-checking/jobs/:jobId/generate-draft-report', generateDraftPaperCheckingReport);
+router.put('/:id/paper-checking/jobs/:jobId/report-guidance', updatePaperCheckingGuidance);
+router.post('/:id/paper-checking/jobs/:jobId/approve-report', approvePaperCheckingReport);
+router.post('/:id/paper-checking/jobs/:jobId/share-report', sharePaperCheckingReport);
+router.get('/:id/paper-checking/jobs/:jobId/report/pdf', downloadPaperCheckingReportPdf);
+router.get('/:id/paper-checking/jobs/:jobId/pages/:pageId/image', streamPaperCheckingPageImage);
+router.get('/:id/paper-checking/jobs/:jobId/question-paper', streamPaperCheckingQuestionPaper);
+router.get('/:id/paper-checking/jobs/:jobId/audit-logs', listPaperCheckingAuditLogs);
 
 export default router;

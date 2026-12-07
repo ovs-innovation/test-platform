@@ -29,6 +29,7 @@ import {
   ShieldCheck,
   Home,
   Sparkles,
+  FileCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -39,6 +40,7 @@ export const INSTITUTION_NAV_ITEMS = [
   { id: 'students', label: 'Students', icon: Users, path: '/institution/students' },
   { id: 'batches', label: 'Batches', icon: Layers, path: '/institution/batches' },
   { id: 'test-series', label: 'Assign Test Series', icon: FileText, path: '/institution/test-series' },
+  { id: 'paper-checking', label: 'Paper Checking', icon: FileCheck, path: '/institution/paper-checking' },
   { id: 'question-bank', label: 'Question Bank', icon: Sparkles, path: '/institution/question-bank', requiresQuestionBankAccess: true },
   { id: 'ebooks', label: 'Assigned eBooks', icon: BookOpen, path: '/institution/ebooks' },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, path: '/institution/analytics' },
@@ -416,6 +418,13 @@ export default function InstitutionPortalLayout({
                   >
                     <FileUp className="h-4 w-4 text-emerald-400" />
                     <span>Upload Question Paper</span>
+                  </button>
+                  <button
+                    onClick={() => { setQuickActionOpen(false); navigate('/institution/paper-checking'); }}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-400 hover:bg-cyan-500/10 hover:text-cyan-300 transition cursor-pointer"
+                  >
+                    <FileCheck className="h-4 w-4 text-cyan-400" />
+                    <span>Check Handwritten Paper</span>
                   </button>
                 </div>
               )}

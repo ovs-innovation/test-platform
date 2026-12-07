@@ -1550,7 +1550,7 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
     batchFilter = bf;
   }
 
-  const [aggRes, studentCountRes, batchAggRes, subjectAggRes, trendRes] = await Promise.all([
+  const [aggRes, studentCountRes, batchAggRes, subjectAggRes, chapterAggRes, paperResultsRes, trendRes] = await Promise.all([
     query(
       `WITH combined AS (
          SELECT ta.test_id, ta.student_id, ta.submitted_at, ta.score, ta.percentage
@@ -1607,6 +1607,7 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
        SELECT 
          b.id AS batch_id,
          COALESCE(b.batch_name, b.name, 'Default Batch') AS batch_name,
+         COALESCE(NULLIF(TRIM(b.target_exam), ''), 'General') AS target_exam,
          COUNT(DISTINCT u.id)::int AS total_students,
          COUNT(DISTINCT ca.student_id)::int AS active_students,
          COALESCE(ROUND(AVG(ca.percentage), 2), 0) AS avg_score,
@@ -1615,7 +1616,7 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
        LEFT JOIN users u ON u.batch_id = b.id AND u.institution_id = $1 AND u.role = 'candidate'
        LEFT JOIN combined_attempts ca ON ca.batch_id = b.id
        WHERE b.institution_id = $1
-       GROUP BY b.id, b.name, b.batch_name
+       GROUP BY b.id, b.name, b.batch_name, b.target_exam
        ORDER BY b.name ASC`,
       params
     ),
@@ -1737,6 +1738,149 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
       return { rows: [] };
     }),
     query(
+      `WITH attempt_chapters AS (
+         SELECT
+           COALESCE(
+             NULLIF(TRIM(ch.name), ''),
+             NULLIF(TRIM(q.topic), ''),
+             NULLIF(TRIM(q.bank_category), '')
+           ) AS raw_chapter,
+           COALESCE(
+             NULLIF(TRIM(q.subject), ''),
+             NULLIF(TRIM(s_subj.name), ''),
+             NULLIF(TRIM(sec.name), ''),
+             NULLIF(TRIM(a.subject), ''),
+             'General'
+           ) AS raw_subject,
+           CASE
+             WHEN ans.id IS NOT NULL AND (
+               ans.selected_index IS NOT NULL
+               OR ans.numeric_answer IS NOT NULL
+               OR (ans.selected_indices IS NOT NULL AND jsonb_array_length(CASE WHEN jsonb_typeof(ans.selected_indices) = 'array' THEN ans.selected_indices ELSE '[]'::jsonb END) > 0)
+             ) THEN 1
+             ELSE 0
+           END AS is_attempted,
+           CASE
+             WHEN q.question_type IN ('mcq', 'single_choice', 'assertion_reason')
+               AND ans.selected_index IS NOT NULL
+               AND ans.selected_index = q.correct_index THEN 1
+             WHEN q.question_type IN ('integer', 'numerical')
+               AND ans.numeric_answer IS NOT NULL
+               AND abs(ans.numeric_answer - q.numeric_answer) <= COALESCE(q.numerical_tolerance, 0.01) THEN 1
+             WHEN q.question_type = 'multi_select'
+               AND ans.selected_indices IS NOT NULL
+               AND ans.selected_indices = q.correct_indices THEN 1
+             ELSE 0
+           END AS is_correct
+         FROM attempts at
+         JOIN assessments a ON a.id = at.assessment_id
+         JOIN users u ON u.id = at.candidate_id
+         LEFT JOIN batches b ON b.id = u.batch_id
+         JOIN questions q ON q.assessment_id = at.assessment_id
+         LEFT JOIN answers ans ON ans.attempt_id = at.id AND ans.question_id = q.id
+         LEFT JOIN chapters ch ON ch.id = q.chapter_id
+         LEFT JOIN subjects s_subj ON s_subj.id = q.subject_id
+         LEFT JOIN assessment_sections sec ON sec.id = q.section_id
+         ${atWhere} AND at.submitted_at IS NOT NULL
+
+         UNION ALL
+
+         SELECT
+           COALESCE(NULLIF(TRIM(elem->>'chapter'), ''), NULLIF(TRIM(elem->>'topic'), '')) AS raw_chapter,
+           COALESCE(NULLIF(TRIM(elem->>'subject'), ''), 'General') AS raw_subject,
+           CASE
+             WHEN (elem->>'isAttempted')::boolean = true OR elem->>'selectedOption' IS NOT NULL THEN 1
+             ELSE 0
+           END AS is_attempted,
+           CASE
+             WHEN (elem->>'isCorrect')::boolean = true THEN 1
+             ELSE 0
+           END AS is_correct
+         FROM test_attempts ta
+         JOIN users u ON u.id = ta.student_id
+         LEFT JOIN batches b ON b.id = u.batch_id
+         CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(ta.question_responses) = 'array' THEN ta.question_responses ELSE '[]'::jsonb END) AS elem
+         ${taWhere} AND ta.submitted_at IS NOT NULL
+       ),
+       normalized_chapters AS (
+         SELECT
+           raw_chapter AS chapter,
+           CASE
+             WHEN LOWER(raw_subject) LIKE '%phys%' THEN 'Physics'
+             WHEN LOWER(raw_subject) LIKE '%chem%' THEN 'Chemistry'
+             WHEN LOWER(raw_subject) LIKE '%math%' THEN 'Mathematics'
+             WHEN LOWER(raw_subject) LIKE '%botany%' THEN 'Botany'
+             WHEN LOWER(raw_subject) LIKE '%zoology%' THEN 'Zoology'
+             WHEN LOWER(raw_subject) LIKE '%bio%' THEN 'Biology'
+             ELSE raw_subject
+           END AS subject,
+           is_attempted,
+           is_correct
+         FROM attempt_chapters
+         WHERE raw_chapter IS NOT NULL AND raw_chapter <> ''
+       )
+       SELECT
+         chapter,
+         subject,
+         SUM(is_attempted)::int AS attempted_count,
+         SUM(is_correct)::int AS correct_count,
+         COALESCE(ROUND((SUM(is_correct)::numeric / NULLIF(SUM(is_attempted), 0)) * 100, 1), 0) AS accuracy_rate
+       FROM normalized_chapters
+       GROUP BY chapter, subject
+       HAVING SUM(is_attempted) > 0
+       ORDER BY accuracy_rate ASC, attempted_count DESC
+       LIMIT 8`,
+      params
+    ).catch(() => ({ rows: [] })),
+    query(
+      `SELECT
+         a.id,
+         a.title,
+         COALESCE(a.test_type, 'Custom Test') AS test_type,
+         a.is_published,
+         a.question_paper_url,
+         COALESCE(q_stat.question_count, 0)::int AS question_count,
+         COALESCE(b_stat.batch_names, '') AS batch_names,
+         COALESCE(b_stat.expected_students, 0)::int AS expected_students,
+         COALESCE(att_stat.submitted_count, 0)::int AS submitted_count,
+         ROUND(COALESCE(att_stat.avg_percentage, 0)::numeric, 1) AS avg_score
+       FROM assessments a
+       LEFT JOIN (
+         SELECT assessment_id, COUNT(*)::int AS question_count
+         FROM questions
+         GROUP BY assessment_id
+       ) q_stat ON q_stat.assessment_id = a.id
+       LEFT JOIN (
+         SELECT
+           ta.test_id,
+           STRING_AGG(DISTINCT COALESCE(b.batch_name, b.name), ', ') FILTER (WHERE b.id IS NOT NULL) AS batch_names,
+           COUNT(DISTINCT u.id)::int AS expected_students
+         FROM test_assignments ta
+         LEFT JOIN batches b ON ta.assigned_to_type = 'batch' AND b.id = ta.assigned_to_id AND b.institution_id = $1
+         LEFT JOIN users u ON u.institution_id = $1 AND u.role = 'candidate' AND (
+           (ta.assigned_to_type = 'batch' AND u.batch_id = ta.assigned_to_id)
+           OR (ta.assigned_to_type IN ('student', 'individual') AND u.id = ta.assigned_to_id)
+           OR (ta.assigned_to_type = 'institution')
+         )
+         GROUP BY ta.test_id
+       ) b_stat ON b_stat.test_id = a.id
+       LEFT JOIN (
+         SELECT
+           at.assessment_id,
+           COUNT(DISTINCT at.candidate_id)::int AS submitted_count,
+           AVG(s.percentage) AS avg_percentage
+         FROM attempts at
+         JOIN users u ON u.id = at.candidate_id AND u.institution_id = $1
+         LEFT JOIN scores s ON s.attempt_id = at.id
+         WHERE at.submitted_at IS NOT NULL
+         GROUP BY at.assessment_id
+       ) att_stat ON att_stat.assessment_id = a.id
+       WHERE (a.institution_id = $1 OR (a.is_institution_custom = TRUE AND a.institution_id = $1))
+       ORDER BY a.id DESC
+       LIMIT 10`,
+      [instId]
+    ).catch(() => ({ rows: [] })),
+    query(
       `WITH student_attempts AS (
          SELECT
            u.id AS student_id,
@@ -1831,11 +1975,23 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
     const avgChg = bt && bt.deltas.length > 0
       ? Math.round((bt.deltas.reduce((a, v) => a + v, 0) / bt.deltas.length) * 10) / 10
       : null;
+    const tot = Number(b.total_students || 0);
+    const act = Number(b.active_students || 0);
     return {
       ...b,
       score_change: avgChg,
       improving_count: bt?.improving || 0,
       followup_count: bt?.followup || 0,
+      participation_rate: tot > 0 ? Math.min(100, Math.round((act / tot) * 100)) : 0,
+    };
+  });
+
+  const paperResults = (paperResultsRes.rows || []).map((p) => {
+    const isPdfOnly = Boolean(p.question_paper_url && Number(p.question_count || 0) === 0);
+    return {
+      ...p,
+      is_pdf_only: isPdfOnly,
+      avg_score: isPdfOnly ? null : Number(p.avg_score || 0),
     };
   });
 
@@ -1871,6 +2027,8 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
       participation_rate: participationRate,
       batch_performance: enrichedBatchPerf,
       subject_performance: subjectAggRes.rows || [],
+      chapter_performance: chapterAggRes.rows || [],
+      paper_results: paperResults,
       followup_students: followupStudents,
     },
   });
@@ -2385,14 +2543,26 @@ export const getResultAnalysis = asyncHandler(async (req, res) => {
 export const listInstitutionBatches = asyncHandler(async (req, res) => {
   const instId = req.institution_id;
   const result = await query(
-    `SELECT b.id, COALESCE(b.batch_name, b.name) AS batch_name, b.name,
+    `WITH combined_attempts AS (
+       SELECT u.batch_id, ta.student_id, ta.percentage::numeric AS percentage
+       FROM test_attempts ta
+       JOIN users u ON u.id = ta.student_id
+       WHERE u.institution_id = $1 AND u.role = 'candidate' AND ta.submitted_at IS NOT NULL
+       UNION ALL
+       SELECT u.batch_id, at.candidate_id AS student_id, s.percentage::numeric AS percentage
+       FROM attempts at
+       JOIN scores s ON s.attempt_id = at.id
+       JOIN users u ON u.id = at.candidate_id
+       WHERE u.institution_id = $1 AND u.role = 'candidate' AND at.submitted_at IS NOT NULL
+     )
+     SELECT b.id, COALESCE(b.batch_name, b.name) AS batch_name, b.name,
             b.academic_year, b.class_level, b.target_exam, b.start_date, b.end_date,
             b.faculty_name, b.max_capacity, b.status, COALESCE(b.archived, FALSE) AS archived,
             COUNT(DISTINCT u.id)::int AS student_count,
-            COALESCE(ROUND(AVG(ta.percentage), 2), 0) AS average_score
+            COALESCE(ROUND(AVG(ca.percentage), 1), 0) AS average_score
      FROM batches b
      LEFT JOIN users u ON u.batch_id = b.id AND u.institution_id = $1 AND u.role = 'candidate'
-     LEFT JOIN test_attempts ta ON ta.student_id = u.id AND ta.submitted_at IS NOT NULL
+     LEFT JOIN combined_attempts ca ON ca.batch_id = b.id
      WHERE b.institution_id = $1 AND COALESCE(b.archived, FALSE) = FALSE
      GROUP BY b.id, b.name, b.batch_name, b.academic_year, b.class_level, b.target_exam, b.start_date, b.end_date, b.faculty_name, b.max_capacity, b.status, b.archived
      ORDER BY b.id DESC`,
@@ -2483,15 +2653,26 @@ export const getInstitutionBatchDetail = asyncHandler(async (req, res) => {
   const { batch_id } = req.params;
 
   const result = await query(
-    `SELECT b.id, COALESCE(b.batch_name, b.name) AS batch_name, b.name,
+    `WITH batch_attempts AS (
+       SELECT ta.student_id, ta.percentage::numeric AS percentage
+       FROM test_attempts ta
+       JOIN users u ON u.id = ta.student_id
+       WHERE u.batch_id = $2 AND u.institution_id = $1 AND u.role = 'candidate' AND ta.submitted_at IS NOT NULL
+       UNION ALL
+       SELECT at.candidate_id AS student_id, s.percentage::numeric AS percentage
+       FROM attempts at
+       JOIN scores s ON s.attempt_id = at.id
+       JOIN users u ON u.id = at.candidate_id
+       WHERE u.batch_id = $2 AND u.institution_id = $1 AND u.role = 'candidate' AND at.submitted_at IS NOT NULL
+     )
+     SELECT b.id, COALESCE(b.batch_name, b.name) AS batch_name, b.name,
             b.academic_year, b.class_level, b.target_exam, b.start_date, b.end_date,
             b.faculty_name, COALESCE(b.max_capacity, 50) AS max_capacity, COALESCE(b.status, 'active') AS status,
             COALESCE(b.archived, FALSE) AS archived,
             COUNT(DISTINCT u.id)::int AS student_count,
-            COALESCE(ROUND(AVG(ta.percentage), 2), 0) AS average_score
+            COALESCE(ROUND((SELECT AVG(percentage) FROM batch_attempts), 1), 0) AS average_score
      FROM batches b
      LEFT JOIN users u ON u.batch_id = b.id AND u.institution_id = $1 AND u.role = 'candidate'
-     LEFT JOIN test_attempts ta ON ta.student_id = u.id AND ta.submitted_at IS NOT NULL
      WHERE b.id = $2 AND b.institution_id = $1
      GROUP BY b.id, b.name, b.batch_name, b.academic_year, b.class_level, b.target_exam, b.start_date, b.end_date, b.faculty_name, b.max_capacity, b.status, b.archived`,
     [instId, Number(batch_id)]
@@ -2685,51 +2866,186 @@ export const getBatchPerformance = asyncHandler(async (req, res) => {
 
   const batchIdNum = Number(batch_id);
 
-  const [batchRes, statsRes, studentPerfRes] = await Promise.all([
+  const [batchRes, statsRes, studentPerfRes, testTrendRes, subjectRes] = await Promise.all([
     query(
-      `SELECT id, COALESCE(batch_name, name) AS batch_name, COALESCE(max_capacity, 50) AS max_capacity FROM batches WHERE id = $1 AND institution_id = $2`,
+      `SELECT id, COALESCE(batch_name, name) AS batch_name, target_exam, COALESCE(max_capacity, 50) AS max_capacity
+       FROM batches WHERE id = $1 AND institution_id = $2`,
       [batchIdNum, instId]
     ),
     query(
-      `SELECT 
-         COUNT(DISTINCT u.id)::int AS total_students,
-         COUNT(DISTINCT ta.test_id)::int AS tests_attempted,
-         COUNT(ta.id)::int AS total_attempts,
-         COALESCE(ROUND(AVG(ta.percentage), 2), 0) AS average_score,
-         COALESCE(ROUND(MAX(ta.percentage), 2), 0) AS highest_score
-       FROM users u
-       LEFT JOIN test_attempts ta ON ta.student_id = u.id AND ta.submitted_at IS NOT NULL
-       WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate'`,
+      `WITH combined AS (
+         SELECT ta.test_id AS test_ref, ta.student_id, ta.percentage::numeric AS percentage
+         FROM test_attempts ta
+         JOIN users u ON u.id = ta.student_id
+         WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate' AND ta.submitted_at IS NOT NULL
+         UNION ALL
+         SELECT at.assessment_id AS test_ref, at.candidate_id AS student_id, s.percentage::numeric AS percentage
+         FROM attempts at
+         JOIN scores s ON s.attempt_id = at.id
+         JOIN users u ON u.id = at.candidate_id
+         WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate' AND at.submitted_at IS NOT NULL
+       )
+       SELECT
+         (SELECT COUNT(*)::int FROM users WHERE batch_id = $1 AND institution_id = $2 AND role = 'candidate') AS total_students,
+         COUNT(DISTINCT c.student_id)::int AS active_students,
+         COUNT(DISTINCT c.test_ref)::int AS tests_attempted,
+         COUNT(c.student_id)::int AS total_attempts,
+         COALESCE(ROUND(AVG(c.percentage), 1), 0) AS average_score,
+         COALESCE(ROUND(MAX(c.percentage), 1), 0) AS highest_score
+       FROM combined c`,
       [batchIdNum, instId]
     ),
     query(
-      `SELECT u.id AS student_id, u.name AS student_name, u.roll_number,
-              COUNT(ta.id)::int AS attempts_count,
-              COALESCE(ROUND(AVG(ta.percentage), 2), 0) AS average_score,
-              COALESCE(ROUND(MAX(ta.percentage), 2), 0) AS highest_score
+      `WITH combined AS (
+         SELECT ta.student_id, ta.percentage::numeric AS percentage, ta.submitted_at
+         FROM test_attempts ta
+         JOIN users u ON u.id = ta.student_id
+         WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate' AND ta.submitted_at IS NOT NULL
+         UNION ALL
+         SELECT at.candidate_id AS student_id, s.percentage::numeric AS percentage, at.submitted_at
+         FROM attempts at
+         JOIN scores s ON s.attempt_id = at.id
+         JOIN users u ON u.id = at.candidate_id
+         WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate' AND at.submitted_at IS NOT NULL
+       ),
+       ranked AS (
+         SELECT student_id, percentage, ROW_NUMBER() OVER (PARTITION BY student_id ORDER BY submitted_at DESC) AS rn
+         FROM combined
+       )
+       SELECT u.id AS student_id, u.name AS student_name, u.roll_number,
+              COUNT(r.student_id)::int AS attempts_count,
+              COALESCE(ROUND(AVG(r.percentage), 1), 0) AS average_score,
+              COALESCE(ROUND(MAX(r.percentage), 1), 0) AS highest_score,
+              CASE
+                WHEN AVG(CASE WHEN r.rn <= 3 THEN r.percentage END) IS NOT NULL
+                 AND AVG(CASE WHEN r.rn BETWEEN 4 AND 6 THEN r.percentage END) IS NOT NULL
+                THEN ROUND(AVG(CASE WHEN r.rn <= 3 THEN r.percentage END) - AVG(CASE WHEN r.rn BETWEEN 4 AND 6 THEN r.percentage END), 1)
+                ELSE NULL
+              END AS score_change
        FROM users u
-       LEFT JOIN test_attempts ta ON ta.student_id = u.id AND ta.submitted_at IS NOT NULL
+       LEFT JOIN ranked r ON r.student_id = u.id
        WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate'
        GROUP BY u.id, u.name, u.roll_number
        ORDER BY average_score DESC, u.name ASC`,
       [batchIdNum, instId]
-    )
+    ),
+    query(
+      `WITH combined AS (
+         SELECT COALESCE(t.test_name, t.title, CONCAT('Test #', ta.test_id)) AS test_name,
+                ta.submitted_at::date AS test_date,
+                ta.percentage::numeric AS percentage
+         FROM test_attempts ta
+         JOIN users u ON u.id = ta.student_id
+         LEFT JOIN tests t ON t.id = ta.test_id
+         WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate' AND ta.submitted_at IS NOT NULL
+         UNION ALL
+         SELECT COALESCE(a.title, CONCAT('Assessment #', at.assessment_id)) AS test_name,
+                at.submitted_at::date AS test_date,
+                s.percentage::numeric AS percentage
+         FROM attempts at
+         JOIN scores s ON s.attempt_id = at.id
+         JOIN users u ON u.id = at.candidate_id
+         LEFT JOIN assessments a ON a.id = at.assessment_id
+         WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate' AND at.submitted_at IS NOT NULL
+       )
+       SELECT test_name, test_date, ROUND(AVG(percentage), 1) AS avg_score, COUNT(*)::int AS attempts_count
+       FROM combined
+       GROUP BY test_name, test_date
+       ORDER BY test_date ASC
+       LIMIT 10`,
+      [batchIdNum, instId]
+    ).catch(() => ({ rows: [] })),
+    query(
+      `WITH attempt_questions AS (
+         SELECT
+           COALESCE(NULLIF(TRIM(q.subject), ''), NULLIF(TRIM(s_subj.name), ''), NULLIF(TRIM(sec.name), ''), NULLIF(TRIM(a.subject), ''), 'General') AS raw_subject,
+           CASE
+             WHEN ans.id IS NOT NULL AND (
+               ans.selected_index IS NOT NULL
+               OR ans.numeric_answer IS NOT NULL
+               OR (ans.selected_indices IS NOT NULL AND jsonb_array_length(CASE WHEN jsonb_typeof(ans.selected_indices) = 'array' THEN ans.selected_indices ELSE '[]'::jsonb END) > 0)
+             ) THEN 1 ELSE 0 END AS is_attempted,
+           CASE
+             WHEN q.question_type IN ('mcq', 'single_choice', 'assertion_reason') AND ans.selected_index IS NOT NULL AND ans.selected_index = q.correct_index THEN 1
+             WHEN q.question_type IN ('integer', 'numerical') AND ans.numeric_answer IS NOT NULL AND abs(ans.numeric_answer - q.numeric_answer) <= COALESCE(q.numerical_tolerance, 0.01) THEN 1
+             WHEN q.question_type = 'multi_select' AND ans.selected_indices IS NOT NULL AND ans.selected_indices = q.correct_indices THEN 1
+             ELSE 0 END AS is_correct
+         FROM attempts at
+         JOIN assessments a ON a.id = at.assessment_id
+         JOIN users u ON u.id = at.candidate_id
+         JOIN questions q ON q.assessment_id = at.assessment_id
+         LEFT JOIN answers ans ON ans.attempt_id = at.id AND ans.question_id = q.id
+         LEFT JOIN subjects s_subj ON s_subj.id = q.subject_id
+         LEFT JOIN assessment_sections sec ON sec.id = q.section_id
+         WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate' AND at.submitted_at IS NOT NULL
+         UNION ALL
+         SELECT
+           COALESCE(NULLIF(TRIM(elem->>'subject'), ''), 'General') AS raw_subject,
+           CASE WHEN (elem->>'isAttempted')::boolean = true OR elem->>'selectedOption' IS NOT NULL THEN 1 ELSE 0 END AS is_attempted,
+           CASE WHEN (elem->>'isCorrect')::boolean = true THEN 1 ELSE 0 END AS is_correct
+         FROM test_attempts ta
+         JOIN users u ON u.id = ta.student_id
+         CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(ta.question_responses) = 'array' THEN ta.question_responses ELSE '[]'::jsonb END) AS elem
+         WHERE u.batch_id = $1 AND u.institution_id = $2 AND u.role = 'candidate' AND ta.submitted_at IS NOT NULL
+       ),
+       normalized AS (
+         SELECT
+           CASE
+             WHEN LOWER(raw_subject) LIKE '%phys%' THEN 'Physics'
+             WHEN LOWER(raw_subject) LIKE '%chem%' THEN 'Chemistry'
+             WHEN LOWER(raw_subject) LIKE '%math%' THEN 'Mathematics'
+             WHEN LOWER(raw_subject) LIKE '%botany%' THEN 'Botany'
+             WHEN LOWER(raw_subject) LIKE '%zoology%' THEN 'Zoology'
+             WHEN LOWER(raw_subject) LIKE '%bio%' THEN 'Biology'
+             ELSE raw_subject
+           END AS subject,
+           is_attempted,
+           is_correct
+         FROM attempt_questions
+       )
+       SELECT subject,
+              SUM(is_attempted)::int AS attempted_count,
+              SUM(is_correct)::int AS correct_count,
+              COALESCE(ROUND((SUM(is_correct)::numeric / NULLIF(SUM(is_attempted), 0)) * 100, 1), 0) AS accuracy_rate
+       FROM normalized
+       GROUP BY subject
+       HAVING SUM(is_attempted) > 0
+       ORDER BY attempted_count DESC
+       LIMIT 6`,
+      [batchIdNum, instId]
+    ).catch(() => ({ rows: [] })),
   ]);
 
   if (batchRes.rowCount === 0) throw ApiError.notFound('Batch not found');
 
   const stats = statsRes.rows[0] || {};
+  const studentRows = studentPerfRes.rows || [];
+  const deltas = studentRows.filter((s) => s.score_change !== null).map((s) => Number(s.score_change));
+  const avgDelta = deltas.length > 0 ? Math.round((deltas.reduce((a, v) => a + v, 0) / deltas.length) * 10) / 10 : null;
+  const improvingCount = studentRows.filter((s) => s.score_change !== null && Number(s.score_change) >= 10).length;
+  const followupCount = studentRows.filter(
+    (s) => (s.score_change !== null && Number(s.score_change) <= -10) || (Number(s.attempts_count) > 0 && Number(s.average_score) < 45) || Number(s.attempts_count) === 0
+  ).length;
+  const totalStudents = Number(stats.total_students || 0);
+  const activeStudents = Number(stats.active_students || 0);
 
   res.json({
     success: true,
     batch: batchRes.rows[0],
     performance: {
-      total_students: stats.total_students || 0,
+      total_students: totalStudents,
+      active_students: activeStudents,
+      participation_rate: totalStudents > 0 ? Math.min(100, Math.round((activeStudents / totalStudents) * 100)) : 0,
       tests_attempted: stats.tests_attempted || 0,
       total_attempts: stats.total_attempts || 0,
       average_score: Number(stats.average_score) || 0,
       highest_score: Number(stats.highest_score) || 0,
-      students: studentPerfRes.rows,
+      score_change: avgDelta,
+      improving_count: improvingCount,
+      followup_count: followupCount,
+      test_trend: testTrendRes.rows || [],
+      subject_performance: subjectRes.rows || [],
+      students: studentRows,
     },
   });
 });

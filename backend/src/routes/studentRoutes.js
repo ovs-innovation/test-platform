@@ -21,6 +21,10 @@ import {
   handleTranslateQuestion,
   handleTranslateBatch,
 } from '../controllers/translationController.js';
+import {
+  listStudentPaperCheckingReports,
+  downloadStudentPaperCheckingReportPdf,
+} from '../controllers/paperCheckingController.js';
 
 const router = Router();
 
@@ -49,6 +53,8 @@ router.post('/change-password', authenticate, authorize('candidate'), changePass
 router.get('/leaderboard/assessments', authenticate, authorize('candidate'), getLeaderboardAssessments);
 router.get('/leaderboard', authenticate, authorize('candidate'), getLeaderboard);
 router.get('/certificates/:attemptId', authenticate, authorize('candidate'), getCertificate);
+router.get('/paper-checking-reports', authenticate, authorize('candidate'), listStudentPaperCheckingReports);
+router.get('/paper-checking-reports/:jobId/pdf', authenticate, authorize('candidate'), downloadStudentPaperCheckingReportPdf);
 router.get('/forum', authenticate, listForumTopics);
 router.get('/forum/:id', authenticate, getForumTopic);
 router.post('/forum', authenticate, authorize('candidate'), createForumTopic);
