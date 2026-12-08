@@ -1039,6 +1039,7 @@ export const institutionDashboardService = {
   deleteEbook: (instId, ebookId) => api.delete(`/institution/${instId}/ebooks/${ebookId}`).then((r) => r.data),
 
   studentProgress: (instId, studentId) => api.get(`/institution/${instId}/students/${studentId}/progress`).then((r) => r.data),
+  studentAnalytics: (instId, studentId) => api.get(`/institution/${instId}/students/${studentId}/analytics`).then((r) => r.data),
   analytics: (instId) => api.get(`/institution/${instId}/analytics`).then((r) => r.data),
   rankings: (instId, params) => api.get(`/institution/${instId}/rankings`, { params }).then((r) => r.data),
   testCompletion: (instId, params) => api.get(`/institution/${instId}/test-completion`, { params }).then((r) => r.data),

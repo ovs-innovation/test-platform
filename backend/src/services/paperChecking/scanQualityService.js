@@ -151,42 +151,65 @@ export async function analyzeScanImageQuality(imageBuffer, options = {}) {
     });
   }
 
-  // 3. Cut-off edges check: examine top/bottom/left/right 2.5% border strips for ink strokes hitting edge
+  // 3. Cut-off edges check: examine top/bottom/left/right 2.5% border strips for ink strokes or clipped content hitting edge.
+  // Use a stricter ink threshold so uniform table/desk shadows around notebook edges do not false-fail crisp phone scans.
   const stripX = Math.max(2, Math.floor(w * 0.025));
   const stripY = Math.max(2, Math.floor(h * 0.025));
-  const inkThreshold = Math.max(35, meanBrightness - 48);
+  const inkThreshold = Math.max(28, Math.min(120, meanBrightness - 72));
 
-  const calcEdgeDarkRatio = (xStart, xEnd, yStart, yEnd) => {
+  const calcEdgeStats = (xStart, xEnd, yStart, yEnd) => {
     let dark = 0;
     let total = 0;
+    let gradSum = 0;
     for (let y = yStart; y < yEnd; y++) {
       for (let x = xStart; x < xEnd; x++) {
+        const val = gray[y * w + x];
         total++;
-        if (gray[y * w + x] < inkThreshold) dark++;
+        if (val < inkThreshold) dark++;
+        if (x + 1 < w) gradSum += Math.abs(gray[y * w + x + 1] - val);
       }
     }
-    return total > 0 ? dark / total : 0;
+    return {
+      ratio: total > 0 ? dark / total : 0,
+      avgGradient: total > 0 ? gradSum / total : 0,
+    };
+  };
+
+  const borderStats = {
+    top: calcEdgeStats(stripX, w - stripX, 0, stripY),
+    bottom: calcEdgeStats(stripX, w - stripX, h - stripY, h),
+    left: calcEdgeStats(0, stripX, stripY, h - stripY),
+    right: calcEdgeStats(w - stripX, w, stripY, h - stripY),
   };
 
   const borderInk = {
-    top: Number(calcEdgeDarkRatio(stripX, w - stripX, 0, stripY).toFixed(3)),
-    bottom: Number(calcEdgeDarkRatio(stripX, w - stripX, h - stripY, h).toFixed(3)),
-    left: Number(calcEdgeDarkRatio(0, stripX, stripY, h - stripY).toFixed(3)),
-    right: Number(calcEdgeDarkRatio(w - stripX, w, stripY, h - stripY).toFixed(3)),
+    top: Number(borderStats.top.ratio.toFixed(3)),
+    bottom: Number(borderStats.bottom.ratio.toFixed(3)),
+    left: Number(borderStats.left.ratio.toFixed(3)),
+    right: Number(borderStats.right.ratio.toFixed(3)),
   };
 
-  // Also ensure center has enough variation so a flat solid test card isn't falsely treated like cut-off text unless borders have dark foreground touching outer pixel row
-  const clippedSides = [];
-  for (const [side, ratio] of Object.entries(borderInk)) {
-    if (ratio >= 0.18) {
-      clippedSides.push(side);
+  const failedSides = [];
+  const warningSides = [];
+  for (const [side, st] of Object.entries(borderStats)) {
+    // Hard failure: majority of edge is heavily clipped (>= 55%) OR ink strokes/high texture hit edge (>= 25% with strokes)
+    if (st.ratio >= 0.55 || (st.ratio >= 0.25 && st.avgGradient >= 8)) {
+      failedSides.push(side);
+    } else if (st.ratio >= 0.22) {
+      warningSides.push(side);
     }
   }
-  if (clippedSides.length > 0 && clippedSides.length < 4) {
+  if (failedSides.length > 0 && failedSides.length < 4) {
     issues.push({
       code: 'cut_off_edges',
       severity: 'failed',
-      message: `Handwriting or page content touches/clips the ${clippedSides.join(', ')} edge(s). Keep all four corners and margins inside the frame.`,
+      message: `Handwriting or page content touches/clips the ${failedSides.join(', ')} edge(s). Keep all four corners and margins inside the frame.`,
+    });
+  } else if (warningSides.length > 0 && warningSides.length < 4) {
+    issues.push({
+      code: 'cut_off_edges',
+      severity: 'warning',
+      message: `Shadow or margin near the ${warningSides.join(', ')} edge(s). Verify no answers were cropped before grading.`,
     });
   }
 

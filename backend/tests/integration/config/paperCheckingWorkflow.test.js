@@ -83,6 +83,12 @@ describe('Paper Checking Scan Quality & Report Approval Workflow', () => {
     const clippedReport = await analyzeScanImageQuality(clippedImg);
     expect(clippedReport.issues.some((i) => i.code === 'cut_off_edges')).toBe(true);
 
+    // Desk shadow margin along bottom of a bright crisp phone scan should NOT hard-fail
+    const deskMarginSvg = `<svg width="900" height="1600" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#f5f5f5"/><rect x="80" y="80" width="740" height="1380" fill="#ffffff"/><rect x="140" y="240" width="600" height="6" fill="#1e293b"/><rect x="0" y="1540" width="900" height="60" fill="#8b8878"/></svg>`;
+    const deskMarginImg = await sharp(Buffer.from(deskMarginSvg)).png().toBuffer();
+    const deskReport = await analyzeScanImageQuality(deskMarginImg);
+    expect(deskReport.quality_status).not.toBe('failed');
+
     const missingPagesEval = evaluateJobScanQuality([
       { id: 1, page_order: 1, quality_status: 'passed', detected_page_number: 1, quality_issues: [] },
       { id: 2, page_order: 2, quality_status: 'passed', detected_page_number: 3, quality_issues: [] },

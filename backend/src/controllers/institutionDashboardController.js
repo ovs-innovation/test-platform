@@ -1524,6 +1524,600 @@ export const getStudentProgress = asyncHandler(async (req, res) => {
 });
 
 /**
+ * 7b. COMPREHENSIVE ADMIN VIEW OF INDIVIDUAL STUDENT ANALYTICS
+ * GET /api/institution/:id/students/:student_id/analytics
+ */
+export const getInstitutionStudentAnalytics = asyncHandler(async (req, res) => {
+  const instId = req.institution_id;
+  const studentId = Number(req.params.student_id);
+  if (!studentId || Number.isNaN(studentId)) {
+    throw ApiError.badRequest('Invalid student ID');
+  }
+
+  const userRes = await query(
+    `SELECT u.id, u.name, u.email, u.roll_number, u.is_blocked, u.created_at,
+            COALESCE(u.raw_password, sp.raw_password, '') AS raw_password,
+            u.batch_id,
+            COALESCE(b.batch_name, b.name, 'General Batch') AS batch_name,
+            b.target_exam AS batch_stream,
+            sp.phone AS mobile,
+            COALESCE(sp.class, 'Class 12') AS class_level,
+            COALESCE(sp.target_exam, b.target_exam, 'NEET') AS target_exam,
+            sp.status AS student_status
+     FROM users u
+     LEFT JOIN batches b ON b.id = u.batch_id
+     LEFT JOIN student_profiles sp ON sp.user_id = u.id
+     WHERE u.id = $1 AND u.institution_id = $2 AND u.role = 'candidate'`,
+    [studentId, instId]
+  );
+  if (userRes.rowCount === 0) {
+    throw ApiError.notFound('Student not found in this institution');
+  }
+
+  const student = userRes.rows[0];
+  const batchIdNum = student.batch_id ? Number(student.batch_id) : null;
+
+  const [
+    attemptsRes,
+    assignedTestsRes,
+    rankRes,
+    batchTrendRes,
+    subjectRes,
+    batchSubjectRes,
+    chapterRes,
+    paperCheckingRes,
+    ebooksRes,
+    messagesRes,
+  ] = await Promise.all([
+    query(
+      `SELECT * FROM (
+         SELECT
+           at.id AS attempt_id,
+           at.assessment_id AS test_id,
+           COALESCE(a.title, t.test_name, CONCAT('Assessment #', at.assessment_id)) AS test_name,
+           COALESCE(s.marks_obtained, 0)::numeric AS score,
+           COALESCE(s.total_marks, t.max_marks, 100)::numeric AS max_marks,
+           COALESCE(s.percentage, 0)::numeric AS percentage,
+           COALESCE(s.correct_count, 0)::int AS correct_count,
+           COALESCE(s.wrong_count, 0)::int AS wrong_count,
+           COALESCE(s.unattempted_count, 0)::int AS unattempted_count,
+           at.submitted_at,
+           'cbt'::text AS source
+         FROM attempts at
+         LEFT JOIN assessments a ON a.id = at.assessment_id
+         LEFT JOIN tests t ON t.id = at.assessment_id
+         LEFT JOIN scores s ON s.attempt_id = at.id
+         WHERE at.candidate_id = $1 AND at.submitted_at IS NOT NULL
+
+         UNION ALL
+
+         SELECT
+           ta.id AS attempt_id,
+           ta.test_id,
+           COALESCE(t.test_name, t.title, CONCAT('Test #', ta.test_id)) AS test_name,
+           COALESCE(ta.score, ts.marks_obtained, 0)::numeric AS score,
+           COALESCE(ta.max_marks, ts.total_marks, t.max_marks, 100)::numeric AS max_marks,
+           COALESCE(ta.percentage, ts.percentage, 0)::numeric AS percentage,
+           0::int AS correct_count,
+           0::int AS wrong_count,
+           0::int AS unattempted_count,
+           ta.submitted_at,
+           'cbt'::text AS source
+         FROM test_attempts ta
+         LEFT JOIN tests t ON t.id = ta.test_id
+         LEFT JOIN scores ts ON ts.attempt_id = ta.id
+         WHERE ta.student_id = $1 AND ta.submitted_at IS NOT NULL
+       ) sub
+       ORDER BY submitted_at ASC`,
+      [studentId]
+    ).catch((err) => { console.error('[getInstitutionStudentAnalytics] attemptsRes error:', err.message); return { rows: [] }; }),
+
+    query(
+      `SELECT DISTINCT ta.test_id,
+              COALESCE(t.test_name, t.title, a.title, CONCAT('Test #', ta.test_id)) AS test_name
+       FROM test_assignments ta
+       LEFT JOIN tests t ON t.id = ta.test_id
+       LEFT JOIN assessments a ON a.id = ta.test_id
+       WHERE (ta.assigned_to_type = 'institution' AND ta.assigned_to_id = $1)
+          OR ($2::int IS NOT NULL AND ta.assigned_to_type = 'batch' AND ta.assigned_to_id = $2)
+          OR (ta.assigned_to_type = 'student' AND ta.assigned_to_id = $3)
+       ORDER BY ta.test_id ASC`,
+      [instId, batchIdNum, studentId]
+    ).catch((err) => { console.error('[getInstitutionStudentAnalytics] assignedTestsRes error:', err.message); return { rows: [] }; }),
+
+    query(
+      `WITH combined AS (
+         SELECT at.candidate_id AS student_id, COALESCE(s.percentage, 0)::numeric AS pct
+         FROM attempts at
+         JOIN users u ON u.id = at.candidate_id
+         LEFT JOIN scores s ON s.attempt_id = at.id
+         WHERE u.institution_id = $1 AND u.role = 'candidate' AND at.submitted_at IS NOT NULL
+         UNION ALL
+         SELECT ta.student_id, COALESCE(ta.percentage, 0)::numeric AS pct
+         FROM test_attempts ta
+         JOIN users u ON u.id = ta.student_id
+         WHERE u.institution_id = $1 AND u.role = 'candidate' AND ta.submitted_at IS NOT NULL
+       ),
+       per_student AS (
+         SELECT u.id AS student_id,
+                u.batch_id,
+                COALESCE(AVG(c.pct), 0) AS avg_pct,
+                COUNT(c.pct)::int AS attempt_cnt
+         FROM users u
+         LEFT JOIN combined c ON c.student_id = u.id
+         WHERE u.institution_id = $1 AND u.role = 'candidate'
+         GROUP BY u.id, u.batch_id
+       ),
+       ranked AS (
+         SELECT student_id, batch_id, avg_pct, attempt_cnt,
+                RANK() OVER (ORDER BY avg_pct DESC, attempt_cnt DESC, student_id ASC) AS inst_rank,
+                COUNT(*) OVER () AS inst_total,
+                RANK() OVER (PARTITION BY batch_id ORDER BY avg_pct DESC, attempt_cnt DESC, student_id ASC) AS batch_rank,
+                COUNT(*) OVER (PARTITION BY batch_id) AS batch_total
+         FROM per_student
+       )
+       SELECT inst_rank::int, inst_total::int, batch_rank::int, batch_total::int
+       FROM ranked
+       WHERE student_id = $2`,
+      [instId, studentId]
+    ).catch(() => ({ rows: [] })),
+
+    query(
+      `WITH combined AS (
+         SELECT at.assessment_id AS test_id,
+                COALESCE(a.title, t.test_name, CONCAT('Test #', at.assessment_id)) AS test_name,
+                at.submitted_at::date AS test_date,
+                COALESCE(s.percentage, 0)::numeric AS pct
+         FROM attempts at
+         JOIN users u ON u.id = at.candidate_id
+         LEFT JOIN assessments a ON a.id = at.assessment_id
+         LEFT JOIN tests t ON t.id = at.assessment_id
+         LEFT JOIN scores s ON s.attempt_id = at.id
+         WHERE u.institution_id = $1 AND u.role = 'candidate'
+           AND ($2::int IS NULL OR u.batch_id = $2)
+           AND at.submitted_at IS NOT NULL
+         UNION ALL
+         SELECT ta.test_id,
+                COALESCE(t.test_name, t.title, CONCAT('Test #', ta.test_id)) AS test_name,
+                ta.submitted_at::date AS test_date,
+                COALESCE(ta.percentage, 0)::numeric AS pct
+         FROM test_attempts ta
+         JOIN users u ON u.id = ta.student_id
+         LEFT JOIN tests t ON t.id = ta.test_id
+         WHERE u.institution_id = $1 AND u.role = 'candidate'
+           AND ($2::int IS NULL OR u.batch_id = $2)
+           AND ta.submitted_at IS NOT NULL
+       )
+       SELECT test_id, MAX(test_name) AS test_name, MIN(test_date) AS test_date, ROUND(AVG(pct), 1)::numeric AS batch_average
+       FROM combined
+       GROUP BY test_id
+       ORDER BY MIN(test_date) ASC`,
+      [instId, batchIdNum]
+    ).catch(() => ({ rows: [] })),
+
+    query(
+      `WITH attempt_q AS (
+         SELECT
+           at.submitted_at,
+           DENSE_RANK() OVER (ORDER BY at.submitted_at DESC) AS recency_rank,
+           COALESCE(NULLIF(TRIM(q.subject), ''), NULLIF(TRIM(s_subj.name), ''), NULLIF(TRIM(sec.name), ''), NULLIF(TRIM(q.bank_category), ''), NULLIF(TRIM(a.subject), ''), 'General') AS raw_subject,
+           CASE WHEN ans.id IS NOT NULL AND (ans.selected_index IS NOT NULL OR ans.numeric_answer IS NOT NULL OR (ans.selected_indices IS NOT NULL AND jsonb_array_length(CASE WHEN jsonb_typeof(ans.selected_indices) = 'array' THEN ans.selected_indices ELSE '[]'::jsonb END) > 0)) THEN 1 ELSE 0 END AS is_attempted,
+           CASE
+             WHEN q.question_type IN ('mcq', 'single_choice', 'assertion_reason') AND ans.selected_index IS NOT NULL AND ans.selected_index = q.correct_index THEN 1
+             WHEN q.question_type IN ('integer', 'numerical') AND ans.numeric_answer IS NOT NULL AND abs(ans.numeric_answer - q.numeric_answer) <= COALESCE(q.numerical_tolerance, 0.01) THEN 1
+             WHEN q.question_type = 'multi_select' AND ans.selected_indices IS NOT NULL AND ans.selected_indices = q.correct_indices THEN 1
+             ELSE 0
+           END AS is_correct
+         FROM attempts at
+         JOIN assessments a ON a.id = at.assessment_id
+         JOIN questions q ON q.assessment_id = at.assessment_id
+         LEFT JOIN answers ans ON ans.attempt_id = at.id AND ans.question_id = q.id
+         LEFT JOIN subjects s_subj ON s_subj.id = q.subject_id
+         LEFT JOIN assessment_sections sec ON sec.id = q.section_id
+         WHERE at.candidate_id = $1 AND at.submitted_at IS NOT NULL
+
+         UNION ALL
+
+         SELECT
+           ta.submitted_at,
+           DENSE_RANK() OVER (ORDER BY ta.submitted_at DESC) AS recency_rank,
+           COALESCE(NULLIF(TRIM(elem->>'subject'), ''), 'General') AS raw_subject,
+           CASE WHEN (elem->>'isAttempted')::boolean = true OR elem->>'selectedOption' IS NOT NULL THEN 1 ELSE 0 END AS is_attempted,
+           CASE WHEN (elem->>'isCorrect')::boolean = true THEN 1 ELSE 0 END AS is_correct
+         FROM test_attempts ta
+         CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(ta.question_responses) = 'array' THEN ta.question_responses ELSE '[]'::jsonb END) AS elem
+         WHERE ta.student_id = $1 AND ta.submitted_at IS NOT NULL
+       ),
+       normalized AS (
+         SELECT
+           CASE
+             WHEN LOWER(raw_subject) LIKE '%phys%' THEN 'Physics'
+             WHEN LOWER(raw_subject) LIKE '%chem%' THEN 'Chemistry'
+             WHEN LOWER(raw_subject) LIKE '%math%' THEN 'Mathematics'
+             WHEN LOWER(raw_subject) LIKE '%bio%' OR LOWER(raw_subject) LIKE '%botany%' OR LOWER(raw_subject) LIKE '%zoology%' THEN 'Biology'
+             ELSE raw_subject
+           END AS subject,
+           recency_rank,
+           is_attempted,
+           is_correct
+         FROM attempt_q
+       )
+       SELECT subject,
+              COUNT(*)::int AS total_questions,
+              SUM(is_attempted)::int AS attempted_count,
+              SUM(is_correct)::int AS correct_count,
+              COALESCE(ROUND((SUM(is_correct)::numeric / NULLIF(SUM(is_attempted), 0)) * 100, 1), 0) AS overall_accuracy,
+              COALESCE(ROUND((SUM(CASE WHEN recency_rank <= 3 THEN is_correct ELSE 0 END)::numeric / NULLIF(SUM(CASE WHEN recency_rank <= 3 THEN is_attempted ELSE 0 END), 0)) * 100, 1), 0) AS recent_accuracy
+       FROM normalized
+       GROUP BY subject
+       ORDER BY total_questions DESC`,
+      [studentId]
+    ).catch(() => ({ rows: [] })),
+
+    query(
+      `WITH attempt_q AS (
+         SELECT
+           COALESCE(NULLIF(TRIM(q.subject), ''), NULLIF(TRIM(s_subj.name), ''), NULLIF(TRIM(sec.name), ''), NULLIF(TRIM(q.bank_category), ''), NULLIF(TRIM(a.subject), ''), 'General') AS raw_subject,
+           CASE WHEN ans.id IS NOT NULL AND (ans.selected_index IS NOT NULL OR ans.numeric_answer IS NOT NULL OR (ans.selected_indices IS NOT NULL AND jsonb_array_length(CASE WHEN jsonb_typeof(ans.selected_indices) = 'array' THEN ans.selected_indices ELSE '[]'::jsonb END) > 0)) THEN 1 ELSE 0 END AS is_attempted,
+           CASE
+             WHEN q.question_type IN ('mcq', 'single_choice', 'assertion_reason') AND ans.selected_index IS NOT NULL AND ans.selected_index = q.correct_index THEN 1
+             WHEN q.question_type IN ('integer', 'numerical') AND ans.numeric_answer IS NOT NULL AND abs(ans.numeric_answer - q.numeric_answer) <= COALESCE(q.numerical_tolerance, 0.01) THEN 1
+             WHEN q.question_type = 'multi_select' AND ans.selected_indices IS NOT NULL AND ans.selected_indices = q.correct_indices THEN 1
+             ELSE 0
+           END AS is_correct
+         FROM attempts at
+         JOIN users u ON u.id = at.candidate_id
+         JOIN assessments a ON a.id = at.assessment_id
+         JOIN questions q ON q.assessment_id = at.assessment_id
+         LEFT JOIN answers ans ON ans.attempt_id = at.id AND ans.question_id = q.id
+         LEFT JOIN subjects s_subj ON s_subj.id = q.subject_id
+         LEFT JOIN assessment_sections sec ON sec.id = q.section_id
+         WHERE u.institution_id = $1 AND u.role = 'candidate' AND ($2::int IS NULL OR u.batch_id = $2) AND at.submitted_at IS NOT NULL
+
+         UNION ALL
+
+         SELECT
+           COALESCE(NULLIF(TRIM(elem->>'subject'), ''), 'General') AS raw_subject,
+           CASE WHEN (elem->>'isAttempted')::boolean = true OR elem->>'selectedOption' IS NOT NULL THEN 1 ELSE 0 END AS is_attempted,
+           CASE WHEN (elem->>'isCorrect')::boolean = true THEN 1 ELSE 0 END AS is_correct
+         FROM test_attempts ta
+         JOIN users u ON u.id = ta.student_id
+         CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(ta.question_responses) = 'array' THEN ta.question_responses ELSE '[]'::jsonb END) AS elem
+         WHERE u.institution_id = $1 AND u.role = 'candidate' AND ($2::int IS NULL OR u.batch_id = $2) AND ta.submitted_at IS NOT NULL
+       ),
+       normalized AS (
+         SELECT
+           CASE
+             WHEN LOWER(raw_subject) LIKE '%phys%' THEN 'Physics'
+             WHEN LOWER(raw_subject) LIKE '%chem%' THEN 'Chemistry'
+             WHEN LOWER(raw_subject) LIKE '%math%' THEN 'Mathematics'
+             WHEN LOWER(raw_subject) LIKE '%bio%' OR LOWER(raw_subject) LIKE '%botany%' OR LOWER(raw_subject) LIKE '%zoology%' THEN 'Biology'
+             ELSE raw_subject
+           END AS subject,
+           is_attempted,
+           is_correct
+         FROM attempt_q
+       )
+       SELECT subject,
+              COALESCE(ROUND((SUM(is_correct)::numeric / NULLIF(SUM(is_attempted), 0)) * 100, 1), 0) AS batch_average
+       FROM normalized
+       GROUP BY subject`,
+      [instId, batchIdNum]
+    ).catch(() => ({ rows: [] })),
+
+    query(
+      `WITH attempt_ch AS (
+         SELECT
+           COALESCE(NULLIF(TRIM(ch.name), ''), NULLIF(TRIM(q.topic), ''), NULLIF(TRIM(q.bank_category), '')) AS raw_chapter,
+           COALESCE(NULLIF(TRIM(q.subject), ''), NULLIF(TRIM(s_subj.name), ''), NULLIF(TRIM(sec.name), ''), NULLIF(TRIM(a.subject), ''), 'General') AS raw_subject,
+           CASE WHEN ans.id IS NOT NULL AND (ans.selected_index IS NOT NULL OR ans.numeric_answer IS NOT NULL OR (ans.selected_indices IS NOT NULL AND jsonb_array_length(CASE WHEN jsonb_typeof(ans.selected_indices) = 'array' THEN ans.selected_indices ELSE '[]'::jsonb END) > 0)) THEN 1 ELSE 0 END AS is_attempted,
+           CASE
+             WHEN q.question_type IN ('mcq', 'single_choice', 'assertion_reason') AND ans.selected_index IS NOT NULL AND ans.selected_index = q.correct_index THEN 1
+             WHEN q.question_type IN ('integer', 'numerical') AND ans.numeric_answer IS NOT NULL AND abs(ans.numeric_answer - q.numeric_answer) <= COALESCE(q.numerical_tolerance, 0.01) THEN 1
+             WHEN q.question_type = 'multi_select' AND ans.selected_indices IS NOT NULL AND ans.selected_indices = q.correct_indices THEN 1
+             ELSE 0
+           END AS is_correct
+         FROM attempts at
+         JOIN assessments a ON a.id = at.assessment_id
+         JOIN questions q ON q.assessment_id = at.assessment_id
+         LEFT JOIN answers ans ON ans.attempt_id = at.id AND ans.question_id = q.id
+         LEFT JOIN chapters ch ON ch.id = q.chapter_id
+         LEFT JOIN subjects s_subj ON s_subj.id = q.subject_id
+         LEFT JOIN assessment_sections sec ON sec.id = q.section_id
+         WHERE at.candidate_id = $1 AND at.submitted_at IS NOT NULL
+
+         UNION ALL
+
+         SELECT
+           COALESCE(NULLIF(TRIM(elem->>'chapter'), ''), NULLIF(TRIM(elem->>'topic'), '')) AS raw_chapter,
+           COALESCE(NULLIF(TRIM(elem->>'subject'), ''), 'General') AS raw_subject,
+           CASE WHEN (elem->>'isAttempted')::boolean = true OR elem->>'selectedOption' IS NOT NULL THEN 1 ELSE 0 END AS is_attempted,
+           CASE WHEN (elem->>'isCorrect')::boolean = true THEN 1 ELSE 0 END AS is_correct
+         FROM test_attempts ta
+         CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(ta.question_responses) = 'array' THEN ta.question_responses ELSE '[]'::jsonb END) AS elem
+         WHERE ta.student_id = $1 AND ta.submitted_at IS NOT NULL
+       ),
+       normalized AS (
+         SELECT raw_chapter AS chapter,
+                CASE
+                  WHEN LOWER(raw_subject) LIKE '%phys%' THEN 'Physics'
+                  WHEN LOWER(raw_subject) LIKE '%chem%' THEN 'Chemistry'
+                  WHEN LOWER(raw_subject) LIKE '%math%' THEN 'Mathematics'
+                  WHEN LOWER(raw_subject) LIKE '%bio%' OR LOWER(raw_subject) LIKE '%botany%' OR LOWER(raw_subject) LIKE '%zoology%' THEN 'Biology'
+                  ELSE raw_subject
+                END AS subject,
+                is_attempted,
+                is_correct
+         FROM attempt_ch
+         WHERE raw_chapter IS NOT NULL AND raw_chapter <> ''
+       )
+       SELECT chapter, subject,
+              COUNT(*)::int AS total_questions,
+              SUM(is_attempted)::int AS attempted_count,
+              SUM(is_correct)::int AS correct_count,
+              COALESCE(ROUND((SUM(is_correct)::numeric / NULLIF(SUM(is_attempted), 0)) * 100, 1), 0) AS accuracy_rate
+       FROM normalized
+       GROUP BY chapter, subject
+       ORDER BY accuracy_rate ASC, attempted_count DESC`,
+      [studentId]
+    ).catch(() => ({ rows: [] })),
+
+    query(
+      `SELECT id, exam_name, subject, paper_title, status, report_status,
+              summary_metrics, report_payload, teacher_guidance, shared_at, created_at
+       FROM paper_checking_jobs
+       WHERE student_id = $1 AND institution_id = $2
+       ORDER BY created_at DESC`,
+      [studentId, instId]
+    ).catch(() => ({ rows: [] })),
+
+    query(
+      `SELECT e.id, e.title, e.subject, e.category, ea.assigned_at, ea.assigned_to_type
+       FROM ebook_assignments ea
+       JOIN ebooks e ON e.id = ea.ebook_id
+       WHERE (ea.assigned_to_type = 'institution' AND ea.assigned_to_id = $1)
+          OR ($2::int IS NOT NULL AND ea.assigned_to_type = 'batch' AND ea.assigned_to_id = $2)
+          OR (ea.assigned_to_type = 'student' AND ea.assigned_to_id = $3)
+       ORDER BY ea.assigned_at DESC
+       LIMIT 20`,
+      [instId, batchIdNum, studentId]
+    ).catch(() => ({ rows: [] })),
+
+    query(
+      `SELECT id, title, body, type, is_read, created_at
+       FROM notifications
+       WHERE user_id = $1
+       ORDER BY created_at DESC
+       LIMIT 20`,
+      [studentId]
+    ).catch(() => ({ rows: [] })),
+  ]);
+
+  const attempts = attemptsRes.rows || [];
+  const totalAttemptedTests = attempts.length;
+  const distinctAttemptedTestIds = new Set(attempts.map((a) => String(a.test_id)));
+  const assignedList = assignedTestsRes.rows || [];
+  const totalAssignedTests = Math.max(totalAttemptedTests, assignedList.length);
+  const missedTests = Math.max(0, assignedList.length - distinctAttemptedTestIds.size);
+
+  const recent3 = attempts.slice(-3);
+  const prev3 = attempts.slice(-6, -3);
+  const avgLast3 = recent3.length > 0
+    ? Number((recent3.reduce((s, r) => s + Number(r.percentage || 0), 0) / recent3.length).toFixed(1))
+    : 0;
+  const prev3Avg = prev3.length > 0
+    ? Number((prev3.reduce((s, r) => s + Number(r.percentage || 0), 0) / prev3.length).toFixed(1))
+    : null;
+  const prev3Delta = prev3Avg !== null ? Number((avgLast3 - prev3Avg).toFixed(1)) : null;
+
+  const overallAvg = totalAttemptedTests > 0
+    ? Number((attempts.reduce((s, r) => s + Number(r.percentage || 0), 0) / totalAttemptedTests).toFixed(1))
+    : 0;
+  const bestScore = totalAttemptedTests > 0
+    ? Number(Math.max(...attempts.map((r) => Number(r.percentage || 0))).toFixed(1))
+    : 0;
+
+  const rankRow = rankRes.rows[0] || {};
+  const instTotal = Number(rankRow.inst_total || 1);
+  const instRank = Number(rankRow.inst_rank || 1);
+  const instPercentile = instTotal > 1
+    ? Math.max(1, Math.round(((instTotal - instRank) / Math.max(1, instTotal - 1)) * 100))
+    : 100;
+
+  // Build score trend combining student attempts and batch averages (with gaps for missed tests)
+  const studentByTestId = new Map();
+  for (const a of attempts) {
+    studentByTestId.set(String(a.test_id), a);
+  }
+  const batchByTestId = new Map();
+  for (const b of batchTrendRes.rows || []) {
+    batchByTestId.set(String(b.test_id), Number(b.batch_average || 0));
+  }
+
+  const trendPoints = [];
+  const seenTrendTestIds = new Set();
+  for (const a of attempts) {
+    seenTrendTestIds.add(String(a.test_id));
+    trendPoints.push({
+      test_id: a.test_id,
+      test_name: a.test_name,
+      test_date: a.submitted_at,
+      student_score: Number(Number(a.percentage || 0).toFixed(1)),
+      batch_average: batchByTestId.has(String(a.test_id)) ? batchByTestId.get(String(a.test_id)) : null,
+      attempted: true,
+    });
+  }
+  for (const b of batchTrendRes.rows || []) {
+    if (!seenTrendTestIds.has(String(b.test_id))) {
+      seenTrendTestIds.add(String(b.test_id));
+      trendPoints.push({
+        test_id: b.test_id,
+        test_name: b.test_name,
+        test_date: b.test_date,
+        student_score: null,
+        batch_average: Number(b.batch_average || 0),
+        attempted: false,
+      });
+    }
+  }
+  trendPoints.sort((a, b) => new Date(a.test_date || 0) - new Date(b.test_date || 0));
+
+  // Subject accuracy with batch tick comparison
+  const batchSubjMap = new Map();
+  for (const bs of batchSubjectRes.rows || []) {
+    batchSubjMap.set(bs.subject, Number(bs.batch_average || 0));
+  }
+  const subjectAccuracy = (subjectRes.rows || []).map((s) => ({
+    subject: s.subject,
+    student_accuracy: Number(s.recent_accuracy || s.overall_accuracy || 0),
+    overall_accuracy: Number(s.overall_accuracy || 0),
+    batch_average: batchSubjMap.has(s.subject) ? batchSubjMap.get(s.subject) : null,
+    total_questions: s.total_questions,
+    attempted_count: s.attempted_count,
+    correct_count: s.correct_count,
+  }));
+
+  // Chapter threshold analysis (< 60% Needs revision; >= 60% or top strongest in Strongest)
+  const rawChapters = (chapterRes.rows || []).map((c) => ({
+    chapter: c.chapter,
+    subject: c.subject,
+    total_questions: c.total_questions,
+    attempted_count: c.attempted_count,
+    correct_count: c.correct_count,
+    accuracy: Number(c.accuracy_rate || 0),
+  }));
+  const needsRevisionChapters = rawChapters
+    .filter((c) => c.accuracy < 60 && c.attempted_count > 0)
+    .sort((a, b) => a.accuracy - b.accuracy || b.attempted_count - a.attempted_count);
+  const strongestChapters = rawChapters
+    .filter((c) => c.accuracy >= 60 && c.attempted_count > 0)
+    .sort((a, b) => b.accuracy - a.accuracy || b.attempted_count - a.attempted_count);
+
+  const paperCheckingJobs = paperCheckingRes.rows || [];
+
+  // Last active timestamp from latest attempt, paper check, or account creation
+  const lastAttemptDate = attempts.length > 0 ? attempts[attempts.length - 1].submitted_at : null;
+  const lastPaperDate = paperCheckingJobs.length > 0 ? paperCheckingJobs[0].created_at : null;
+  const activityCandidates = [lastAttemptDate, lastPaperDate, student.created_at]
+    .filter(Boolean)
+    .map((d) => new Date(d).getTime())
+    .filter((t) => !Number.isNaN(t));
+  const lastActiveAt = activityCandidates.length > 0 ? new Date(Math.max(...activityCandidates)).toISOString() : student.created_at;
+
+  // Recommendations ("What to do next")
+  const recommendations = [];
+  if (totalAttemptedTests === 0 && paperCheckingJobs.length === 0) {
+    recommendations.push({
+      id: 'no-attempts',
+      tone: 'warning',
+      title: 'No tests completed yet',
+      description: 'Send a reminder or assign an introductory mock test to start tracking progress.',
+      action_type: 'reminder',
+    });
+  } else if (missedTests >= 2 || (prev3Delta !== null && prev3Delta <= -8) || avgLast3 < 40) {
+    recommendations.push({
+      id: 'needs-followup',
+      tone: 'warning',
+      title: 'Needs follow-up',
+      description:
+        missedTests >= 2
+          ? `${missedTests} assigned tests were missed. Check engagement or send a nudge.`
+          : prev3Delta !== null && prev3Delta <= -8
+            ? `Score dropped ${Math.abs(prev3Delta)} pts over the last 3 tests.`
+            : `Last 3-test average is ${avgLast3}%. Schedule a revision check-in.`,
+      action_type: 'reminder',
+    });
+  } else {
+    recommendations.push({
+      id: 'on-track',
+      tone: 'ok',
+      title: 'On track',
+      description: 'No follow-up rule applies right now.',
+      action_type: null,
+    });
+  }
+
+  const weakestChapter = needsRevisionChapters[0] || null;
+  if (weakestChapter) {
+    recommendations.push({
+      id: 'weakest-chapter',
+      tone: 'chapter',
+      title: `Weakest chapter: ${weakestChapter.chapter}`,
+      description: `${Math.round(weakestChapter.accuracy)}% accuracy in ${weakestChapter.subject}. Assign a chapter test or revision eBook.`,
+      subject: weakestChapter.subject,
+      chapter: weakestChapter.chapter,
+      action_type: 'assign_chapter',
+    });
+  }
+
+  res.json({
+    success: true,
+    student: {
+      ...student,
+      stream: student.target_exam || student.batch_stream || 'NEET',
+      last_active_at: lastActiveAt,
+    },
+    summary: {
+      avg_last_3: avgLast3,
+      prev_3_delta: prev3Delta,
+      overall_avg: overallAvg,
+      best_score: bestScore,
+      rank_in_batch: Number(rankRow.batch_rank || 1),
+      batch_size: Number(rankRow.batch_total || 1),
+      institute_rank: instRank,
+      institute_size: instTotal,
+      institute_percentile: instPercentile,
+      tests_attempted: totalAttemptedTests,
+      tests_assigned: totalAssignedTests,
+      missed_tests: missedTests,
+      paper_checking_count: paperCheckingJobs.length,
+      last_active_at: lastActiveAt,
+      joined_at: student.created_at,
+    },
+    score_trend: trendPoints,
+    recommendations,
+    subject_accuracy: subjectAccuracy,
+    chapters: {
+      threshold: 60,
+      needs_revision: needsRevisionChapters.slice(0, 6),
+      strongest: strongestChapters.slice(0, 6),
+      all: rawChapters,
+    },
+    tests_and_results: {
+      cbt_attempts: [...attempts].reverse(),
+      paper_checking_reports: paperCheckingJobs.map((p) => ({
+        id: p.id,
+        paper_title: p.paper_title,
+        exam_name: p.exam_name,
+        subject: p.subject,
+        status: p.status,
+        report_status: p.report_status,
+        summary_metrics: p.summary_metrics || {},
+        teacher_guidance: p.teacher_guidance || {},
+        report_payload: p.report_payload || null,
+        shared_at: p.shared_at,
+        created_at: p.created_at,
+      })),
+    },
+    learning_activity: {
+      assigned_ebooks: ebooksRes.rows || [],
+      study_plans: paperCheckingJobs
+        .filter((p) => p.teacher_guidance && (p.teacher_guidance.study_plan?.length || p.teacher_guidance.learn_more_topics?.length || p.teacher_guidance.overall_remarks))
+        .map((p) => ({
+          job_id: p.id,
+          paper_title: p.paper_title,
+          subject: p.subject,
+          teacher_guidance: p.teacher_guidance,
+          created_at: p.created_at,
+        })),
+    },
+    account_and_messages: {
+      notifications: messagesRes.rows || [],
+    },
+  });
+});
+
+/**
  * 8. INSTITUTE PERFORMANCE ANALYTICS
  * GET /api/institution/:id/analytics?test_id=X&batch_id=Y
  */
@@ -1699,9 +2293,7 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
              WHEN LOWER(raw_subject) LIKE '%phys%' THEN 'Physics'
              WHEN LOWER(raw_subject) LIKE '%chem%' THEN 'Chemistry'
              WHEN LOWER(raw_subject) LIKE '%math%' THEN 'Mathematics'
-             WHEN LOWER(raw_subject) LIKE '%botany%' THEN 'Botany'
-             WHEN LOWER(raw_subject) LIKE '%zoology%' THEN 'Zoology'
-             WHEN LOWER(raw_subject) LIKE '%bio%' THEN 'Biology'
+             WHEN LOWER(raw_subject) LIKE '%bio%' OR LOWER(raw_subject) LIKE '%botany%' OR LOWER(raw_subject) LIKE '%zoology%' THEN 'Biology'
              ELSE raw_subject
            END AS subject,
            q_marks,
@@ -1809,9 +2401,7 @@ export const getInstitutionAnalytics = asyncHandler(async (req, res) => {
              WHEN LOWER(raw_subject) LIKE '%phys%' THEN 'Physics'
              WHEN LOWER(raw_subject) LIKE '%chem%' THEN 'Chemistry'
              WHEN LOWER(raw_subject) LIKE '%math%' THEN 'Mathematics'
-             WHEN LOWER(raw_subject) LIKE '%botany%' THEN 'Botany'
-             WHEN LOWER(raw_subject) LIKE '%zoology%' THEN 'Zoology'
-             WHEN LOWER(raw_subject) LIKE '%bio%' THEN 'Biology'
+             WHEN LOWER(raw_subject) LIKE '%bio%' OR LOWER(raw_subject) LIKE '%botany%' OR LOWER(raw_subject) LIKE '%zoology%' THEN 'Biology'
              ELSE raw_subject
            END AS subject,
            is_attempted,
@@ -2994,9 +3584,7 @@ export const getBatchPerformance = asyncHandler(async (req, res) => {
              WHEN LOWER(raw_subject) LIKE '%phys%' THEN 'Physics'
              WHEN LOWER(raw_subject) LIKE '%chem%' THEN 'Chemistry'
              WHEN LOWER(raw_subject) LIKE '%math%' THEN 'Mathematics'
-             WHEN LOWER(raw_subject) LIKE '%botany%' THEN 'Botany'
-             WHEN LOWER(raw_subject) LIKE '%zoology%' THEN 'Zoology'
-             WHEN LOWER(raw_subject) LIKE '%bio%' THEN 'Biology'
+             WHEN LOWER(raw_subject) LIKE '%bio%' OR LOWER(raw_subject) LIKE '%botany%' OR LOWER(raw_subject) LIKE '%zoology%' THEN 'Biology'
              ELSE raw_subject
            END AS subject,
            is_attempted,

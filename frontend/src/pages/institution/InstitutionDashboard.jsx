@@ -4,6 +4,7 @@ import InstitutionPortalLayout from '../../components/institution/InstitutionPor
 
 const OverviewTab = lazy(() => import('../../components/institution/tabs/OverviewTab.jsx'));
 const StudentsTab = lazy(() => import('../../components/institution/tabs/StudentsTab.jsx'));
+const StudentAnalyticsTab = lazy(() => import('../../components/institution/tabs/StudentAnalyticsTab.jsx'));
 const BatchesTab = lazy(() => import('../../components/institution/tabs/BatchesTab.jsx'));
 const BatchDetailTab = lazy(() => import('../../components/institution/tabs/BatchDetailTab.jsx'));
 const TestSeriesTab = lazy(() => import('../../components/institution/tabs/TestSeriesTab.jsx'));
@@ -931,6 +932,7 @@ export function InstAnalyticsTabWrapper() {
 
 export function InstRankingsTabWrapper() {
   const ctx = useOutletContext();
+  const navigate = useNavigate();
   return (
     <RankingsTab
       institution={ctx.profile || ctx.institution}
@@ -940,6 +942,7 @@ export function InstRankingsTabWrapper() {
       availableTests={ctx.availableTests}
       instId={ctx.instId || ctx.profile?.id || ctx.institution?.id || 1}
       isDarkMode={ctx.isDarkMode}
+      onNavigatePath={(path) => navigate(path)}
     />
   );
 }
@@ -1059,6 +1062,23 @@ export function InstPaperCheckingTabWrapper() {
       batches={ctx.batches}
       availableTests={ctx.availableTests}
       instId={ctx.instId || ctx.profile?.id || ctx.institution?.id || 1}
+      isDarkMode={ctx.isDarkMode}
+    />
+  );
+}
+
+export function InstStudentAnalyticsTabWrapper() {
+  const ctx = useOutletContext();
+  const navigate = useNavigate();
+  return (
+    <StudentAnalyticsTab
+      instId={ctx.instId || ctx.profile?.id || ctx.institution?.id || 1}
+      students={ctx.students}
+      batches={ctx.batches}
+      onSendReminder={ctx.onSendReminder}
+      onToggleBlockStudent={ctx.onToggleBlockStudent}
+      onRegenerateCredentials={ctx.onRegenerateCredentials}
+      onNavigatePath={(path) => navigate(path)}
       isDarkMode={ctx.isDarkMode}
     />
   );

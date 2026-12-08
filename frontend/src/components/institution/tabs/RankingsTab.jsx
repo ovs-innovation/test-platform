@@ -23,6 +23,7 @@ export default function RankingsTab({
   availableTests = [],
   instId,
   isDarkMode = true,
+  onNavigatePath,
 }) {
   const safeBatches = Array.isArray(batches) ? batches : [];
   const safeStudents = Array.isArray(students) ? students : [];
@@ -380,10 +381,20 @@ export default function RankingsTab({
                       ? 'bg-slate-800/60 text-slate-300 border-slate-700'
                       : 'bg-slate-100 text-slate-700 border-slate-200';
 
+                  const sid = r.student_id || r.id;
+                  const canOpen = Boolean(sid) && typeof onNavigatePath === 'function';
                   return (
                     <tr
-                      key={r.student_id || r.id || idx}
-                      className={`transition ${isDarkMode ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50'}`}
+                      key={sid || idx}
+                      onClick={() => {
+                        if (canOpen) {
+                          const qs = selectedTest && selectedTest !== 'All'
+                            ? `?from=rankings&testId=${encodeURIComponent(selectedTest)}`
+                            : '?from=rankings';
+                          onNavigatePath(`/institution/students/${sid}${qs}`);
+                        }
+                      }}
+                      className={`transition ${canOpen ? 'cursor-pointer ' : ''}${isDarkMode ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50'}`}
                     >
                       <td className="py-3.5 px-4">
                         <span className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-black border ${rankBadgeClass}`}>

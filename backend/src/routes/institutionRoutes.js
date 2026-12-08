@@ -43,6 +43,7 @@ import {
   createInstitutionEbook,
   deleteInstitutionEbook,
   getStudentProgress,
+  getInstitutionStudentAnalytics,
   getInstitutionAnalytics,
   exportInstitutionReport,
   getInstitutionRankings,
@@ -202,8 +203,9 @@ router.post('/:id/ebooks/:ebook_id/assign', assignEbook);
 router.delete('/:id/ebooks/:ebook_id/assign/:assignment_id', unassignEbook);
 router.delete('/:id/ebooks/:ebook_id', deleteInstitutionEbook);
 
-// 8. Student Progress
+// 8. Student Progress & Deep Analytics
 router.get('/:id/students/:student_id/progress', getStudentProgress);
+router.get('/:id/students/:student_id/analytics', getInstitutionStudentAnalytics);
 
 // 9. Analytics & Reports
 router.get('/:id/analytics', getInstitutionAnalytics);
