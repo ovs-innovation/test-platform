@@ -498,7 +498,14 @@ export default function OverviewTab({
                 <button
                   key={st.student_id || st.id || idx}
                   type="button"
-                  onClick={() => navigate(`/institution/students?search=${encodeURIComponent(st.name || '')}`)}
+                  onClick={() => {
+                    const sid = st.student_id || st.id;
+                    navigate(
+                      sid
+                        ? `/institution/students/${sid}?from=overview`
+                        : `/institution/students?search=${encodeURIComponent(st.name || '')}`
+                    );
+                  }}
                   className={`w-full text-left grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent transition cursor-pointer ${
                     isDarkMode ? 'bg-[rgba(255,122,122,0.12)] hover:border-[#5b5cf0]' : 'bg-[rgba(201,56,56,0.08)] hover:border-[#4b4ce0]'
                   }`}

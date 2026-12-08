@@ -222,7 +222,7 @@ export default function PaperCheckingScanPanel({
             <UserCheck className={`w-5 h-5 mt-0.5 ${job?.student_id ? 'text-emerald-500' : 'text-amber-500'}`} />
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider">Student Identity & Roll Matching</h4>
+                <h3 className="text-xs font-extrabold uppercase tracking-wider">Student Identity & Roll Matching</h3>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                   job?.student_id
                     ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
@@ -241,6 +241,7 @@ export default function PaperCheckingScanPanel({
 
           <div className="flex flex-wrap items-center gap-2">
             <select
+              aria-label="Select student for roll matching"
               value={selectedStudentId}
               onChange={(e) => setSelectedStudentId(e.target.value)}
               className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${
@@ -270,9 +271,9 @@ export default function PaperCheckingScanPanel({
       <div className={cardCls}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <h4 className="text-xs font-extrabold uppercase tracking-wider">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider">
               Answer Sheet Scans & Quality Gate ({pages.length} page{pages.length === 1 ? '' : 's'})
-            </h4>
+            </h3>
             <p className={`text-[11px] ${mutedCls}`}>
               Checks blur, low resolution, rotation, cut-off edges, and missing pages before extraction & grading.
             </p>
@@ -288,6 +289,7 @@ export default function PaperCheckingScanPanel({
             <input
               type="number"
               min="1"
+              aria-label="Expected page count"
               placeholder="Expected pgs"
               value={expectedPagesInput}
               onChange={(e) => setExpectedPagesInput(e.target.value)}

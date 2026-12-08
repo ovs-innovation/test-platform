@@ -614,7 +614,11 @@ export default function BatchDetailTab({
                 </thead>
                 <tbody>
                   {filteredBatchStudents.map((st, idx) => (
-                    <tr key={st.id} className={`border-b last:border-b-0 ${theme.lineCls} ${theme.rowHoverCls} transition`}>
+                    <tr
+                      key={st.id}
+                      onClick={() => st.id && navigate(`/institution/students/${st.id}?from=batch&batchId=${batchId}`)}
+                      className={`border-b last:border-b-0 ${theme.lineCls} ${theme.rowHoverCls} transition cursor-pointer`}
+                    >
                       <td className="py-2.5 px-2">
                         <div className="flex items-center gap-2.5">
                           <span
@@ -651,7 +655,7 @@ export default function BatchDetailTab({
                           {st.is_blocked ? 'Blocked' : 'Active'}
                         </span>
                       </td>
-                      <td className="py-2.5 px-2 text-right">
+                      <td className="py-2.5 px-2 text-right" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
                           onClick={() => setConfirmRemoveStudent(st)}
@@ -833,8 +837,13 @@ export default function BatchDetailTab({
                   <tbody>
                     {perfStudents.map((st, idx) => {
                       const delta = formatDelta(st.score_change);
+                      const targetId = st.student_id || st.id;
                       return (
-                        <tr key={st.student_id || idx} className={`border-b last:border-b-0 ${theme.lineCls}`}>
+                        <tr
+                          key={targetId || idx}
+                          onClick={() => targetId && navigate(`/institution/students/${targetId}?from=batch&batchId=${batchId}`)}
+                          className={`border-b last:border-b-0 ${theme.lineCls} ${theme.rowHoverCls} transition cursor-pointer`}
+                        >
                           <td className="py-2.5 px-2">
                             <div className="flex items-center gap-2.5">
                               <span

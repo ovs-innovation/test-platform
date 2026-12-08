@@ -32,6 +32,8 @@ describe('Institution Paper Checking UI Integration', () => {
 
     expect(html).toContain('Handwritten Paper Checking Workbench');
     expect(html).toContain('New Checking Job');
+    expect(html).toContain('aria-label="Refresh paper checking jobs"');
+    expect(html).toContain('<h2 class="text-base font-black">Handwritten Paper Checking Workbench</h2>');
   });
 
   it('renders PaperCheckingReportView metrics, mistakes breakdown, study plan, and non-inferred time note', () => {
@@ -96,6 +98,8 @@ describe('Institution Paper Checking UI Integration', () => {
     expect(scanHtml).toContain('Upload Official Key');
     expect(scanHtml).toContain('Add Question');
     expect(scanHtml).toContain('View Question Paper PDF');
+    expect(scanHtml).toContain('aria-label="Select student for roll matching"');
+    expect(scanHtml).toContain('aria-label="Expected page count"');
 
     const revHtml = renderToStaticMarkup(
       <PaperCheckingReviewWorkspace

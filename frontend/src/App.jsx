@@ -91,6 +91,9 @@ const InstOverviewTabWrapper = lazy(() =>
 const InstStudentsTabWrapper = lazy(() =>
   import('./pages/institution/InstitutionDashboard.jsx').then((m) => ({ default: m.InstStudentsTabWrapper }))
 );
+const InstStudentAnalyticsTabWrapper = lazy(() =>
+  import('./pages/institution/InstitutionDashboard.jsx').then((m) => ({ default: m.InstStudentAnalyticsTabWrapper }))
+);
 const InstBatchesTabWrapper = lazy(() =>
   import('./pages/institution/InstitutionDashboard.jsx').then((m) => ({ default: m.InstBatchesTabWrapper }))
 );
@@ -198,6 +201,7 @@ export default function App() {
           <Route index element={<Navigate to="/institution/dashboard" replace />} />
           <Route path="dashboard" element={<InstOverviewTabWrapper />} />
           <Route path="students" element={<InstStudentsTabWrapper />} />
+          <Route path="students/:studentId" element={<InstStudentAnalyticsTabWrapper />} />
           <Route path="batches" element={<InstBatchesTabWrapper />} />
           <Route path="batches/:batchId" element={<InstBatchDetailTabWrapper />} />
           <Route path="test-series" element={<InstTestSeriesTabWrapper />} />

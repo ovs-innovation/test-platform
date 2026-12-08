@@ -13,16 +13,12 @@ export default defineConfig({
     }),
   ],
   optimizeDeps: {
-    force: true,
     include: [
       'react',
       'react-dom',
       'react-dom/client',
       'react/jsx-dev-runtime',
       'react-router-dom',
-      '@monaco-editor/react',
-      'monaco-editor',
-      'katex',
       'lucide-react',
     ],
   },
@@ -62,6 +58,7 @@ export default defineConfig({
   build: {
     target: 'es2020',
     sourcemap: false,
+    cssCodeSplit: true,
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
@@ -69,6 +66,9 @@ export default defineConfig({
           if (id.includes('node_modules')) {
             if (id.includes('@monaco-editor') || id.includes('monaco-editor')) {
               return 'vendor-monaco';
+            }
+            if (id.includes('recharts') || id.includes('d3-')) {
+              return 'vendor-charts';
             }
             if (id.includes('firebase') || id.includes('appwrite')) {
               return 'vendor-cloud';

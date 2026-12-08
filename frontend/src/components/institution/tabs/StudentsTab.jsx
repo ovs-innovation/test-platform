@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Users,
   Search,
@@ -51,7 +51,13 @@ export default function StudentsTab({
   isDarkMode = true,
 }) {
   const toast = useToast();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const openStudentAnalytics = (student) => {
+    if (student?.id) {
+      navigate(`/institution/students/${student.id}?from=students`);
+    }
+  };
   const handleOpenAdd = onOpenAddModal || onOpenAddStudent;
   const handleOpenUpload = onOpenUploadModal || onOpenUploadCsv;
   const handleDownloadTemplate = onDownloadTemplate || downloadStudentCsvTemplate;
@@ -409,10 +415,11 @@ export default function StudentsTab({
               return (
                 <div
                   key={student.id}
-                  className={`p-4 rounded-2xl border transition space-y-3 ${
+                  onClick={() => openStudentAnalytics(student)}
+                  className={`p-4 rounded-2xl border transition space-y-3 cursor-pointer ${
                     isSelected
                       ? isDarkMode ? 'bg-blue-900/30 border-blue-500/50' : 'bg-blue-50 border-blue-300'
-                      : isDarkMode ? 'bg-[#0E1726] border-slate-800' : 'bg-white border-slate-200/90 shadow-sm'
+                      : isDarkMode ? 'bg-[#0E1726] border-slate-800 hover:border-indigo-500/50' : 'bg-white border-slate-200/90 shadow-sm hover:border-indigo-400'
                   }`}
                 >
                   {/* Top Bar: Checkbox + Avatar + Name & Roll + Status */}
@@ -421,6 +428,7 @@ export default function StudentsTab({
                       <input
                         type="checkbox"
                         checked={isSelected}
+                        onClick={(e) => e.stopPropagation()}
                         onChange={() => handleToggleSelect(student.id)}
                         className="rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-blue-600 focus:ring-blue-500 h-4 w-4 cursor-pointer shrink-0"
                       />
@@ -488,15 +496,18 @@ export default function StudentsTab({
                   </div>
 
                   {/* Actions Row */}
-                  <div className={`pt-2 border-t flex items-center justify-between gap-1.5 ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className={`pt-2 border-t flex items-center justify-between gap-1.5 ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}
+                  >
                     <button
-                      onClick={() => setInspectStudent(student)}
-                      className={`flex-1 py-1.5 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1 ${
+                      onClick={() => openStudentAnalytics(student)}
+                      className={`flex-1 py-1.5 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
                         isDarkMode ? 'border-slate-800 bg-slate-900 text-slate-300 hover:text-white' : 'border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       <Eye className="h-3.5 w-3.5" />
-                      <span>Profile</span>
+                      <span>Analytics</span>
                     </button>
 
                     <button
@@ -583,14 +594,15 @@ export default function StudentsTab({
                     return (
                       <tr
                         key={student.id}
-                        className={`transition ${
+                        onClick={() => openStudentAnalytics(student)}
+                        className={`transition cursor-pointer ${
                           isSelected
                             ? isDarkMode ? 'bg-blue-900/20' : 'bg-blue-50/80'
                             : isDarkMode ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50'
                         }`}
                       >
                         {/* Checkbox */}
-                        <td className="py-3.5 px-4">
+                        <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
                           <input
                             type="checkbox"
                             checked={isSelected}
@@ -683,16 +695,16 @@ export default function StudentsTab({
                         </td>
 
                         {/* Row Actions Menu */}
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center justify-end gap-1.5">
                             <button
-                              onClick={() => setInspectStudent(student)}
+                              onClick={() => openStudentAnalytics(student)}
                               className={`p-1.5 rounded-lg border transition cursor-pointer ${
                                 isDarkMode
                                   ? 'border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
                                   : 'border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 shadow-2xs'
                               }`}
-                              title="View Profile"
+                              title="View Student Analytics"
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>

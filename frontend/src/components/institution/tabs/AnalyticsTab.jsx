@@ -614,12 +614,27 @@ export default function AnalyticsTab({
               </thead>
               <tbody>
                 {safeRankings.slice(0, 6).map((r, i) => {
+                  const sid = r.student_id || r.id;
                   const name = r.student_name || r.name || 'Student';
                   const roll = r.roll_number || r.rollNo || '—';
                   const batchName = r.batch_name || r.batch || 'General';
                   const pctVal = Number(r.percentage ?? 0);
+                  const canOpen = Boolean(sid) && typeof onNavigatePath === 'function';
                   return (
-                    <tr key={r.student_id || `${roll}-${i}`} className={`border-b last:border-b-0 ${theme.lineCls}`}>
+                    <tr
+                      key={sid || `${roll}-${i}`}
+                      onClick={() => {
+                        if (canOpen) {
+                          const qs = selectedTest && selectedTest !== 'All'
+                            ? `?from=analytics&testId=${encodeURIComponent(selectedTest)}`
+                            : '?from=analytics';
+                          handleNavigate(`/institution/students/${sid}${qs}`);
+                        }
+                      }}
+                      className={`border-b last:border-b-0 ${theme.lineCls} ${
+                        canOpen ? `${theme.rowHoverCls} cursor-pointer` : ''
+                      } transition`}
+                    >
                       <td className="py-2.5 px-2 text-right tabular-nums font-bold">
                         #{r.institute_rank || i + 1}
                       </td>
