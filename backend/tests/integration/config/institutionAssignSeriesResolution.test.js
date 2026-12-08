@@ -13,7 +13,7 @@ vi.mock('../../../src/middleware/auth.js', () => ({
   invalidateUserAuthCache: vi.fn().mockResolvedValue(true),
 }));
 
-import { assignTestSeries } from '../../../src/controllers/institutionDashboardController.js';
+import { assignTestSeries, unassignTestSeries } from '../../../src/controllers/institutionDashboardController.js';
 import { removeInstitutionPackage } from '../../../src/controllers/adminController.js';
 
 function invokeHandler(handler, req) {
@@ -181,5 +181,124 @@ describe('Institution Test Series Assignment ID Resolution', () => {
           q.params[1] === 22
       )
     ).toBe(true);
+  });
+
+  it('unassignTestSeries removes batch-scoped test_series_assignments, test_assignments, and non-paid student_enrollments', async () => {
+    const queries = [];
+    queryMock.mockImplementation(async (sql, params = []) => {
+      const s = String(sql).replace(/\s+/g, ' ').trim();
+      queries.push({ s, params });
+
+      if (/SELECT id FROM batches WHERE id = \$1 AND institution_id = \$2/i.test(s)) {
+        return { rows: [{ id: 301 }], rowCount: 1 };
+      }
+      if (/SELECT id FROM test_series WHERE LOWER\(TRIM\(title\)\)/i.test(s)) {
+        return { rows: [{ id: 22 }], rowCount: 1 };
+      }
+      if (/SELECT id FROM test_packages WHERE LOWER\(TRIM\(package_name\)\)/i.test(s)) {
+        return { rows: [{ id: 20 }], rowCount: 1 };
+      }
+      if (/SELECT ts\.id AS series_id, ts\.title AS series_title, tp\.package_name/i.test(s)) {
+        return { rows: [], rowCount: 0 };
+      }
+      if (/SELECT 1 FROM institution_packages ip/i.test(s)) {
+        return { rows: [{ '?column?': 1 }], rowCount: 1 };
+      }
+      if (/SELECT DISTINCT item\.id FROM/i.test(s)) {
+        return { rows: [{ id: 501 }, { id: 502 }], rowCount: 2 };
+      }
+      if (/SELECT id FROM tests WHERE id = ANY/i.test(s)) {
+        return { rows: [{ id: 501 }, { id: 502 }], rowCount: 2 };
+      }
+      if (/SELECT id FROM users WHERE batch_id = \$1/i.test(s)) {
+        return { rows: [{ id: 888 }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 1 };
+    });
+
+    const { statusCode, data } = await invokeHandler(unassignTestSeries, {
+      institution_id: 9,
+      params: { id: '9', test_id: '22' },
+      body: {
+        assign_to: 'batch',
+        target_id: 301,
+        is_package: true,
+        package_id: 20,
+        series_id: 22,
+        package_title: 'AIETS NEET RM Test Series',
+      },
+    });
+
+    expect(statusCode).toBe(200);
+    expect(data.success).toBe(true);
+    expect(queries.some((q) => /DELETE FROM test_series_assignments/i.test(q.s))).toBe(true);
+    expect(queries.some((q) => /DELETE FROM student_enrollments/i.test(q.s) && /payment_id IS NULL/i.test(q.s))).toBe(true);
+    expect(queries.some((q) => /DELETE FROM test_assignments/i.test(q.s))).toBe(true);
+  });
+
+  it('unassignTestSeries rejects batch that does not belong to the institution', async () => {
+    queryMock.mockImplementation(async (sql) => {
+      const s = String(sql).replace(/\s+/g, ' ').trim();
+      if (/SELECT id FROM batches WHERE id = \$1 AND institution_id = \$2/i.test(s)) {
+        return { rows: [], rowCount: 0 };
+      }
+      return { rows: [], rowCount: 0 };
+    });
+
+    await expect(
+      invokeHandler(unassignTestSeries, {
+        institution_id: 9,
+        params: { id: '9', test_id: '22' },
+        body: {
+          assign_to: 'batch',
+          target_id: 999,
+          is_package: true,
+          series_id: 22,
+        },
+      })
+    ).rejects.toMatchObject({ statusCode: 404, message: 'Batch not found in this institution.' });
+  });
+
+  it('unassignTestSeries removes whole-institution assignments and preserves paid student enrollments', async () => {
+    const queries = [];
+    queryMock.mockImplementation(async (sql, params = []) => {
+      const s = String(sql).replace(/\s+/g, ' ').trim();
+      queries.push({ s, params });
+
+      if (/SELECT id FROM test_series WHERE LOWER\(TRIM\(title\)\)/i.test(s)) {
+        return { rows: [{ id: 22 }], rowCount: 1 };
+      }
+      if (/SELECT 1 FROM institution_packages ip/i.test(s)) {
+        return { rows: [{ '?column?': 1 }], rowCount: 1 };
+      }
+      if (/SELECT DISTINCT item\.id FROM/i.test(s)) {
+        return { rows: [{ id: 501 }], rowCount: 1 };
+      }
+      if (/SELECT id FROM tests WHERE id = ANY/i.test(s)) {
+        return { rows: [{ id: 501 }], rowCount: 1 };
+      }
+      if (/SELECT id FROM users WHERE institution_id = \$1 AND role = 'candidate'/i.test(s)) {
+        return { rows: [{ id: 888 }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 1 };
+    });
+
+    const { statusCode, data } = await invokeHandler(unassignTestSeries, {
+      institution_id: 9,
+      params: { id: '9', test_id: '22' },
+      body: {
+        assign_to: 'institution',
+        target_id: null,
+        is_package: true,
+        series_id: 22,
+        package_title: 'AIETS NEET RM Test Series',
+      },
+    });
+
+    expect(statusCode).toBe(200);
+    expect(data.success).toBe(true);
+    expect(queries.some((q) => /DELETE FROM test_series_assignments/i.test(q.s))).toBe(true);
+    expect(queries.some((q) => /DELETE FROM student_enrollments/i.test(q.s) && /payment_id IS NULL/i.test(q.s))).toBe(true);
+    expect(queries.some((q) => /DELETE FROM test_assignments/i.test(q.s))).toBe(true);
   });
 });

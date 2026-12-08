@@ -1016,6 +1016,7 @@ export const institutionDashboardService = {
   availableTestSeries: (instId) => api.get(`/institution/${instId}/test-series`).then((r) => r.data),
   availableTests: (instId) => api.get(`/institution/${instId}/available-tests`).then((r) => r.data),
   assignTest: (instId, testId, data) => api.post(`/institution/${instId}/tests/${testId}/assign`, data).then((r) => r.data),
+  unassignTest: (instId, testId, data) => api.post(`/institution/${instId}/tests/${testId}/unassign`, data).then((r) => r.data),
   customTests: (instId) => api.get(`/institution/${instId}/custom-tests`).then((r) => r.data),
   createCustomTest: (instId, data) => api.post(`/institution/${instId}/custom-tests`, data).then((r) => r.data),
   getCustomTest: (instId, testId) => api.get(`/institution/${instId}/custom-tests/${testId}`).then((r) => r.data),

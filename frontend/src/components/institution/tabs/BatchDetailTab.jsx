@@ -142,6 +142,7 @@ export default function BatchDetailTab({
   masterStudents = [],
   allAvailableTests = [],
   onUpdateBatch,
+  onUnassignTest,
   isDarkMode = true,
 }) {
   const isDronaDemo = isDronaDemoInstitution(institution, instId);
@@ -164,6 +165,8 @@ export default function BatchDetailTab({
   const [batch, setBatch] = useState(initialBatch);
   const [batchStudents, setBatchStudents] = useState([]);
   const [batchTests, setBatchTests] = useState([]);
+  const [batchAssignedSeries, setBatchAssignedSeries] = useState([]);
+  const [unassigningKey, setUnassigningKey] = useState(null);
   const [performance, setPerformance] = useState(null);
   const [search, setSearch] = useState('');
 
@@ -243,6 +246,7 @@ export default function BatchDetailTab({
       } else {
         setBatchTests(allAvailableTests.length > 0 ? allAvailableTests : isDronaDemo ? DRONA_TESTS : []);
       }
+      setBatchAssignedSeries(Array.isArray(testsRes?.assigned_series) ? testsRes.assigned_series : []);
 
       if (perfRes?.performance) {
         setPerformance(perfRes.performance);
@@ -701,11 +705,11 @@ export default function BatchDetailTab({
 
       {/* TAB 2: ASSIGNED TEST SERIES */}
       {activeTab === 'tests' && (
-        <section className="space-y-3.5">
+        <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className={`text-[17px] font-bold tracking-tight ${theme.titleCls}`}>
-                Batch test papers &amp; series ({batchTests.length})
+                Batch test papers &amp; series ({batchAssignedSeries.length + batchTests.length})
               </h3>
               <p className={`text-[13px] ${theme.mutedCls}`}>
                 Tests and series available to students in {batchName}.
@@ -721,9 +725,113 @@ export default function BatchDetailTab({
             </button>
           </div>
 
+          {batchAssignedSeries.length > 0 && (
+            <div className="space-y-2.5">
+              <p className={`text-xs font-semibold uppercase tracking-wider ${theme.faintCls}`}>
+                Assigned test series ({batchAssignedSeries.length})
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {batchAssignedSeries.map((s) => {
+                  const seriesId = s.test_series_id || s.series_id || s.id;
+                  const targetScope = s.assigned_to_type === 'institution' ? 'institution' : 'batch';
+                  const rowKey = `series-${seriesId}-${targetScope}`;
+                  const isBusy = unassigningKey === rowKey;
+                  const takeBackSeries = async () => {
+                    if (isBusy) return;
+                    setUnassigningKey(rowKey);
+                    try {
+                      const payload = {
+                        assign_to: targetScope,
+                        target_id: targetScope === 'institution' ? null : Number(batchId),
+                        is_package: true,
+                        series_id: seriesId,
+                        package_title: s.title || s.series_title,
+                      };
+                      if (onUnassignTest) {
+                        await onUnassignTest(seriesId, payload);
+                      } else {
+                        await institutionDashboardService.unassignTest(instId, seriesId, payload);
+                        toast?.success?.(`Removed "${s.title || s.series_title || 'Test Series'}" from ${targetScope === 'institution' ? 'all students' : batchName}.`);
+                      }
+                      await loadBatchData();
+                    } catch (err) {
+                      if (!onUnassignTest) {
+                        toast?.error?.(err?.response?.data?.message || err?.message || 'Failed to take back test series.');
+                      }
+                    } finally {
+                      setUnassigningKey(null);
+                    }
+                  };
+                  return (
+                    <div key={rowKey} className={`rounded-2xl border p-5 space-y-3 ${theme.cardCls}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className={`inline-block text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full ${getStreamTagClasses(s.exam_type || streamLabel, isDarkMode)}`}>
+                            {s.exam_type || 'Test Series'}
+                          </span>
+                          <h4 className={`text-base font-bold mt-2 ${theme.titleCls}`}>
+                            {s.title || s.series_title}
+                          </h4>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={takeBackSeries}
+                          className={`text-xs font-semibold px-2.5 py-1 rounded-lg border shrink-0 transition cursor-pointer disabled:opacity-50 ${
+                            isDarkMode
+                              ? 'border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'
+                              : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                          }`}
+                        >
+                          {isBusy ? 'Removing...' : 'Take back'}
+                        </button>
+                      </div>
+                      <div className={`flex items-center justify-between pt-3 border-t text-xs ${theme.lineCls}`}>
+                        <span className={theme.faintCls}>
+                          Scope: <strong className={theme.titleCls}>{targetScope === 'institution' ? 'School-wide' : 'Batch'}</strong>
+                        </span>
+                        <span className={`font-semibold ${isDarkMode ? 'text-[#3ddc97]' : 'text-[#13865a]'}`}>
+                          Active
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {batchTests.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {batchTests.map((t) => (
+              {batchTests.map((t) => {
+                const targetScope = t.assigned_to_type === 'institution' ? 'institution' : 'batch';
+                const rowKey = `test-${t.id}-${targetScope}`;
+                const isBusy = unassigningKey === rowKey;
+                const takeBackPaper = async () => {
+                  if (isBusy) return;
+                  setUnassigningKey(rowKey);
+                  try {
+                    const payload = {
+                      assign_to: targetScope,
+                      target_id: targetScope === 'institution' ? null : Number(batchId),
+                      test_ids: [t.id],
+                    };
+                    if (onUnassignTest) {
+                      await onUnassignTest(t.id, payload);
+                    } else {
+                      await institutionDashboardService.unassignTest(instId, t.id, payload);
+                      toast?.success?.(`Removed "${t.test_name || t.title || 'Test'}" from ${targetScope === 'institution' ? 'all students' : batchName}.`);
+                    }
+                    await loadBatchData();
+                  } catch (err) {
+                    if (!onUnassignTest) {
+                      toast?.error?.(err?.response?.data?.message || err?.message || 'Failed to take back test.');
+                    }
+                  } finally {
+                    setUnassigningKey(null);
+                  }
+                };
+                return (
                 <div key={t.id} className={`rounded-2xl border p-5 space-y-3 ${theme.cardCls}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -732,11 +840,18 @@ export default function BatchDetailTab({
                       </span>
                       <h4 className={`text-base font-bold mt-2 ${theme.titleCls}`}>{t.test_name || t.title}</h4>
                     </div>
-                    <span className={`text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
-                      isDarkMode ? 'bg-[#16213f] text-[#3ddc97]' : 'bg-[#eef1f9] text-[#13865a]'
-                    }`}>
-                      Active
-                    </span>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={takeBackPaper}
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-lg border shrink-0 transition cursor-pointer disabled:opacity-50 ${
+                        isDarkMode
+                          ? 'border-rose-500/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'
+                          : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                      }`}
+                    >
+                      {isBusy ? 'Removing...' : 'Take back'}
+                    </button>
                   </div>
 
                   <div className={`grid grid-cols-3 gap-2 pt-3 border-t text-xs ${theme.lineCls}`}>
@@ -750,13 +865,14 @@ export default function BatchDetailTab({
                     </div>
                     <div>
                       <span className={`block ${theme.faintCls}`}>Scope</span>
-                      <span className="font-semibold">Batch</span>
+                      <span className="font-semibold">{targetScope === 'institution' ? 'School-wide' : 'Batch'}</span>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
-          ) : (
+          ) : batchAssignedSeries.length === 0 ? (
             <div className={`rounded-2xl border p-10 text-center space-y-2.5 ${theme.cardCls}`}>
               <BookOpen className={`h-7 w-7 mx-auto opacity-60 ${theme.faintCls}`} />
               <p className={`text-sm font-semibold ${theme.mutedCls}`}>No test series assigned to this batch yet</p>
@@ -769,7 +885,7 @@ export default function BatchDetailTab({
                 <span>Assign test series</span>
               </button>
             </div>
-          )}
+          ) : null}
         </section>
       )}
 

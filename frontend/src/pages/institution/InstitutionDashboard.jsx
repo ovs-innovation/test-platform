@@ -468,6 +468,16 @@ export default function InstitutionDashboard() {
     }
   };
 
+  const handleUnassignTest = async (testId, data) => {
+    try {
+      const res = await institutionDashboardService.unassignTest(instId, testId, data);
+      loadDashboardData();
+      return res;
+    } catch (err) {
+      throw err;
+    }
+  };
+
   const handleAssignEbook = async (ebookId, data) => {
     try {
       const res = await institutionDashboardService.assignEbook(instId, ebookId, data);
@@ -625,6 +635,7 @@ export default function InstitutionDashboard() {
     onUpdateBatch: handleUpdateBatch,
     onArchiveBatch: handleArchiveBatch,
     onAssignTest: handleAssignTest,
+    onUnassignTest: handleUnassignTest,
     onAssignEbook: handleAssignEbook,
     onUnassignEbook: handleUnassignEbook,
     onRequestLicenses: handleRequestLicenses,
@@ -878,6 +889,7 @@ export function InstTestSeriesTabWrapper() {
           navigate('/institution/test-assignments');
         }
       }}
+      onUnassignTest={(testId, data) => ctx.onUnassignTest(testId, data)}
       isDarkMode={ctx.isDarkMode}
     />
   );
@@ -1053,6 +1065,7 @@ export function InstBatchDetailTabWrapper() {
       allTestSeries={ctx.availableSeries}
       allAvailableTests={ctx.availableTests}
       onUpdateBatch={ctx.onUpdateBatch}
+      onUnassignTest={ctx.onUnassignTest}
       isDarkMode={ctx.isDarkMode}
     />
   );
