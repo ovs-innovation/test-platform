@@ -3645,11 +3645,97 @@ export const getBatchPerformance = asyncHandler(async (req, res) => {
  */
 export const listInstitutionInvoices = asyncHandler(async (req, res) => {
   const instId = req.institution_id || Number(req.params.id);
-  const result = await query(
-    `SELECT * FROM institution_invoices WHERE institution_id = $1 ORDER BY id DESC`,
-    [instId]
-  );
-  res.json({ success: true, count: result.rows.length, invoices: result.rows });
+
+  const [invRes, instRes, usedRes, pkgRes, tsRes, batchSeatRes, licReqRes] = await Promise.all([
+    query(
+      `SELECT * FROM institution_invoices WHERE institution_id = $1 ORDER BY id DESC`,
+      [instId]
+    ).catch(() => ({ rows: [] })),
+    query(
+      `SELECT id, name, total_licenses, used_licenses FROM institutions WHERE id = $1`,
+      [instId]
+    ).catch(() => ({ rows: [] })),
+    query(
+      `SELECT COUNT(*)::int AS cnt FROM users WHERE institution_id = $1 AND role = 'candidate'`,
+      [instId]
+    ).catch(() => ({ rows: [{ cnt: 0 }] })),
+    query(
+      `SELECT tp.package_name, ip.purchased_at, ip.valid_until
+       FROM institution_packages ip
+       JOIN test_packages tp ON tp.id = ip.package_id
+       WHERE ip.institution_id = $1 AND ip.is_active = TRUE
+       ORDER BY ip.id DESC LIMIT 1`,
+      [instId]
+    ).catch(() => ({ rows: [] })),
+    query(
+      `SELECT ts.name AS series_name, tsa.created_at,
+              (tsa.created_at + (COALESCE(tsa.validity_days, ts.validity_days, 365) || ' days')::interval) AS valid_until
+       FROM institution_test_series_assignments tsa
+       JOIN test_series ts ON ts.id = tsa.test_series_id
+       WHERE tsa.institution_id = $1
+       ORDER BY valid_until DESC NULLS LAST LIMIT 1`,
+      [instId]
+    ).catch(() => ({ rows: [] })),
+    query(
+      `SELECT b.id AS batch_id,
+              COALESCE(b.batch_name, b.name, CONCAT('Batch #', b.id)) AS batch_name,
+              COALESCE(b.max_capacity, 50)::int AS max_capacity,
+              COUNT(u.id)::int AS enrolled_count
+       FROM batches b
+       LEFT JOIN users u ON u.batch_id = b.id AND u.institution_id = $1 AND u.role = 'candidate'
+       WHERE b.institution_id = $1 AND COALESCE(b.archived, FALSE) = FALSE
+       GROUP BY b.id, b.batch_name, b.name, b.max_capacity
+       ORDER BY enrolled_count DESC, b.id ASC`,
+      [instId]
+    ).catch(() => ({ rows: [] })),
+    query(
+      `SELECT be.id, be.reference_code, be.student_count, be.interested_package, be.message, be.status, be.created_at
+       FROM b2b_enquiries be
+       JOIN institutions i ON LOWER(i.name) = LOWER(be.institution_name)
+       WHERE i.id = $1 AND be.status = 'Licence Request'
+       ORDER BY be.id DESC LIMIT 10`,
+      [instId]
+    ).catch(() => ({ rows: [] })),
+  ]);
+
+  const invoices = invRes.rows || [];
+  const inst = instRes.rows[0] || {};
+  const totalLicenses = Number(inst.total_licenses || 50);
+  const usedLicenses = Number(usedRes.rows[0]?.cnt ?? inst.used_licenses ?? 0);
+  const availableLicenses = Math.max(0, totalLicenses - usedLicenses);
+
+  const activePkg = pkgRes.rows[0] || null;
+  const activeTs = tsRes.rows[0] || null;
+  const validUntil = activePkg?.valid_until || activeTs?.valid_until || null;
+  const daysToRenewal = validUntil
+    ? Math.max(0, Math.ceil((new Date(validUntil).getTime() - Date.now()) / 86400000))
+    : null;
+
+  const hasPendingInvoice = invoices.some((inv) => {
+    const st = String(inv.payment_status || '').toLowerCase();
+    return st === 'pending' || st === 'unpaid' || st === 'due' || st === 'overdue';
+  });
+  const paymentStatus = invoices.length === 0 ? 'Active' : hasPendingInvoice ? 'Pending' : 'Paid';
+
+  res.json({
+    success: true,
+    count: invoices.length,
+    invoices,
+    subscription: {
+      institution_name: inst.name || 'Institution',
+      package_name: activePkg?.package_name || activeTs?.series_name || 'AIETS Institutional',
+      purchased_at: activePkg?.purchased_at || activeTs?.created_at || null,
+      valid_until: validUntil,
+      days_to_renewal: daysToRenewal,
+      total_licenses: totalLicenses,
+      used_licenses: usedLicenses,
+      available_licenses: availableLicenses,
+      payment_status: paymentStatus,
+      invoices_count: invoices.length,
+    },
+    batch_seat_usage: batchSeatRes.rows || [],
+    pending_requests: licReqRes.rows || [],
+  });
 });
 
 export const requestAdditionalLicenses = asyncHandler(async (req, res) => {
