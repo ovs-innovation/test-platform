@@ -992,11 +992,16 @@ export function InstAttendanceTabWrapper() {
 
 export function InstPaymentsTabWrapper() {
   const ctx = useOutletContext();
+  const navigate = useNavigate();
   return (
     <PaymentsTab
-      institution={ctx.institution}
+      institution={ctx.profile || ctx.institution}
+      instId={ctx.instId || ctx.profile?.id || ctx.institution?.id || 1}
+      batches={ctx.batches}
+      students={ctx.students}
       invoices={ctx.invoices}
       onRequestLicenses={ctx.onRequestLicenses}
+      onNavigatePath={(path) => navigate(path)}
       isDarkMode={ctx.isDarkMode}
     />
   );

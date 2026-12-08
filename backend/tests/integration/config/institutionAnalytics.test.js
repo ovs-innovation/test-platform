@@ -9,7 +9,7 @@ vi.mock('../../../src/config/db.js', () => ({
   testConnection: vi.fn(),
 }));
 
-import { getInstitutionAnalytics, getBatchPerformance, getInstitutionStudentAnalytics } from '../../../src/controllers/institutionDashboardController.js';
+import { getInstitutionAnalytics, getBatchPerformance, getInstitutionStudentAnalytics, listInstitutionInvoices } from '../../../src/controllers/institutionDashboardController.js';
 
 function invokeHandler(handler, req) {
   return new Promise((resolve, reject) => {
@@ -275,5 +275,52 @@ describe('Institution Analytics Controller', () => {
     expect(data.subject_accuracy[0]).toMatchObject({ subject: 'Physics', student_accuracy: 40, batch_average: 58 });
     expect(data.chapters.needs_revision[0].chapter).toBe('Current Electricity');
     expect(data.chapters.strongest[0].chapter).toBe('Cell Biology');
+  });
+
+  it('returns dynamic subscription summary, batch seat usage, pending licence requests, and invoices', async () => {
+    queryMock.mockImplementation(async (sql) => {
+      const s = String(sql);
+      if (s.includes('FROM institution_invoices')) {
+        return {
+          rows: [{ id: 10, invoice_number: 'INV-2026-0091', package_name: 'AIETS Institutional', total_amount: '120000.00', payment_status: 'Paid', payment_date: '2026-04-02T10:00:00Z' }],
+        };
+      }
+      if (s.includes('FROM institutions WHERE id = $1')) {
+        return { rows: [{ id: 15, name: 'SS Classes', total_licenses: 140, used_licenses: 110 }] };
+      }
+      if (s.includes('COUNT(*)::int AS cnt FROM users')) {
+        return { rows: [{ cnt: 110 }] };
+      }
+      if (s.includes('FROM institution_packages ip')) {
+        return { rows: [{ package_name: 'AIETS Institutional', purchased_at: '2026-04-02T10:00:00Z', valid_until: '2027-03-31T00:00:00Z' }] };
+      }
+      if (s.includes('AS enrolled_count')) {
+        return {
+          rows: [
+            { batch_id: 1, batch_name: 'NEET 2027 Morning', max_capacity: 40, enrolled_count: 35 },
+            { batch_id: 2, batch_name: 'NEET Repeater', max_capacity: 35, enrolled_count: 28 },
+          ],
+        };
+      }
+      if (s.includes('FROM b2b_enquiries be')) {
+        return { rows: [{ id: 7, reference_code: 'LIC-REQ-123', interested_package: 'Licence Request for 25 Seats', status: 'Licence Request' }] };
+      }
+      return { rows: [] };
+    });
+
+    const { statusCode, data } = await invokeHandler(listInstitutionInvoices, {
+      institution_id: 15,
+      params: { id: '15' },
+    });
+
+    expect(statusCode).toBe(200);
+    expect(data.subscription.package_name).toBe('AIETS Institutional');
+    expect(data.subscription.used_licenses).toBe(110);
+    expect(data.subscription.total_licenses).toBe(140);
+    expect(data.subscription.available_licenses).toBe(30);
+    expect(data.subscription.payment_status).toBe('Paid');
+    expect(data.batch_seat_usage).toHaveLength(2);
+    expect(data.pending_requests).toHaveLength(1);
+    expect(data.invoices).toHaveLength(1);
   });
 });
