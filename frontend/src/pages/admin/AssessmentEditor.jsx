@@ -141,6 +141,34 @@ export default function AssessmentEditor() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewData, setPreviewData] = useState(null);
   const [ebooks, setEbooks] = useState([]);
+  const [pdfFormat, setPdfFormat] = useState('auto');
+  const [pdfExporting, setPdfExporting] = useState(null);
+
+  const handleExportQuestionsPdf = async (formatOverride) => {
+    const fmt = formatOverride || pdfFormat;
+    setPdfExporting('questions');
+    try {
+      await adminService.exportTestQuestionsPdf(assessmentId, { format: fmt });
+      toast.success('Question paper PDF downloaded');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Question PDF export failed');
+    } finally {
+      setPdfExporting(null);
+    }
+  };
+
+  const handleExportOmrPdf = async (formatOverride) => {
+    const fmt = formatOverride || pdfFormat;
+    setPdfExporting('omr');
+    try {
+      await adminService.exportTestOmrPdf(assessmentId, { format: fmt });
+      toast.success('OMR answer key PDF downloaded');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'OMR answer PDF export failed');
+    } finally {
+      setPdfExporting(null);
+    }
+  };
 
   const load = useCallback(async () => {
     setState('loading');
@@ -228,6 +256,26 @@ export default function AssessmentEditor() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="btn-secondary text-xs font-bold flex items-center gap-1.5"
+            onClick={() => handleExportQuestionsPdf()}
+            disabled={Boolean(pdfExporting)}
+            title="Download full test question paper in PDF format"
+          >
+            {pdfExporting === 'questions' ? <Spinner className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
+            <span>Questions PDF</span>
+          </button>
+          <button
+            type="button"
+            className="btn-secondary text-xs font-bold text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 flex items-center gap-1.5"
+            onClick={() => handleExportOmrPdf()}
+            disabled={Boolean(pdfExporting)}
+            title="Download JEE/NEET OMR-wise answer key & solutions in PDF format"
+          >
+            {pdfExporting === 'omr' ? <Spinner className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
+            <span>OMR Answers PDF</span>
+          </button>
           <Link
             to={`/admin/simulator/${assessmentId}`}
             target="_blank"
@@ -301,7 +349,19 @@ export default function AssessmentEditor() {
       )}
 
       {tab === 'questions' && (
-        <QuestionsTab assessmentId={assessmentId} assessment={assessment} questions={questions} sections={sections} onReload={load} toast={toast} />
+        <QuestionsTab
+          assessmentId={assessmentId}
+          assessment={assessment}
+          questions={questions}
+          sections={sections}
+          onReload={load}
+          toast={toast}
+          pdfFormat={pdfFormat}
+          setPdfFormat={setPdfFormat}
+          pdfExporting={pdfExporting}
+          onExportQuestionsPdf={handleExportQuestionsPdf}
+          onExportOmrPdf={handleExportOmrPdf}
+        />
       )}
 
       {tab === 'sections' && (
@@ -458,7 +518,19 @@ function GeneralTab({ settings, onChange, onSave, saving, ebooks = [] }) {
   );
 }
 
-function QuestionsTab({ assessmentId, assessment, questions, sections, onReload, toast }) {
+function QuestionsTab({
+  assessmentId,
+  assessment,
+  questions,
+  sections,
+  onReload,
+  toast,
+  pdfFormat = 'auto',
+  setPdfFormat,
+  pdfExporting = null,
+  onExportQuestionsPdf,
+  onExportOmrPdf,
+}) {
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -1269,6 +1341,38 @@ function QuestionsTab({ assessmentId, assessment, questions, sections, onReload,
             <button type="button" className="btn-secondary text-xs" onClick={exportCsv} disabled={exporting || !questions.length}>
               {exporting ? <Spinner className="h-3 w-3" /> : 'CSV Export'}
             </button>
+            <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 p-1">
+              <select
+                value={pdfFormat}
+                onChange={(e) => setPdfFormat?.(e.target.value)}
+                className="bg-transparent text-[11px] font-bold px-2 py-1 text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                title="Select Exam OMR Format"
+              >
+                <option value="auto">Auto (JEE/NEET)</option>
+                <option value="neet">NEET OMR</option>
+                <option value="jee">JEE OMR</option>
+              </select>
+              <button
+                type="button"
+                className="btn-secondary text-xs font-bold flex items-center gap-1 py-1 px-2.5"
+                onClick={() => onExportQuestionsPdf?.()}
+                disabled={Boolean(pdfExporting) || !questions.length}
+                title="Download printable Questions Paper PDF"
+              >
+                {pdfExporting === 'questions' ? <Spinner className="h-3 w-3" /> : <Download className="h-3.5 w-3.5" />}
+                <span>Questions PDF</span>
+              </button>
+              <button
+                type="button"
+                className="btn-secondary text-xs font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1 py-1 px-2.5"
+                onClick={() => onExportOmrPdf?.()}
+                disabled={Boolean(pdfExporting) || !questions.length}
+                title="Download OMR-Wise Answer Key PDF (JEE/NEET)"
+              >
+                {pdfExporting === 'omr' ? <Spinner className="h-3 w-3" /> : <Download className="h-3.5 w-3.5" />}
+                <span>OMR Key PDF</span>
+              </button>
+            </div>
             {QUESTION_TYPES.map((t) => (
               <button key={t.id} type="button" className="btn-secondary text-xs" onClick={() => openAdd(t.id)}>+ {t.label}</button>
             ))}

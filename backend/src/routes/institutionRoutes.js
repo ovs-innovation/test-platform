@@ -37,6 +37,7 @@ import {
   getAvailablePackageTests,
   getAvailableTestSeries,
   assignTestSeries,
+  unassignTestSeries,
   getAvailableEbooks,
   assignEbook,
   unassignEbook,
@@ -177,6 +178,8 @@ router.get('/:id/batches/:batch_id/performance', getBatchPerformance);
 router.get('/:id/test-series', getAvailableTestSeries);
 router.get('/:id/available-tests', getAvailablePackageTests);
 router.post('/:id/tests/:test_id/assign', assignTestSeries);
+router.post('/:id/tests/:test_id/unassign', unassignTestSeries);
+router.delete('/:id/tests/:test_id/assign', unassignTestSeries);
 
 // 6b. Institution Custom Tests & Question Paper Upload
 router.get('/:id/custom-tests', listInstitutionCustomTests);

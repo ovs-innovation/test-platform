@@ -64,6 +64,8 @@ import {
   getTestSimulator,
   toggleTestLive,
   reclassifyTestQuestions,
+  exportTestQuestionsPdf,
+  exportTestOmrPdf,
 } from '../controllers/testAdminController.js';
 import {
   listEbooks,
@@ -148,6 +150,8 @@ router.get('/tests/:id/participation', getTestParticipation);
 router.post('/tests/:id/notify', notifyTestReminder);
 router.get('/tests/:id/simulator', getTestSimulator);
 router.patch('/tests/:id/toggle-live', toggleTestLive);
+router.get('/tests/:id/export-questions-pdf', exportTestQuestionsPdf);
+router.get('/tests/:id/export-omr-pdf', exportTestOmrPdf);
 
 // eBooks Endpoints
 router.get('/ebooks', listEbooks);

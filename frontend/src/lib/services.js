@@ -937,6 +937,20 @@ export const adminService = {
   },
   getTestSimulator: (id) => api.get(`/admin/tests/${id}/simulator`).then((r) => r.data),
   toggleLiveTest: (id) => api.patch(`/admin/tests/${id}/toggle-live`).then((r) => r.data),
+  exportTestQuestionsPdf: (id, { format = 'auto' } = {}) =>
+    import('./csv.js').then(({ downloadFromApi }) =>
+      downloadFromApi(
+        `/admin/tests/${id}/export-questions-pdf?format=${encodeURIComponent(format)}`,
+        `test_${id}_questions.pdf`
+      )
+    ),
+  exportTestOmrPdf: (id, { format = 'auto', solutions = false } = {}) =>
+    import('./csv.js').then(({ downloadFromApi }) =>
+      downloadFromApi(
+        `/admin/tests/${id}/export-omr-pdf?format=${encodeURIComponent(format)}&solutions=${solutions ? 'true' : 'false'}`,
+        `test_${id}_omr_answers.pdf`
+      )
+    ),
   // Live Exam Technical Incidents Helpers
   incidents: (params) => api.get('/admin/incidents', { params }).then((r) => r.data),
   incident: (id) => api.get(`/admin/incidents/${id}`).then((r) => r.data),
@@ -1016,6 +1030,7 @@ export const institutionDashboardService = {
   availableTestSeries: (instId) => api.get(`/institution/${instId}/test-series`).then((r) => r.data),
   availableTests: (instId) => api.get(`/institution/${instId}/available-tests`).then((r) => r.data),
   assignTest: (instId, testId, data) => api.post(`/institution/${instId}/tests/${testId}/assign`, data).then((r) => r.data),
+  unassignTest: (instId, testId, data) => api.post(`/institution/${instId}/tests/${testId}/unassign`, data).then((r) => r.data),
   customTests: (instId) => api.get(`/institution/${instId}/custom-tests`).then((r) => r.data),
   createCustomTest: (instId, data) => api.post(`/institution/${instId}/custom-tests`, data).then((r) => r.data),
   getCustomTest: (instId, testId) => api.get(`/institution/${instId}/custom-tests/${testId}`).then((r) => r.data),

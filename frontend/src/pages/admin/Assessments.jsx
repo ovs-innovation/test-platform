@@ -400,6 +400,35 @@ export default function AdminAssessments() {
 
   // Custom Notification Modal State
   const [notifyModalTest, setNotifyModalTest] = useState(null);
+  const [downloadModalTest, setDownloadModalTest] = useState(null);
+  const [downloadFormat, setDownloadFormat] = useState('auto');
+  const [downloadingPdfType, setDownloadingPdfType] = useState(null);
+
+  const handleOpenDownloadModal = (test) => {
+    const resolved = resolveTestExam(test);
+    setDownloadFormat(resolved === 'JEE' ? 'jee' : resolved === 'NEET' ? 'neet' : 'auto');
+    setDownloadModalTest(test);
+  };
+
+  const handleDownloadPdf = async (kind) => {
+    if (!downloadModalTest || downloadingPdfType) return;
+    setDownloadingPdfType(kind);
+    try {
+      if (kind === 'questions') {
+        await adminService.exportTestQuestionsPdf(downloadModalTest.id, { format: downloadFormat });
+        toast.success('Question paper PDF downloaded.');
+      } else {
+        await adminService.exportTestOmrPdf(downloadModalTest.id, {
+          format: downloadFormat,
+        });
+        toast.success('OMR answer key PDF downloaded.');
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'PDF download failed.');
+    } finally {
+      setDownloadingPdfType(null);
+    }
+  };
   const [notifTargetType, setNotifTargetType] = useState('auto');
   const [notifTestSeriesId, setNotifTestSeriesId] = useState('');
   const [notifStudentId, setNotifStudentId] = useState('');
@@ -1392,6 +1421,13 @@ export default function AdminAssessments() {
                                 <FileText className="h-4 w-4" />
                               </Link>
                               <button
+                                onClick={() => handleOpenDownloadModal(t)}
+                                className="p-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
+                                title="Download Question Paper (PDF) & JEE/NEET OMR Answer Key"
+                              >
+                                <Download className="h-4 w-4" />
+                              </button>
+                              <button
                                 onClick={() => openEditModal(t)}
                                 className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
                                 title="Edit Test Timings & Schedule"
@@ -1578,6 +1614,13 @@ export default function AdminAssessments() {
                         </div>
                         
                         <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onClick={() => handleOpenDownloadModal(t)}
+                            className="p-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                            title="Download Questions PDF & OMR Answer Key"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                          </button>
                           <button
                             onClick={() => openEditModal(t)}
                             className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
@@ -2282,6 +2325,70 @@ export default function AdminAssessments() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* DOWNLOAD QUESTIONS PDF & OMR ANSWER KEY MODAL */}
+      {downloadModalTest && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-150">
+          <div className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-6 space-y-4 shadow-2xl relative">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                  Download Question Paper &amp; OMR Answer Key
+                </h3>
+                <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[320px]">
+                  {downloadModalTest.test_name || downloadModalTest.title}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDownloadModalTest(null)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3.5 text-xs font-semibold">
+              <div>
+                <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">
+                  Exam Format (OMR &amp; Sections)
+                </label>
+                <select
+                  value={downloadFormat}
+                  onChange={(e) => setDownloadFormat(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2.5 font-bold text-slate-900 dark:text-white"
+                >
+                  <option value="auto">Auto-detect ({resolveTestExam(downloadModalTest)} Pattern)</option>
+                  <option value="neet">NEET (UG) OMR Format — 4-Option Bubbles (PCBZ)</option>
+                  <option value="jee">JEE (Main) Format — OMR Bubbles + Numerical Key (PCM)</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={Boolean(downloadingPdfType)}
+                  onClick={() => handleDownloadPdf('questions')}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-extrabold text-xs shadow-sm transition cursor-pointer disabled:opacity-50"
+                >
+                  {downloadingPdfType === 'questions' ? <Spinner className="h-4 w-4 text-white" /> : <Download className="h-4 w-4" />}
+                  <span>Questions PDF</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={Boolean(downloadingPdfType)}
+                  onClick={() => handleDownloadPdf('omr')}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-sm transition cursor-pointer disabled:opacity-50"
+                >
+                  {downloadingPdfType === 'omr' ? <Spinner className="h-4 w-4 text-white" /> : <FileText className="h-4 w-4" />}
+                  <span>OMR Answers PDF</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>,
         document.body

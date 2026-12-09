@@ -41,6 +41,7 @@ export default function TestSeriesTab({
   batches: propBatches,
   students: propStudents,
   onAssignTest: propOnAssignTest,
+  onUnassignTest: propOnUnassignTest,
   isDarkMode = true,
 }) {
   const context = useOutletContext() || {};
@@ -55,10 +56,13 @@ export default function TestSeriesTab({
   const batches = propBatches || context.batches || [];
   const students = propStudents || context.students || [];
   const onAssignTest = propOnAssignTest || context.onAssignTest;
+  const onUnassignTest = propOnUnassignTest || context.onUnassignTest;
   const toast = useToast();
 
   // Tab View: 'custom' (Our Question Papers & Custom Tests) vs 'catalog' (Admin Test Series)
-  const [activeTab, setActiveTab] = useState('custom');
+  const [activeTab, setActiveTab] = useState(() =>
+    ['catalog', 'assigned'].includes(searchParams.get('tab')) ? 'catalog' : 'custom'
+  );
 
   // Custom Tests State
   const [customTests, setCustomTests] = useState([]);
@@ -79,6 +83,12 @@ export default function TestSeriesTab({
   const [targetType, setTargetType] = useState('batch'); // 'batch' | 'student' | 'institution'
   const [targetId, setTargetId] = useState('');
   const [assigning, setAssigning] = useState(false);
+
+  // Take Back / Unassign Modal States
+  const [unassignModalItem, setUnassignModalItem] = useState(null);
+  const [unassignTargetType, setUnassignTargetType] = useState('institution'); // 'batch' | 'student' | 'institution'
+  const [unassignTargetId, setUnassignTargetId] = useState('');
+  const [unassigning, setUnassigning] = useState(false);
 
   // Load Custom Tests for Institution
   const fetchCustomTests = async () => {
@@ -219,6 +229,7 @@ export default function TestSeriesTab({
           color,
           badgeColor,
           tests: seriesTests,
+          activeAssignments: Array.isArray(s.active_assignments) ? s.active_assignments : [],
           raw: s,
         };
       });
@@ -319,6 +330,58 @@ export default function TestSeriesTab({
       setAssignModalItem(null);
     } finally {
       setAssigning(false);
+    }
+  };
+
+  const handleQuickTakeBack = async (pkg, assignRow = null) => {
+    const scopeType = assignRow ? assignRow.assigned_to_type : unassignTargetType;
+    const scopeTargetId = assignRow
+      ? assignRow.assigned_to_id
+      : (unassignTargetType === 'institution' ? null : Number(unassignTargetId));
+
+    const item = pkg || unassignModalItem;
+    if (!item) return;
+
+    setUnassigning(true);
+    try {
+      const payload = {
+        assign_to: scopeType === 'individual' ? 'student' : scopeType,
+        target_id: scopeType === 'institution' ? null : scopeTargetId,
+        is_package: true,
+        type: 'package',
+        package_id: item.raw?.package_id || item.raw?.id || item.id,
+        series_id: item.raw?.series_id || item.id,
+        package_title: item.title,
+        test_ids: Array.isArray(item.tests) ? item.tests.map((t) => Number(t.id)).filter((id) => !isNaN(id) && id > 0) : [],
+      };
+
+      if (onUnassignTest) {
+        await onUnassignTest(item.id, payload);
+      } else {
+        await institutionDashboardService.unassignTest(instId, item.id, payload);
+      }
+
+      toast.success(`"${item.title}" taken back and removed from student panel.`);
+      setUnassignModalItem(null);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to take back test series.');
+    } finally {
+      setUnassigning(false);
+    }
+  };
+
+  const handleOpenUnassignModal = (pkg) => {
+    setUnassignModalItem(pkg);
+    const firstActive = pkg.activeAssignments?.[0];
+    if (firstActive && firstActive.assigned_to_type === 'batch') {
+      setUnassignTargetType('batch');
+      setUnassignTargetId(String(firstActive.assigned_to_id));
+    } else if (firstActive && (firstActive.assigned_to_type === 'student' || firstActive.assigned_to_type === 'individual')) {
+      setUnassignTargetType('student');
+      setUnassignTargetId(String(firstActive.assigned_to_id));
+    } else {
+      setUnassignTargetType('institution');
+      setUnassignTargetId('');
     }
   };
 
@@ -885,6 +948,35 @@ export default function TestSeriesTab({
                         <p className={`text-xs mt-1 line-clamp-2 leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{pkg.description}</p>
                       </div>
 
+                      {pkg.activeAssignments?.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {pkg.activeAssignments.slice(0, 4).map((a) => (
+                            <span
+                              key={a.assignment_id || `${a.assigned_to_type}-${a.assigned_to_id}`}
+                              className={`inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full border ${
+                                isDarkMode
+                                  ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+                                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              }`}
+                            >
+                              <span className="truncate max-w-[140px]">
+                                {a.assigned_to_type === 'institution' ? 'School-wide' : `${a.assigned_to_type}: ${a.target_name}`}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Take back ${pkg.title} from ${a.target_name}`}
+                                title="Take back from this target"
+                                disabled={unassigning}
+                                onClick={() => handleQuickTakeBack(pkg, a)}
+                                className="hover:text-rose-400 cursor-pointer ml-0.5"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
                       <div className={`grid grid-cols-2 gap-2 text-xs p-3 rounded-xl border ${
                         isDarkMode ? 'bg-slate-950 border-slate-800/80' : 'bg-slate-50 border-slate-100'
                       }`}>
@@ -919,6 +1011,21 @@ export default function TestSeriesTab({
                       >
                         <Send className="h-3.5 w-3.5" />
                         <span>Assign to Batch</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenUnassignModal(pkg)}
+                        title="Take back assigned test series from students/batches"
+                        aria-label={`Take back ${pkg.title}`}
+                        className={`py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1 cursor-pointer ${
+                          isDarkMode
+                            ? 'border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20'
+                            : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                        }`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Take Back</span>
                       </button>
                     </div>
                   </div>
@@ -1234,6 +1341,144 @@ export default function TestSeriesTab({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* 6. TAKE BACK / UNASSIGN TEST SERIES MODAL */}
+      {unassignModalItem && (
+        <div className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+          <div
+            className={`w-full max-w-lg rounded-2xl border p-6 sm:p-7 space-y-5 shadow-2xl relative my-auto ${
+              isDarkMode ? 'bg-[#0B1730] border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div className={`flex items-center justify-between border-b pb-4 ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-400">Take Back Assignment</span>
+                <h3 className={`text-base sm:text-lg font-black leading-snug ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                  {unassignModalItem.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Close take back modal"
+                onClick={() => setUnassignModalItem(null)}
+                className={`p-2 rounded-xl transition cursor-pointer ${
+                  isDarkMode ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              <p className={textMutedClass}>
+                Select which target should lose access to this test series. It will be removed immediately from those students&apos; portal.
+              </p>
+
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setUnassignTargetType('institution')}
+                  className={`py-2 px-3 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                    unassignTargetType === 'institution'
+                      ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                      : isDarkMode ? 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white' : 'bg-slate-100 text-slate-700 border-slate-200'
+                  }`}
+                >
+                  <Building2 className="h-3.5 w-3.5" />
+                  <span>All Students</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUnassignTargetType('batch');
+                    if (batches.length > 0 && !unassignTargetId) setUnassignTargetId(String(batches[0].id));
+                  }}
+                  className={`py-2 px-3 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                    unassignTargetType === 'batch'
+                      ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                      : isDarkMode ? 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white' : 'bg-slate-100 text-slate-700 border-slate-200'
+                  }`}
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  <span>Batch</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUnassignTargetType('student');
+                    if (students.length > 0 && !unassignTargetId) setUnassignTargetId(String(students[0].id));
+                  }}
+                  className={`py-2 px-3 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                    unassignTargetType === 'student'
+                      ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+                      : isDarkMode ? 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white' : 'bg-slate-100 text-slate-700 border-slate-200'
+                  }`}
+                >
+                  <User className="h-3.5 w-3.5" />
+                  <span>Student</span>
+                </button>
+              </div>
+
+              {unassignTargetType === 'batch' && (
+                <select
+                  aria-label="Select batch to unassign"
+                  value={unassignTargetId}
+                  onChange={(e) => setUnassignTargetId(e.target.value)}
+                  className={`w-full py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer ${
+                    isDarkMode ? 'border-slate-800 bg-slate-900 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-900'
+                  }`}
+                >
+                  {batches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.batch_name || b.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {unassignTargetType === 'student' && (
+                <select
+                  aria-label="Select student to unassign"
+                  value={unassignTargetId}
+                  onChange={(e) => setUnassignTargetId(e.target.value)}
+                  className={`w-full py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer ${
+                    isDarkMode ? 'border-slate-800 bg-slate-900 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-900'
+                  }`}
+                >
+                  {students.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.roll_number || s.email})
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <div className={`pt-3 border-t flex justify-end gap-3 ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+                <button
+                  type="button"
+                  onClick={() => setUnassignModalItem(null)}
+                  className={`px-4 py-2 rounded-xl border font-bold ${
+                    isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={unassigning}
+                  onClick={() => handleQuickTakeBack(unassignModalItem, null)}
+                  className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 font-bold text-white shadow-sm disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>{unassigning ? 'Taking Back...' : 'Confirm Take Back'}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

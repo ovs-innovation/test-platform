@@ -1179,6 +1179,245 @@ export const assignTestSeries = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Resolve canonical test_series.id and test_packages.id + linked test IDs for assign/unassign.
+ */
+async function resolveTargetSeriesAndTests({ testIdNum, isPackage, bodyPackageId, bodySeriesId, bodyTitle, explicitTestIds = [] }) {
+  let resolvedPackageId = !isNaN(bodyPackageId) && bodyPackageId > 0 ? bodyPackageId : null;
+  let resolvedSeriesId = !isNaN(bodySeriesId) && bodySeriesId > 0 ? bodySeriesId : null;
+
+  if (isPackage) {
+    if (bodyTitle) {
+      if (!resolvedSeriesId) {
+        const sByTitle = await query(
+          `SELECT id FROM test_series WHERE LOWER(TRIM(title)) = LOWER(TRIM($1)) LIMIT 1`,
+          [bodyTitle]
+        ).catch(() => ({ rows: [] }));
+        if (sByTitle.rows[0]?.id) resolvedSeriesId = sByTitle.rows[0].id;
+      }
+      if (!resolvedPackageId) {
+        const pByTitle = await query(
+          `SELECT id FROM test_packages WHERE LOWER(TRIM(package_name)) = LOWER(TRIM($1)) LIMIT 1`,
+          [bodyTitle]
+        ).catch(() => ({ rows: [] }));
+        if (pByTitle.rows[0]?.id) resolvedPackageId = pByTitle.rows[0].id;
+      }
+    }
+
+    if (resolvedPackageId && !resolvedSeriesId) {
+      const sFromPkg = await query(
+        `SELECT ts.id FROM test_packages tp
+         JOIN test_series ts ON LOWER(TRIM(ts.title)) = LOWER(TRIM(tp.package_name))
+         WHERE tp.id = $1 LIMIT 1`,
+        [resolvedPackageId]
+      ).catch(() => ({ rows: [] }));
+      if (sFromPkg.rows[0]?.id) resolvedSeriesId = sFromPkg.rows[0].id;
+    }
+
+    if (resolvedSeriesId && !resolvedPackageId) {
+      const pFromSeries = await query(
+        `SELECT tp.id FROM test_series ts
+         JOIN test_packages tp ON LOWER(TRIM(tp.package_name)) = LOWER(TRIM(ts.title))
+         WHERE ts.id = $1 LIMIT 1`,
+        [resolvedSeriesId]
+      ).catch(() => ({ rows: [] }));
+      if (pFromSeries.rows[0]?.id) resolvedPackageId = pFromSeries.rows[0].id;
+    }
+
+    if (!resolvedSeriesId && !isNaN(testIdNum) && testIdNum > 0) {
+      const directSeries = await query(`SELECT id FROM test_series WHERE id = $1 LIMIT 1`, [testIdNum]).catch(() => ({ rows: [] }));
+      if (directSeries.rows[0]?.id) resolvedSeriesId = directSeries.rows[0].id;
+    }
+  }
+
+  let testIds = [];
+  if (explicitTestIds.length > 0) {
+    testIds = explicitTestIds;
+  } else if (isPackage || resolvedSeriesId || resolvedPackageId) {
+    const linked = await query(
+      `SELECT DISTINCT item.id FROM (
+         SELECT t.id FROM tests t JOIN package_tests pt ON pt.test_id = t.id WHERE $1::int IS NOT NULL AND pt.package_id = $1
+         UNION
+         SELECT t.id FROM tests t JOIN test_series_tests tst ON tst.test_id = t.id WHERE $2::int IS NOT NULL AND tst.series_id = $2
+         UNION
+         SELECT a.id FROM assessments a JOIN test_series_assessments tsa ON tsa.assessment_id = a.id WHERE $2::int IS NOT NULL AND tsa.test_series_id = $2
+       ) item`,
+      [resolvedPackageId, resolvedSeriesId]
+    ).catch(() => ({ rows: [] }));
+    testIds = linked.rows.map((r) => Number(r.id)).filter((n) => !isNaN(n) && n > 0);
+  } else if (!isNaN(testIdNum) && testIdNum > 0) {
+    testIds = [testIdNum];
+  }
+
+  return { resolvedPackageId, resolvedSeriesId, testIds };
+}
+
+/**
+ * POST /api/institution/:id/tests/:test_id/unassign
+ * DELETE /api/institution/:id/tests/:test_id/assign
+ * Allows Institution Admin to take back an assigned test series or individual test from a batch, student,
+ * or entire institution — removing both test_series_assignments/test_assignments and non-paid student_enrollments
+ * so the test series is immediately removed from the student portal.
+ */
+export const unassignTestSeries = asyncHandler(async (req, res) => {
+  const instId = req.institution_id || Number(req.params.id);
+  const testIdNum = Number(req.params.test_id);
+  const body = { ...(req.query || {}), ...(req.body || {}) };
+
+  const rawAssignTo = String(body.assign_to || body.assigned_to_type || 'institution').toLowerCase().trim();
+  const assign_to = ['institution', 'batch', 'student', 'individual', 'all'].includes(rawAssignTo)
+    ? (rawAssignTo === 'individual' ? 'student' : rawAssignTo)
+    : 'institution';
+
+  const rawTargetId = body.target_id || body.assigned_to_id || body.batch_id || body.student_id;
+  const targetIdNum = Number(rawTargetId);
+  const explicitTestIds = Array.isArray(body.test_ids)
+    ? body.test_ids.map(Number).filter((n) => !isNaN(n) && n > 0)
+    : [];
+
+  const isPackage =
+    body.is_package === true ||
+    body.is_package === 'true' ||
+    body.type === 'package' ||
+    Boolean(body.series_id) ||
+    Boolean(body.package_id);
+
+  const { resolvedPackageId, resolvedSeriesId, testIds } = await resolveTargetSeriesAndTests({
+    testIdNum,
+    isPackage,
+    bodyPackageId: Number(body.package_id),
+    bodySeriesId: Number(body.series_id),
+    bodyTitle: String(body.package_title || body.title || '').trim(),
+    explicitTestIds,
+  });
+
+  if (assign_to === 'batch') {
+    if (!targetIdNum || isNaN(targetIdNum)) {
+      throw ApiError.badRequest('Valid batch target_id is required to unassign from a batch.');
+    }
+    const batchCheck = await query('SELECT id FROM batches WHERE id = $1 AND institution_id = $2', [targetIdNum, instId]);
+    if (batchCheck.rowCount === 0) {
+      throw ApiError.notFound('Batch not found in this institution.');
+    }
+  } else if (assign_to === 'student') {
+    if (!targetIdNum || isNaN(targetIdNum)) {
+      throw ApiError.badRequest('Valid student target_id is required to unassign from a student.');
+    }
+    const studentCheck = await query(
+      `SELECT id FROM users WHERE id = $1 AND institution_id = $2 AND role = 'candidate'`,
+      [targetIdNum, instId]
+    );
+    if (studentCheck.rowCount === 0) {
+      throw ApiError.notFound('Student not found in this institution.');
+    }
+  }
+
+  let targetStudentIds = [];
+  if (assign_to === 'student') {
+    targetStudentIds = [targetIdNum];
+  } else if (assign_to === 'batch') {
+    const stuRes = await query(
+      `SELECT id FROM users WHERE batch_id = $1 AND institution_id = $2 AND role = 'candidate'`,
+      [targetIdNum, instId]
+    ).catch(() => ({ rows: [] }));
+    targetStudentIds = stuRes.rows.map((r) => Number(r.id));
+  } else {
+    const stuRes = await query(
+      `SELECT id FROM users WHERE institution_id = $1 AND role = 'candidate'`,
+      [instId]
+    ).catch(() => ({ rows: [] }));
+    targetStudentIds = stuRes.rows.map((r) => Number(r.id));
+  }
+
+  let removedSeriesAssignments = 0;
+  let removedEnrollments = 0;
+  let removedTestAssignments = 0;
+
+  const seriesIdsToClean = Array.from(
+    new Set([resolvedSeriesId, isPackage ? resolvedPackageId : null].filter((v) => v && !isNaN(Number(v))))
+  );
+
+  for (const sid of seriesIdsToClean) {
+    if (assign_to === 'batch') {
+      const delSeries = await query(
+        `DELETE FROM test_series_assignments
+         WHERE test_series_id = $1 AND assigned_to_type = 'batch' AND assigned_to_id = $2`,
+        [sid, targetIdNum]
+      ).catch(() => ({ rowCount: 0 }));
+      removedSeriesAssignments += delSeries.rowCount || 0;
+    } else if (assign_to === 'student') {
+      const delSeries = await query(
+        `DELETE FROM test_series_assignments
+         WHERE test_series_id = $1 AND assigned_to_type IN ('student', 'individual') AND assigned_to_id = $2`,
+        [sid, targetIdNum]
+      ).catch(() => ({ rowCount: 0 }));
+      removedSeriesAssignments += delSeries.rowCount || 0;
+    } else {
+      const delSeries = await query(
+        `DELETE FROM test_series_assignments
+         WHERE test_series_id = $1
+           AND (
+             (assigned_to_type = 'institution' AND assigned_to_id = $2)
+             OR (assigned_to_type = 'batch' AND assigned_to_id IN (SELECT id FROM batches WHERE institution_id = $2))
+             OR (assigned_to_type IN ('student', 'individual') AND assigned_to_id IN (SELECT id FROM users WHERE institution_id = $2 AND role = 'candidate'))
+           )`,
+        [sid, instId]
+      ).catch(() => ({ rowCount: 0 }));
+      removedSeriesAssignments += delSeries.rowCount || 0;
+    }
+
+    if (targetStudentIds.length > 0) {
+      const delEnr = await query(
+        `DELETE FROM student_enrollments
+         WHERE user_id = ANY($1::int[])
+           AND test_series_id = $2
+           AND payment_id IS NULL
+           AND COALESCE(assignment_type, '') IN ('', 'admin_institution', 'admin_batch', 'admin_student', 'admin_individual', 'admin_all', 'institution_institution', 'institution_batch', 'institution_student')`,
+        [targetStudentIds, sid]
+      ).catch(() => ({ rowCount: 0 }));
+      removedEnrollments += delEnr.rowCount || 0;
+    }
+  }
+
+  if (testIds.length > 0) {
+    if (assign_to === 'batch') {
+      const delT = await query(
+        `DELETE FROM test_assignments
+         WHERE test_id = ANY($1::int[]) AND assigned_to_type = 'batch' AND assigned_to_id = $2`,
+        [testIds, targetIdNum]
+      ).catch(() => ({ rowCount: 0 }));
+      removedTestAssignments += delT.rowCount || 0;
+    } else if (assign_to === 'student') {
+      const delT = await query(
+        `DELETE FROM test_assignments
+         WHERE test_id = ANY($1::int[]) AND assigned_to_type IN ('student', 'individual') AND assigned_to_id = $2`,
+        [testIds, targetIdNum]
+      ).catch(() => ({ rowCount: 0 }));
+      removedTestAssignments += delT.rowCount || 0;
+    } else {
+      const delT = await query(
+        `DELETE FROM test_assignments
+         WHERE test_id = ANY($1::int[])
+           AND (
+             (assigned_to_type = 'institution' AND assigned_to_id = $2)
+             OR (assigned_to_type = 'batch' AND assigned_to_id IN (SELECT id FROM batches WHERE institution_id = $2))
+             OR (assigned_to_type IN ('student', 'individual') AND assigned_to_id IN (SELECT id FROM users WHERE institution_id = $2 AND role = 'candidate'))
+           )`,
+        [testIds, instId]
+      ).catch(() => ({ rowCount: 0 }));
+      removedTestAssignments += delT.rowCount || 0;
+    }
+  }
+
+  res.json({
+    success: true,
+    removed_series_assignments: removedSeriesAssignments,
+    removed_test_assignments: removedTestAssignments,
+    removed_enrollments: removedEnrollments,
+    message: 'Test series assignment taken back and removed from target student portal.',
+  });
+});
+
+/**
  * 6. ASSIGN eBOOKS
  * GET /api/institution/:id/available-ebooks & POST /api/institution/:id/ebooks/:ebook_id/assign
  */
@@ -3433,21 +3672,41 @@ export const getBatchTestSeries = asyncHandler(async (req, res) => {
 
   const batchIdNum = Number(batch_id);
 
-  const result = await query(
-    `SELECT DISTINCT t.id, t.test_name, t.test_type, t.test_date, t.duration_minutes, t.max_marks,
-            ta.id AS assignment_id, ta.assigned_to_type, ta.assigned_to_id
-     FROM test_assignments ta
-     JOIN tests t ON t.id = ta.test_id
-     WHERE (
-       (ta.assigned_to_type = 'batch' AND ta.assigned_to_id = $1)
-       OR (ta.assigned_to_type = 'institution' AND ta.assigned_to_id = $2)
-       OR (ta.assigned_to_type = 'all')
-     ) AND COALESCE(t.is_deleted, FALSE) = FALSE
-     ORDER BY t.id DESC`,
-    [batchIdNum, instId]
-  );
+  const [testsRes, seriesRes] = await Promise.all([
+    query(
+      `SELECT DISTINCT t.id, COALESCE(t.test_name, t.title) AS test_name, t.test_type, t.test_date, t.duration_minutes, t.max_marks,
+              ta.id AS assignment_id, ta.assigned_to_type, ta.assigned_to_id
+       FROM test_assignments ta
+       JOIN tests t ON t.id = ta.test_id
+       WHERE (
+         (ta.assigned_to_type = 'batch' AND ta.assigned_to_id = $1)
+         OR (ta.assigned_to_type = 'institution' AND ta.assigned_to_id = $2)
+         OR (ta.assigned_to_type = 'all')
+       ) AND COALESCE(t.is_deleted, FALSE) = FALSE
+       ORDER BY t.id DESC`,
+      [batchIdNum, instId]
+    ).catch(() => ({ rows: [] })),
+    query(
+      `SELECT tsa.id AS assignment_id, tsa.test_series_id AS series_id, ts.title, ts.exam_type,
+              tsa.assigned_to_type, tsa.assigned_to_id,
+              (SELECT COUNT(*)::int FROM test_series_tests tst WHERE tst.series_id = ts.id) AS tests_count
+       FROM test_series_assignments tsa
+       JOIN test_series ts ON ts.id = tsa.test_series_id AND COALESCE(ts.is_active, TRUE) = TRUE
+       WHERE (
+         (tsa.assigned_to_type = 'batch' AND tsa.assigned_to_id = $1)
+         OR (tsa.assigned_to_type = 'institution' AND tsa.assigned_to_id = $2)
+       )
+       ORDER BY tsa.id DESC`,
+      [batchIdNum, instId]
+    ).catch(() => ({ rows: [] })),
+  ]);
 
-  res.json({ success: true, count: result.rows.length, tests: result.rows });
+  res.json({
+    success: true,
+    count: testsRes.rows.length,
+    tests: testsRes.rows,
+    assigned_series: seriesRes.rows,
+  });
 });
 
 export const getBatchPerformance = asyncHandler(async (req, res) => {
@@ -4102,6 +4361,32 @@ export const getAvailableTestSeries = asyncHandler(async (req, res) => {
       allPackages.push(s);
     }
   }
+  // 6. Enrich each package with active batch/student/institution assignments so admin can see & take back wrong assignments
+  const activeAssignRes = await query(
+    `SELECT tsa.id AS assignment_id, tsa.test_series_id, tsa.assigned_to_type, tsa.assigned_to_id,
+            COALESCE(b.batch_name, b.name, u.name, 'Entire Institution') AS target_name
+     FROM test_series_assignments tsa
+     LEFT JOIN batches b ON tsa.assigned_to_type = 'batch' AND b.id = tsa.assigned_to_id
+     LEFT JOIN users u ON tsa.assigned_to_type IN ('student', 'individual') AND u.id = tsa.assigned_to_id
+     WHERE (tsa.assigned_to_type = 'institution' AND tsa.assigned_to_id = $1)
+        OR (tsa.assigned_to_type = 'batch' AND tsa.assigned_to_id IN (SELECT id FROM batches WHERE institution_id = $1 AND COALESCE(archived, FALSE) = FALSE))
+        OR (tsa.assigned_to_type IN ('student', 'individual') AND tsa.assigned_to_id IN (SELECT id FROM users WHERE institution_id = $1 AND role = 'candidate'))
+     ORDER BY tsa.id DESC`,
+    [instId]
+  ).catch(() => ({ rows: [] }));
+
+  const assignBySeriesId = new Map();
+  for (const row of activeAssignRes.rows) {
+    const sid = Number(row.test_series_id);
+    if (!assignBySeriesId.has(sid)) assignBySeriesId.set(sid, []);
+    assignBySeriesId.get(sid).push(row);
+  }
+
+  for (const pkg of allPackages) {
+    const sid = Number(pkg.series_id || pkg.id);
+    pkg.active_assignments = assignBySeriesId.get(sid) || [];
+  }
+
   res.json({ success: true, count: allPackages.length, packages: allPackages });
 });
 
