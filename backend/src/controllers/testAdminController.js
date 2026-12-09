@@ -8,6 +8,11 @@ import {
   recordQuestionAudit,
   invalidateAllQuestionCaches,
 } from '../services/questionPersistenceService.js';
+import {
+  generateTestQuestionsPdf,
+  generateTestOmrAnswerKeyPdf,
+  resolveExamPattern,
+} from '../services/testPdfExportService.js';
 import { sendEmail } from '../utils/email.js';
 
 export async function sendStudentAssignmentNotifications(testId, testName, assigned_to_type, assigned_to_id, options = {}) {
@@ -3001,4 +3006,87 @@ export const reclassifyTestQuestions = asyncHandler(async (req, res) => {
     message: `Successfully reclassified ${result.savedCount} questions and updated sections.`,
     savedCount: result.savedCount,
   });
+});
+
+async function loadTestDataForPdfExport(rawId) {
+  const id = Number(rawId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw ApiError.badRequest('Valid test/assessment ID required');
+  }
+
+  const [testRes, assessRes, sectionsRes, questionsRes] = await Promise.all([
+    query('SELECT * FROM tests WHERE id = $1 AND COALESCE(is_deleted, FALSE) = FALSE LIMIT 1', [id]),
+    query('SELECT * FROM assessments WHERE id = $1 LIMIT 1', [id]),
+    query('SELECT * FROM assessment_sections WHERE assessment_id = $1 ORDER BY position ASC, id ASC', [id]),
+    query('SELECT * FROM questions WHERE assessment_id = $1 ORDER BY position ASC, id ASC', [id]),
+  ]);
+
+  const testRow = testRes.rows[0] || null;
+  const assessRow = assessRes.rows[0] || null;
+  if (!testRow && !assessRow) {
+    throw ApiError.notFound('Test or assessment not found');
+  }
+
+  const test = {
+    ...(assessRow || {}),
+    ...(testRow || {}),
+    id,
+    test_name: testRow?.test_name || assessRow?.title || `Assessment_${id}`,
+    title: assessRow?.title || testRow?.title || testRow?.test_name || `Assessment_${id}`,
+    duration_minutes: testRow?.duration_minutes || assessRow?.duration_minutes || 180,
+    max_marks: testRow?.max_marks || assessRow?.passing_marks || null,
+  };
+
+  return {
+    test,
+    sections: sectionsRes.rows || [],
+    questions: questionsRes.rows || [],
+  };
+}
+
+function buildSafePdfSlug(name, fallback = 'assessment') {
+  const slug = String(name || fallback)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 60);
+  return slug || fallback;
+}
+
+/**
+ * 19. GET /api/admin/tests/:id/export-questions-pdf
+ * Generates and downloads an A4 Question Paper PDF for the test.
+ */
+export const exportTestQuestionsPdf = asyncHandler(async (req, res) => {
+  const { test, sections, questions } = await loadTestDataForPdfExport(req.params.id);
+  const examFormat = String(req.query.format || 'auto').toLowerCase().trim();
+  const pdfBuffer = await generateTestQuestionsPdf({ test, sections, questions, examFormat });
+  const slug = buildSafePdfSlug(test.test_name || test.title, `test_${test.id}`);
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${slug}_questions.pdf"`);
+  res.status(200).send(pdfBuffer);
+});
+
+/**
+ * 20. GET /api/admin/tests/:id/export-omr-pdf
+ * Generates and downloads a JEE/NEET OMR-Wise Answer Key & Solutions PDF.
+ */
+export const exportTestOmrPdf = asyncHandler(async (req, res) => {
+  const { test, sections, questions } = await loadTestDataForPdfExport(req.params.id);
+  const examFormat = String(req.query.format || 'auto').toLowerCase().trim();
+  const includeExplanations = String(req.query.solutions ?? 'false').toLowerCase() === 'true';
+  const pattern = resolveExamPattern(test, questions, examFormat).toLowerCase();
+  const pdfBuffer = await generateTestOmrAnswerKeyPdf({
+    test,
+    sections,
+    questions,
+    examFormat,
+    includeExplanations,
+  });
+  const slug = buildSafePdfSlug(test.test_name || test.title, `test_${test.id}`);
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${slug}_${pattern}_omr_answers.pdf"`);
+  res.status(200).send(pdfBuffer);
 });

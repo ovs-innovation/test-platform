@@ -937,6 +937,20 @@ export const adminService = {
   },
   getTestSimulator: (id) => api.get(`/admin/tests/${id}/simulator`).then((r) => r.data),
   toggleLiveTest: (id) => api.patch(`/admin/tests/${id}/toggle-live`).then((r) => r.data),
+  exportTestQuestionsPdf: (id, { format = 'auto' } = {}) =>
+    import('./csv.js').then(({ downloadFromApi }) =>
+      downloadFromApi(
+        `/admin/tests/${id}/export-questions-pdf?format=${encodeURIComponent(format)}`,
+        `test_${id}_questions.pdf`
+      )
+    ),
+  exportTestOmrPdf: (id, { format = 'auto', solutions = false } = {}) =>
+    import('./csv.js').then(({ downloadFromApi }) =>
+      downloadFromApi(
+        `/admin/tests/${id}/export-omr-pdf?format=${encodeURIComponent(format)}&solutions=${solutions ? 'true' : 'false'}`,
+        `test_${id}_omr_answers.pdf`
+      )
+    ),
   // Live Exam Technical Incidents Helpers
   incidents: (params) => api.get('/admin/incidents', { params }).then((r) => r.data),
   incident: (id) => api.get(`/admin/incidents/${id}`).then((r) => r.data),
