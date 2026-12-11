@@ -300,9 +300,22 @@ export default function PaperCheckingTab({
     setBusyAction('save_eval');
     try {
       const res = await paperCheckingService.updateEvaluation(activeInstId, selectedJobId, evalId, data);
-      applyJobUpdate(res, 'Saved OCR/mapping correction and updated score.');
+      applyJobUpdate(res, 'Saved teacher review & marks update.');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to save evaluation update.');
+    } finally {
+      setBusyAction('');
+    }
+  };
+
+  const handleConfirmAiMarks = async () => {
+    if (!selectedJobId) return;
+    setBusyAction('confirm_ai');
+    try {
+      const res = await paperCheckingService.confirmAiMarks(activeInstId, selectedJobId);
+      applyJobUpdate(res, `Confirmed AI teacher marks across ${res?.confirmed_count || 0} question(s).`);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to confirm AI marks.');
     } finally {
       setBusyAction('');
     }
@@ -536,6 +549,7 @@ export default function PaperCheckingTab({
                   isDarkMode={isDarkMode}
                   busyAction={busyAction}
                   onUpdateEvaluation={handleUpdateEvaluation}
+                  onConfirmAiMarks={handleConfirmAiMarks}
                   onAddManualRegion={handleAddManualRegion}
                   onViewQuestionPaperPdf={handleViewQuestionPaperPdf}
                   onGenerateDraftReport={handleGenerateDraftReport}

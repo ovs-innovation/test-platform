@@ -32,6 +32,7 @@ export default function PaperCheckingReviewWorkspace({
   isDarkMode = true,
   busyAction = '',
   onUpdateEvaluation,
+  onConfirmAiMarks,
   onAddManualRegion,
   onViewQuestionPaperPdf,
   onGenerateDraftReport,
@@ -53,13 +54,34 @@ export default function PaperCheckingReviewWorkspace({
     overall_remarks: String(tg?.overall_remarks || ''),
   });
 
+  const buildEvalDraft = (active) => (
+    active
+      ? {
+          question_number: active.question_number || '',
+          extracted_answer_text: active.extracted_answer_text || '',
+          awarded_marks: active.awarded_marks !== null && active.awarded_marks !== undefined ? String(active.awarded_marks) : '',
+          admin_notes: active.admin_notes || '',
+          where_went_wrong: active.where_went_wrong || '',
+          correct_method_steps: active.correct_method_steps || '',
+          concept_to_revise: active.concept_to_revise || '',
+          avoid_next_time: active.avoid_next_time || '',
+          rubric_evaluation: Array.isArray(active.rubric_evaluation) ? active.rubric_evaluation : [],
+          step_evaluation: active.step_evaluation || null,
+          line_by_line_checks: Array.isArray(active.line_by_line_checks) ? active.line_by_line_checks : [],
+          ai_teacher_summary: active.ai_teacher_summary || '',
+          clear_review_flags: false,
+        }
+      : {}
+  );
+
   const [selectedPageId, setSelectedPageId] = useState(pages[0]?.id || null);
   const [selectedEvalId, setSelectedEvalId] = useState(evaluations[0]?.id || null);
   const [zoom, setZoom] = useState(1);
   const [showOriginalUpload, setShowOriginalUpload] = useState(false);
   const [guidanceOpen, setGuidanceOpen] = useState(false);
   const [guidanceDraft, setGuidanceDraft] = useState(() => buildInitialGuidance(job?.teacher_guidance));
-  const [editDraft, setEditDraft] = useState({});
+  const [editDraft, setEditDraft] = useState(() => buildEvalDraft(evaluations[0] || null));
+  const [editingOcrText, setEditingOcrText] = useState(false);
   const [addRegionOpen, setAddRegionOpen] = useState(false);
   const [newRegionForm, setNewRegionForm] = useState({
     page_id: pages[0]?.id ? String(pages[0].id) : '',
@@ -107,6 +129,8 @@ export default function PaperCheckingReviewWorkspace({
         avoid_next_time: active.avoid_next_time || '',
         rubric_evaluation: Array.isArray(active.rubric_evaluation) ? active.rubric_evaluation : [],
         step_evaluation: active.step_evaluation || null,
+        line_by_line_checks: Array.isArray(active.line_by_line_checks) ? active.line_by_line_checks : [],
+        ai_teacher_summary: active.ai_teacher_summary || '',
         clear_review_flags: false,
       });
     } else {
@@ -116,9 +140,12 @@ export default function PaperCheckingReviewWorkspace({
 
   const activePage = pages.find((p) => p.id === selectedPageId) || pages[0] || null;
   const activeEval = evaluations.find((e) => e.id === selectedEvalId) || null;
-  const activeQuestion = activeEval?.question_id
-    ? questions.find((q) => q.id === activeEval.question_id)
-    : questions.find((q) => String(q.question_number) === String(editDraft.question_number));
+  const activeQuestion = editDraft.question_number
+    ? (questions.find((q) => String(q.question_number) === String(editDraft.question_number))
+      || (activeEval?.question_id ? questions.find((q) => q.id === activeEval.question_id) : null))
+    : null;
+  const maxMarksValue = activeQuestion?.max_marks ?? activeEval?.max_marks ?? null;
+  const minMarksValue = activeQuestion?.negative_marks ? -Math.abs(Number(activeQuestion.negative_marks)) : 0;
 
   const summary = job?.summary_metrics || {};
   const isDraftReady = job?.report_status === 'draft';
@@ -127,6 +154,7 @@ export default function PaperCheckingReviewWorkspace({
 
   const selectEvaluation = (ev) => {
     setSelectedEvalId(ev.id);
+    setEditingOcrText(false);
     if (ev.page_id) setSelectedPageId(ev.page_id);
   };
 
@@ -142,10 +170,18 @@ export default function PaperCheckingReviewWorkspace({
       avoid_next_time: editDraft.avoid_next_time || null,
       rubric_evaluation: editDraft.rubric_evaluation,
       step_evaluation: editDraft.step_evaluation,
-      clear_review_flags: mode === 'clear_and_grade' || editDraft.clear_review_flags,
+      line_by_line_checks: Array.isArray(editDraft.line_by_line_checks) ? editDraft.line_by_line_checks : [],
+      ai_teacher_summary: editDraft.ai_teacher_summary || null,
+      clear_review_flags: mode === 'clear_and_grade' || mode === 'accept_ai' || editDraft.clear_review_flags,
+      ...(mode === 'accept_ai' ? { accept_ai_marks: true } : {}),
     };
     if (editDraft.awarded_marks !== '' && !isNaN(Number(editDraft.awarded_marks))) {
-      payload.awarded_marks = Number(editDraft.awarded_marks);
+      let numMarks = Number(editDraft.awarded_marks);
+      if (maxMarksValue !== null && maxMarksValue !== undefined) {
+        numMarks = Math.min(Number(maxMarksValue), numMarks);
+      }
+      numMarks = Math.max(minMarksValue, numMarks);
+      payload.awarded_marks = Number(numMarks.toFixed(2));
     } else if (mode === 'clear_and_grade') {
       payload.regrade = true;
     }
@@ -295,8 +331,9 @@ export default function PaperCheckingReviewWorkspace({
             </div>
             <p className={`text-xs ${mutedCls}`}>
               Score: <strong className={isDarkMode ? 'text-white' : 'text-slate-900'}>{summary.awarded_marks ?? 0} / {summary.max_marks ?? 0}</strong> ({summary.percentage ?? 0}%)
+              {' · '}AI Checked: <strong className="text-cyan-400">{summary.ai_graded_count ?? 0}</strong>
               {' · '}Auto-graded: {summary.auto_graded_count ?? 0}
-              {' · '}Overridden: {summary.admin_overridden_count ?? 0}
+              {' · '}Teacher Reviewed: {summary.admin_overridden_count ?? 0}
               {' · '}Needs Review: <strong className={summary.needs_review_count > 0 ? 'text-amber-500' : 'text-emerald-500'}>{summary.needs_review_count ?? 0}</strong>
             </p>
             {(summary.unconfigured_marks_count ?? 0) > 0 && (
@@ -311,6 +348,18 @@ export default function PaperCheckingReviewWorkspace({
               <button type="button" onClick={onViewQuestionPaperPdf} className={outlineBtnCls}>
                 <FileText className="w-3.5 h-3.5 text-indigo-500" />
                 <span>Paper PDF</span>
+              </button>
+            )}
+            {(summary.ai_graded_count ?? 0) > 0 && onConfirmAiMarks && (
+              <button
+                type="button"
+                disabled={busyAction === 'confirm_ai'}
+                onClick={onConfirmAiMarks}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 text-xs font-bold hover:bg-emerald-500/20 disabled:opacity-40 cursor-pointer"
+                title="Confirm all AI teacher-checked marks after reviewing"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>{busyAction === 'confirm_ai' ? 'Confirming...' : `Confirm AI Marks (${summary.ai_graded_count})`}</span>
               </button>
             )}
             <button
@@ -614,12 +663,18 @@ export default function PaperCheckingReviewWorkspace({
       <div className="flex flex-wrap items-center gap-2">
         {evaluations.map((ev, idx) => {
           const active = ev.id === selectedEvalId;
+          const matchedQ = ev.question_id
+            ? questions.find((q) => q.id === ev.question_id)
+            : questions.find((q) => String(q.question_number) === String(ev.question_number));
+          const pillMax = matchedQ?.max_marks ?? ev.max_marks ?? '?';
           const statusColor =
             ev.grading_status === 'needs_review'
               ? isDarkMode ? 'border-amber-500/50 bg-amber-500/10 text-amber-300' : 'border-amber-400 bg-amber-50 text-amber-800'
               : ev.grading_status === 'admin_overridden'
                 ? isDarkMode ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-300' : 'border-indigo-400 bg-indigo-50 text-indigo-800'
-                : isDarkMode ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-emerald-400 bg-emerald-50 text-emerald-800';
+                : ev.grading_status === 'ai_graded'
+                  ? isDarkMode ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-300' : 'border-cyan-400 bg-cyan-50 text-cyan-800'
+                  : isDarkMode ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-emerald-400 bg-emerald-50 text-emerald-800';
           return (
             <button
               key={ev.id}
@@ -629,7 +684,7 @@ export default function PaperCheckingReviewWorkspace({
             >
               <span>{ev.question_number ? `Q${ev.question_number}` : `Region #${idx + 1}`}</span>
               <span className="ml-1.5 opacity-80">
-                ({ev.awarded_marks !== null && ev.awarded_marks !== undefined ? `${ev.awarded_marks}/${ev.max_marks ?? '?'}` : 'Review'})
+                ({ev.awarded_marks !== null && ev.awarded_marks !== undefined ? `${ev.awarded_marks}/${pillMax}` : 'Review'})
               </span>
             </button>
           );
@@ -760,7 +815,7 @@ export default function PaperCheckingReviewWorkspace({
         <div className={cardCls}>
           {!activeEval ? (
             <div className={`py-16 text-center text-xs ${mutedCls}`}>
-              Run &ldquo;Extract & Auto-Grade&rdquo; in Scan & Key Setup or add a missed answer region above.
+              Run &ldquo;Extract &amp; Check with AI&rdquo; in Scan &amp; Key Setup or add a missed answer region above.
             </div>
           ) : (
             <div className="space-y-3">
@@ -777,7 +832,9 @@ export default function PaperCheckingReviewWorkspace({
                 <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
                   activeEval.grading_status === 'needs_review'
                     ? 'bg-amber-500/15 border-amber-500/30 text-amber-500'
-                    : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-500'
+                    : activeEval.grading_status === 'ai_graded'
+                      ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400'
+                      : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-500'
                 }`}>
                   Grading: {activeEval.grading_status} ({activeEval.outcome})
                 </span>
@@ -813,7 +870,17 @@ export default function PaperCheckingReviewWorkspace({
                   <label className={`block text-[10px] font-bold uppercase mb-1 ${mutedCls}`}>Mapped Question #</label>
                   <select
                     value={editDraft.question_number || ''}
-                    onChange={(e) => setEditDraft((d) => ({ ...d, question_number: e.target.value }))}
+                    onChange={(e) => {
+                      const nextNum = e.target.value;
+                      const nextQ = questions.find((q) => String(q.question_number) === String(nextNum));
+                      setEditDraft((d) => {
+                        let nextMarks = d.awarded_marks;
+                        if (nextQ && nextMarks !== '' && !isNaN(Number(nextMarks)) && Number(nextMarks) > Number(nextQ.max_marks)) {
+                          nextMarks = String(nextQ.max_marks);
+                        }
+                        return { ...d, question_number: nextNum, awarded_marks: nextMarks };
+                      });
+                    }}
                     className={inputCls}
                   >
                     <option value="">-- Unmapped --</option>
@@ -826,26 +893,50 @@ export default function PaperCheckingReviewWorkspace({
                 </div>
                 <div>
                   <label className={`block text-[10px] font-bold uppercase mb-1 ${mutedCls}`}>
-                    Awarded Marks (Max: {activeQuestion?.max_marks ?? activeEval.max_marks ?? '-'})
+                    Awarded Marks (Max: {maxMarksValue ?? '-'})
                   </label>
                   <input
                     type="number"
                     step="0.25"
+                    min={minMarksValue}
+                    max={maxMarksValue !== null ? Number(maxMarksValue) : undefined}
                     value={editDraft.awarded_marks ?? ''}
-                    onChange={(e) => setEditDraft((d) => ({ ...d, awarded_marks: e.target.value }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val !== '' && !isNaN(Number(val)) && maxMarksValue !== null && Number(val) > Number(maxMarksValue)) {
+                        setEditDraft((d) => ({ ...d, awarded_marks: String(maxMarksValue) }));
+                        return;
+                      }
+                      setEditDraft((d) => ({ ...d, awarded_marks: val }));
+                    }}
                     placeholder="Pending review"
                     className={inputCls}
                   />
+                  <p className={`text-[10px] mt-1 ${mutedCls}`}>
+                    {activeEval.grading_status === 'ai_graded'
+                      ? `AI gave ${activeEval.awarded_marks ?? 0} / ${maxMarksValue ?? '-'} marks — edit if needed.`
+                      : `Max ${maxMarksValue ?? '-'} marks — teacher can edit anytime.`}
+                  </p>
                 </div>
               </div>
 
               {activeQuestion && (
                 <div className={`rounded-xl border p-2.5 text-xs ${subBoxCls}`}>
-                  <span className="text-[10px] font-bold uppercase text-indigo-500 block mb-0.5">Paper Question & Key</span>
+                  <span className="text-[10px] font-bold uppercase text-indigo-500 block mb-0.5">Paper Question &amp; Key</span>
                   <p>{activeQuestion.question_text}</p>
                   <p className="text-emerald-500 mt-1 text-[11px]">
-                    Approved Answer: <strong>{activeQuestion.correct_answer || '(Rubric / Step Graded)'}</strong>
+                    {activeQuestion.key_source === 'ai_teacher' ? 'AI Solved Reference: ' : 'Approved Answer: '}
+                    <strong>{activeQuestion.correct_answer || '(AI Checked / Teacher Graded)'}</strong>
                   </p>
+                </div>
+              )}
+
+              {editDraft.ai_teacher_summary && (
+                <div className={`rounded-xl border p-2.5 text-xs ${
+                  isDarkMode ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-100' : 'border-cyan-300 bg-cyan-50 text-cyan-900'
+                }`}>
+                  <span className="text-[10px] font-bold uppercase text-cyan-400 block mb-0.5">AI Verification &amp; Explanation</span>
+                  <p>{editDraft.ai_teacher_summary}</p>
                 </div>
               )}
 
@@ -964,6 +1055,17 @@ export default function PaperCheckingReviewWorkspace({
               </div>
 
               <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+                {activeEval.grading_status === 'ai_graded' && (
+                  <button
+                    type="button"
+                    disabled={busyAction === 'save_eval'}
+                    onClick={() => handleSaveEvaluation('accept_ai')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 text-xs font-bold hover:bg-cyan-500/20 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Accept AI Marks ({activeEval.awarded_marks ?? 0})</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={busyAction === 'save_eval'}
@@ -971,7 +1073,7 @@ export default function PaperCheckingReviewWorkspace({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/40 text-emerald-500 text-xs font-bold hover:bg-emerald-500/10 cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Confirm OCR & Auto-Grade</span>
+                  <span>Confirm OCR &amp; Auto-Grade</span>
                 </button>
                 <button
                   type="button"

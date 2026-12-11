@@ -323,6 +323,7 @@ Return STRICT JSON array of objects with fields:
       const response = await generateWithGeminiFallback(client, {
         contents: [{ role: 'user', parts }],
         config: { temperature: 0.1, responseMimeType: 'application/json' },
+        timeoutMs: 60000,
       });
 
       const textOut = response?.text || response?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -546,8 +547,9 @@ export async function extractAndMapAnswerPages({ pages = [], questions = [], exa
           text: `You are an expert OCR and answer-sheet region extractor for handwritten Indian exam answer sheets (${examName} - ${subject}).
 
 STRICT ACCURACY RULES:
-1. NEVER invent an answer, question number, unit, digit, or student roll number if it is not clearly legible in the scan.
-2. Support answers written OUT OF ORDER (e.g., Q5 written on Page 1 before Q2). Map each region to its matching question_number from the question list below, OR set mapping_status="uncertain" / "unmapped" and question_number=null if unsure.
+1. CRITICAL PER-QUESTION SPLITTING: Create ONE SEPARATE object in regions[] for EACH individual question answered on the page (e.g. Q1, Q2, Q3...). NEVER merge multiple questions (like Q1 through Q15) into a single unmapped region!
+2. NEVER invent an answer, question number, unit, digit, or student roll number if it is not clearly legible in the scan.
+3. Support answers written OUT OF ORDER (e.g., Q5 written on Page 1 before Q2). Map each region to its matching question_number from the question list below, OR set mapping_status="uncertain" / "unmapped" and question_number=null if unsure.
 3. Flag ALL uncertain/non-machine-gradable content:
    - has_diagram: true if the student drew a diagram/graph/circuit/figure
    - is_crossed_out: true if scratched out or overwritten
@@ -603,12 +605,17 @@ Return STRICT JSON:
       const response = await generateWithGeminiFallback(client, {
         contents: [{ role: 'user', parts }],
         config: { temperature: 0.1, responseMimeType: 'application/json' },
+        timeoutMs: 60000,
       });
 
       const textOut = response?.text || response?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const parsed = cleanAndExtractJson(textOut);
       if (parsed && Array.isArray(parsed.pages) && parsed.pages.length > 0) {
-        return normalizeExtractedPagesResult(orderedPages, parsed.pages);
+        const normalized = normalizeExtractedPagesResult(orderedPages, parsed.pages);
+        return {
+          ...normalized,
+          regions: splitMergedMultiQuestionRegions(normalized.regions),
+        };
       }
     } catch (visionErr) {
       console.warn('[PaperCheckingOCR] Gemini Vision OCR failed, falling back to Tesseract:', visionErr.message);
@@ -616,7 +623,58 @@ Return STRICT JSON:
   }
 
   // Fallback local OCR using tesseract.js (always offline-safe & free, never invents answers)
-  return runTesseractFallbackOcr(pageBuffers, questions);
+  const fallback = await runTesseractFallbackOcr(pageBuffers, questions);
+  return {
+    ...fallback,
+    regions: splitMergedMultiQuestionRegions(fallback.regions),
+  };
+}
+
+/**
+ * If an OCR block accidentally merges multiple numbered answers (e.g. "1. ... \n 2. ... \n 10. ..."),
+ * split it cleanly into separate per-question regions so each question gets its own marks & review card.
+ */
+export function splitMergedMultiQuestionRegions(regions = []) {
+  if (!Array.isArray(regions) || regions.length === 0) return [];
+  const out = [];
+  let seq = 1;
+
+  for (const r of regions) {
+    const text = String(r.extracted_answer_text || '');
+    const lines = text.split(/\r?\n/);
+    const markers = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const trimmed = lines[i].trim();
+      const m = trimmed.match(/^(?:Q\.?\s*|Ans(?:wer)?\.?\s*)?(\d{1,3})\s*[.):\-]\s*(.+)$/i);
+      if (m) {
+        const qNum = Number(m[1]);
+        if (qNum >= 1 && qNum <= 300) {
+          markers.push({ lineIdx: i, qNum: String(qNum), firstLineRest: trimmed });
+        }
+      }
+    }
+
+    const distinctQs = new Set(markers.map((m) => m.qNum));
+    if (!r.question_number && distinctQs.size >= 2) {
+      for (let mIdx = 0; mIdx < markers.length; mIdx++) {
+        const startLine = markers[mIdx].lineIdx;
+        const endLine = mIdx + 1 < markers.length ? markers[mIdx + 1].lineIdx : lines.length;
+        const chunkText = lines.slice(startLine, endLine).map((l) => l.trim()).filter(Boolean).join('\n');
+        out.push({
+          ...r,
+          question_number: markers[mIdx].qNum,
+          sequence_index: seq++,
+          extracted_answer_text: chunkText,
+          mapping_status: r.ocr_confidence >= 0.65 ? 'matched' : 'uncertain',
+        });
+      }
+    } else {
+      out.push({ ...r, sequence_index: seq++ });
+    }
+  }
+
+  return out;
 }
 
 function normalizeExtractedPagesResult(orderedPages, aiPages) {
@@ -776,4 +834,283 @@ async function runTesseractFallbackOcr(pageBuffers) {
   }
 
   return { pages: resultPages, regions: allRegions };
+}
+
+const VALID_LINE_STATUSES = new Set(['correct', 'partial', 'incorrect', 'note']);
+
+/**
+ * Splits multi-line extracted student answer text into editable line-by-line check items.
+ */
+export function buildFallbackLineChecks(extractedText = '') {
+  const lines = String(extractedText || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  return lines.map((line, idx) => ({
+    line_no: idx + 1,
+    student_line: line,
+    status: 'note',
+    comment: 'Pending teacher verification',
+    marks_awarded: 0,
+    max_marks: 0,
+  }));
+}
+
+function normalizeAiLineChecks(rawLines, extractedText = '') {
+  if (!Array.isArray(rawLines) || rawLines.length === 0) {
+    return buildFallbackLineChecks(extractedText);
+  }
+  return rawLines
+    .filter((ln) => ln && (ln.student_line || ln.comment))
+    .map((ln, idx) => {
+      const st = String(ln.status || 'note').toLowerCase().trim();
+      const status = VALID_LINE_STATUSES.has(st)
+        ? st
+        : st === 'wrong'
+          ? 'incorrect'
+          : st === 'met'
+            ? 'correct'
+            : 'note';
+      const maxM = toFiniteNum(ln.max_marks) ?? 0;
+      const awM = Math.max(0, toFiniteNum(ln.marks_awarded) ?? 0);
+      return {
+        line_no: Number.isFinite(Number(ln.line_no)) ? Number(ln.line_no) : idx + 1,
+        student_line: String(ln.student_line || '').trim(),
+        status,
+        comment: String(ln.comment || '').trim(),
+        marks_awarded: Number(awM.toFixed(2)),
+        max_marks: Number(Math.max(maxM, awM).toFixed(2)),
+      };
+    });
+}
+
+function normalizeAiStepEval(rawSteps, maxMarks) {
+  if (!rawSteps || typeof rawSteps !== 'object' || Array.isArray(rawSteps)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(rawSteps)) {
+    if (!v || typeof v !== 'object') continue;
+    const stepMax = Math.max(0, toFiniteNum(v.max_marks) ?? 0);
+    const stepAwarded = Math.max(0, Math.min(stepMax || maxMarks, toFiniteNum(v.awarded_marks) ?? 0));
+    const st = String(v.status || (stepAwarded >= stepMax && stepMax > 0 ? 'met' : stepAwarded > 0 ? 'partial' : 'missed')).toLowerCase();
+    out[String(k).trim()] = {
+      max_marks: Number(stepMax.toFixed(2)),
+      awarded_marks: Number(stepAwarded.toFixed(2)),
+      status: ['met', 'partial', 'missed', 'needs_review'].includes(st) ? st : 'met',
+      comment: v.comment ? String(v.comment).trim() : '',
+    };
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+/**
+ * Evaluates EVERY paper question against the student's handwritten answer scan pages & OCR text.
+ * Produces 1-to-1 per-question verification, plain AI explanation, exact transcribed student
+ * answer for each question, lack notes for wrong/weak answers, and fair AI marks for teacher review.
+ * Works directly from Question Paper + handwritten scans even when NO official answer key exists.
+ */
+export async function evaluateHandwrittenAnswersWithAiTeacher({
+  job = {},
+  pages = [],
+  questions = [],
+  regions = [],
+  questionPaperBuffer = null,
+}) {
+  const bySeq = new Map();
+  const byQuestionNum = new Map();
+  const hasQuestions = Array.isArray(questions) && questions.length > 0;
+  if (!hasQuestions && (!Array.isArray(regions) || regions.length === 0)) {
+    return { evaluationsBySeq: bySeq, evaluationsByQuestionNum: byQuestionNum, usedAi: false };
+  }
+
+  const client = getGeminiClient();
+  if (!client) {
+    return { evaluationsBySeq: bySeq, evaluationsByQuestionNum: byQuestionNum, usedAi: false };
+  }
+
+  const qByNum = new Map((questions || []).map((q) => [normalizeQuestionNumber(q.question_number), q]));
+  const orderedPages = [...(pages || [])].sort((a, b) => Number(a.page_order) - Number(b.page_order));
+  const pageBuffers = [];
+  for (const p of orderedPages) {
+    const buf = await loadPageBuffer(p).catch(() => null);
+    if (buf) pageBuffers.push({ page: p, buffer: buf });
+  }
+
+  const ocrRegionsContext = (regions || []).map((r) => ({
+    sequence_index: r.sequence_index,
+    page_id: r.page_id,
+    question_number: r.question_number || null,
+    extracted_answer_text: String(r.extracted_answer_text || '').slice(0, 1200),
+    has_diagram: Boolean(r.has_diagram),
+    is_crossed_out: Boolean(r.is_crossed_out),
+    is_illegible: Boolean(r.is_illegible),
+  }));
+
+  const ocrPageTexts = orderedPages.map((p) => ({
+    page_order: p.page_order,
+    page_id: p.id,
+    ocr_raw_text: String(p.ocr_raw_text || '').slice(0, 2500),
+  }));
+
+  const targetQuestions = hasQuestions
+    ? questions.map((q, idx) => ({
+        sequence_index: idx + 1,
+        question_number: normalizeQuestionNumber(q.question_number) || String(idx + 1),
+        question_type: q.question_type || 'short_answer',
+        max_marks: Number(q.max_marks ?? 0),
+        negative_marks: Number(q.negative_marks || 0),
+        question_text: q.question_text || '',
+        options: q.options || [],
+        official_or_existing_key: q.key_approved ? q.correct_answer : null,
+      }))
+    : regions.map((r) => ({
+        sequence_index: r.sequence_index,
+        question_number: r.question_number || null,
+        question_type: 'short_answer',
+        max_marks: 0,
+        negative_marks: 0,
+        question_text: '',
+        options: [],
+        student_extracted_text: r.extracted_answer_text || '',
+      }));
+
+  const instruction = `You are an experienced, accurate Indian ${job.exam_name || 'Board / Competitive'} (${job.subject || 'Subject'}) teacher checking a student's handwritten answer paper.
+
+YOUR JOB:
+1. Check EVERY question in "Target Questions" one by one in order against the student's uploaded answer sheet scan images (and OCR context below).
+2. Extract ONLY what the student actually wrote for THAT specific question number ("student_written_answer"). Do NOT mix answers or text from other questions, and do NOT include question paper headers. If the student did not attempt that question, set "student_written_answer": "", "outcome": "unanswered", "awarded_marks": 0.
+3. Verify the student's answer cleanly even when NO official answer key is given (solve the question carefully yourself first).
+4. Write a clear, plain-English "ai_explanation" verifying the student's answer and explaining the right solution/reason so both teacher and student can easily understand why marks were given or deducted.
+5. Whenever an answer is WRONG, PARTIALLY CORRECT, or WEAK (or missing steps/units/clarity), write a clear "ai_lack_note" explaining specifically what concept/step the student is lacking and should improve. (Leave "ai_lack_note": "" when the answer is completely correct and full marks are awarded, unless a minor presentation tip helps.)
+6. Award CLEAN realistic marks (whole integers or 0.5 steps such as 0, 1, 2, 3, 4 or 0.5, 1.5 — NEVER tiny decimals like 0.27). Clamp awarded_marks between 0 (or -negative_marks ONLY if negative MCQ wrong) and max_marks.
+
+Return STRICT JSON array with ONE entry per target question:
+[
+  {
+    "sequence_index": number,
+    "question_number": "string",
+    "page_order": number or null,
+    "student_written_answer": "exact clean answer written by the student for THIS question only (or empty string if unattempted)",
+    "proposed_correct_answer": "concise expected correct answer",
+    "awarded_marks": number,
+    "outcome": "correct | partial | wrong | unanswered",
+    "ai_explanation": "clear verification & explanation of the answer and marking",
+    "ai_lack_note": "specific note on what the student is lacking if wrong/partial/weak, else empty string",
+    "correct_method_steps": "ideal concise solution / key concept",
+    "concept_to_revise": "topic/concept tag",
+    "avoid_next_time": "constructive tip"
+  }
+]`;
+
+  const parts = [
+    {
+      text: `${instruction}\n\nTarget Questions:\n${JSON.stringify(targetQuestions)}\n\nOCR Regions Context:\n${JSON.stringify(ocrRegionsContext)}\n\nPage Raw OCR Text:\n${JSON.stringify(ocrPageTexts)}`,
+    },
+  ];
+
+  if (questionPaperBuffer && Buffer.isBuffer(questionPaperBuffer) && questionPaperBuffer.length > 0) {
+    parts.push({ text: '--- Uploaded Question Paper PDF ---' });
+    parts.push({
+      inlineData: { mimeType: 'application/pdf', data: questionPaperBuffer.toString('base64') },
+    });
+  }
+
+  for (const { page, buffer } of pageBuffers) {
+    parts.push({ text: `--- Student Handwritten Answer Scan Page #${page.page_order} (page_id=${page.id}) ---` });
+    parts.push({
+      inlineData: {
+        mimeType: page.mime_type || 'image/jpeg',
+        data: buffer.toString('base64'),
+      },
+    });
+  }
+
+  try {
+    const response = await generateWithGeminiFallback(client, {
+      contents: [{ role: 'user', parts }],
+      config: { temperature: 0.1, responseMimeType: 'application/json' },
+      timeoutMs: 75000,
+    });
+
+    const textOut = response?.text || response?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const parsed = cleanAndExtractJson(textOut);
+    if (!Array.isArray(parsed)) {
+      return { evaluationsBySeq: bySeq, evaluationsByQuestionNum: byQuestionNum, usedAi: false };
+    }
+
+    for (const item of parsed) {
+      if (!item || typeof item !== 'object') continue;
+      const qNum = item.question_number ? normalizeQuestionNumber(item.question_number) : null;
+      const seqIdx = Number(item.sequence_index || 0);
+      const matchedRegion =
+        (qNum && regions.find((r) => normalizeQuestionNumber(r.question_number) === qNum)) ||
+        regions.find((r) => Number(r.sequence_index) === seqIdx) ||
+        null;
+      const matchedQ =
+        (qNum && qByNum.get(qNum)) ||
+        (matchedRegion?.question_number && qByNum.get(normalizeQuestionNumber(matchedRegion.question_number))) ||
+        null;
+
+      const maxM = Number(matchedQ?.max_marks ?? 0);
+      const negM = Math.abs(Number(matchedQ?.negative_marks || 0));
+      const minAllowed = negM > 0 ? -negM : 0;
+      const rawAwarded = toFiniteNum(item.awarded_marks);
+      const awarded = rawAwarded !== undefined
+        ? Number(Math.max(minAllowed, Math.min(maxM, rawAwarded)).toFixed(2))
+        : 0;
+
+      const rawOutcome = String(item.outcome || '').toLowerCase().trim();
+      const studentWritten = item.student_written_answer !== undefined
+        ? String(item.student_written_answer || '').trim()
+        : String(matchedRegion?.extracted_answer_text || '').trim();
+
+      const outcome = ['correct', 'partial', 'wrong', 'unanswered'].includes(rawOutcome)
+        ? rawOutcome
+        : !studentWritten
+          ? 'unanswered'
+          : awarded >= maxM && maxM > 0
+            ? 'correct'
+            : awarded > 0
+              ? 'partial'
+              : 'wrong';
+
+      const explanation = String(item.ai_explanation || item.ai_teacher_summary || '').trim();
+      const lackNote = String(item.ai_lack_note || item.where_went_wrong || '').trim();
+      const pageOrderNum = toFiniteNum(item.page_order);
+      const resolvedPage =
+        (pageOrderNum && orderedPages.find((p) => Number(p.page_order) === pageOrderNum)) ||
+        (matchedRegion?.page_id && orderedPages.find((p) => Number(p.id) === Number(matchedRegion.page_id))) ||
+        orderedPages[0] ||
+        null;
+
+      const evalObj = {
+        sequence_index: seqIdx || (byQuestionNum.size + 1),
+        question_number: qNum || matchedRegion?.question_number || null,
+        page_id: resolvedPage?.id || matchedRegion?.page_id || null,
+        student_written_answer: studentWritten,
+        proposed_correct_answer: item.proposed_correct_answer ? String(item.proposed_correct_answer).trim() : null,
+        awarded_marks: outcome === 'unanswered' ? 0 : awarded,
+        max_marks: maxM,
+        outcome,
+        ai_teacher_summary: explanation,
+        line_by_line_checks: [],
+        step_evaluation: null,
+        where_went_wrong: lackNote,
+        correct_method_steps: item.correct_method_steps ? String(item.correct_method_steps).trim() : '',
+        concept_to_revise: item.concept_to_revise ? String(item.concept_to_revise).trim() : '',
+        avoid_next_time: item.avoid_next_time ? String(item.avoid_next_time).trim() : '',
+      };
+
+      if (seqIdx > 0) bySeq.set(seqIdx, evalObj);
+      if (evalObj.question_number) byQuestionNum.set(String(evalObj.question_number), evalObj);
+    }
+
+    return {
+      evaluationsBySeq: bySeq,
+      evaluationsByQuestionNum: byQuestionNum,
+      usedAi: byQuestionNum.size > 0 || bySeq.size > 0,
+    };
+  } catch (aiEvalErr) {
+    console.warn('[PaperCheckingOCR] AI Teacher evaluation fallback:', aiEvalErr.message);
+    return { evaluationsBySeq: bySeq, evaluationsByQuestionNum: byQuestionNum, usedAi: false };
+  }
 }

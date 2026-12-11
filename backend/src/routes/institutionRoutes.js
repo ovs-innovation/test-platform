@@ -97,6 +97,7 @@ import {
   extractAndGradePaperCheckingJob,
   updatePaperCheckingEvaluation,
   regradePaperCheckingJob,
+  confirmPaperCheckingAiMarks,
   generateDraftPaperCheckingReport,
   updatePaperCheckingGuidance,
   approvePaperCheckingReport,
@@ -256,6 +257,7 @@ router.post('/:id/paper-checking/jobs/:jobId/evaluations', addManualPaperCheckin
 router.post('/:id/paper-checking/jobs/:jobId/extract-and-grade', extractAndGradePaperCheckingJob);
 router.put('/:id/paper-checking/jobs/:jobId/evaluations/:evalId', updatePaperCheckingEvaluation);
 router.post('/:id/paper-checking/jobs/:jobId/regrade', regradePaperCheckingJob);
+router.post('/:id/paper-checking/jobs/:jobId/confirm-ai-marks', confirmPaperCheckingAiMarks);
 router.post('/:id/paper-checking/jobs/:jobId/generate-draft-report', generateDraftPaperCheckingReport);
 router.put('/:id/paper-checking/jobs/:jobId/report-guidance', updatePaperCheckingGuidance);
 router.post('/:id/paper-checking/jobs/:jobId/approve-report', approvePaperCheckingReport);
