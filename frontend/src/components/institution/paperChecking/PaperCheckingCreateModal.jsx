@@ -102,7 +102,7 @@ export default function PaperCheckingCreateModal({
           <div>
             <h3 className="text-base font-black">New Paper Checking Job</h3>
             <p className="text-xs text-slate-400">
-              Upload Question Paper PDF, student answer sheet scans, and optional marking scheme.
+              Upload Question Paper PDF &amp; student handwritten scans. AI will check steps line-by-line (no official key required).
             </p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 cursor-pointer">
@@ -233,10 +233,10 @@ export default function PaperCheckingCreateModal({
             >
               <div className="flex items-center gap-2 text-xs font-bold">
                 <KeyRound className="w-4 h-4 text-emerald-400" />
-                <span>Official Answer Key / Marking Scheme (Optional)</span>
+                <span>Official Answer Key (Optional — AI Checks Automatically Without Key)</span>
               </div>
               <span className="text-[11px] text-slate-400 truncate">
-                {answerKeyFile ? answerKeyFile.name : 'PDF, JSON, CSV, or TXT (or AI-draft later)'}
+                {answerKeyFile ? answerKeyFile.name : 'Leave empty for AI Teacher line-by-line checking, or upload PDF/JSON/CSV'}
               </span>
               <input
                 type="file"

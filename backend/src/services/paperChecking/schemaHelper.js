@@ -21,6 +21,7 @@ export async function ensurePaperCheckingSchema(dbPool = pool) {
         'migration_v97_paper_checking_security_audit.sql',
         'migration_v98_paper_checking_actor_fks.sql',
         'migration_v99_paper_checking_guidance.sql',
+        'migration_v100_paper_checking_ai_line_checks.sql',
       ];
       for (const file of migrations) {
         const migrationPath = path.resolve(__dirname, '../../db', file);

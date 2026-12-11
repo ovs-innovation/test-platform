@@ -107,6 +107,13 @@ export function generatePaperCheckingReportPdf({
           const sStr = Object.entries(q.step_evaluation).map(([k, v]) => `${k}: ${v.awarded_marks}/${v.max_marks}`).join(', ');
           doc.fontSize(8).fillColor('#475569').text(`Steps: ${sStr}`);
         }
+        if (Array.isArray(q.line_by_line_checks) && q.line_by_line_checks.length > 0) {
+          for (const ln of q.line_by_line_checks.slice(0, 8)) {
+            const sym = ln.status === 'correct' ? '[OK]' : ln.status === 'partial' ? '[PARTIAL]' : ln.status === 'incorrect' ? '[X]' : '[NOTE]';
+            doc.fontSize(7.5).fillColor('#334155')
+              .text(`  L${ln.line_no || ''} ${sym} ${String(ln.student_line || '').slice(0, 120)}${ln.comment ? ` — ${ln.comment}` : ''} (${ln.marks_awarded ?? 0}/${ln.max_marks ?? 0})`);
+          }
+        }
         doc.moveDown(0.4);
       }
 

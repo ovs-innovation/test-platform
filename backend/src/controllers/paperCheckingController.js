@@ -17,6 +17,8 @@ import {
   extractQuestionsFromPaperPdf,
   generateAiDraftKeyForQuestions,
   extractAndMapAnswerPages,
+  evaluateHandwrittenAnswersWithAiTeacher,
+  buildFallbackLineChecks,
 } from '../services/paperChecking/paperCheckingOcrService.js';
 import {
   gradeSingleEvaluation,
@@ -354,6 +356,9 @@ export const createPaperCheckingJob = asyncHandler(async (req, res) => {
   const identityStatus = normalizedStudentId ? 'manually_assigned' : 'unmatched';
   const keySource = hasOfficialKey ? 'official_upload' : 'none';
   const keyApproved = hasOfficialKey;
+  const checkingMode = hasOfficialKey
+    ? 'official_key'
+    : (req.body?.checking_mode === 'official_key' ? 'official_key' : 'ai_teacher');
 
   const jobRes = await query(
     `INSERT INTO paper_checking_jobs (
@@ -361,8 +366,8 @@ export const createPaperCheckingJob = asyncHandler(async (req, res) => {
        batch_id, student_id, identity_status, expected_page_count,
        status, quality_status, key_source, key_approved,
        question_paper_url, question_paper_filename, question_paper_storage_path,
-       answer_key_url, answer_key_filename, answer_key_storage_path, created_by
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+       answer_key_url, answer_key_filename, answer_key_storage_path, created_by, checking_mode
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
      RETURNING *`,
     [
       instId,
@@ -386,6 +391,7 @@ export const createPaperCheckingJob = asyncHandler(async (req, res) => {
       akFilename,
       akStoragePath,
       actorUserFkId,
+      checkingMode,
     ]
   );
 
@@ -1259,6 +1265,7 @@ export const uploadPaperCheckingAnswerKey = asyncHandler(async (req, res) => {
            answer_key_storage_path = $3,
            key_source = 'official_upload',
            key_approved = $4,
+           checking_mode = 'official_key',
            updated_at = NOW()
        WHERE id = $5`,
       [stored.public_url, file.originalname, stored.storage_path, parsedKey.count > 0, job.id]
@@ -1412,12 +1419,81 @@ export const extractAndGradePaperCheckingJob = asyncHandler(async (req, res) => 
   }
 
   const questionsRes = await query(`SELECT * FROM paper_checking_questions WHERE job_id = $1 ORDER BY question_order ASC, id ASC`, [job.id]);
+  let questionsList = questionsRes.rows || [];
+
+  let questionPaperBuffer = null;
+  if (job.question_paper_storage_path && fs.existsSync(job.question_paper_storage_path)) {
+    questionPaperBuffer = await fs.promises.readFile(job.question_paper_storage_path).catch(() => null);
+  }
+
+  // If no questions were extracted yet from the uploaded Question Paper PDF, extract them now
+  if (questionsList.length === 0 && questionPaperBuffer) {
+    const qpParsed = await extractQuestionsFromPaperPdf(questionPaperBuffer, {
+      examName: job.exam_name,
+      subject: job.subject,
+      useAi: true,
+    }).catch(() => ({ questions: [] }));
+
+    const extractedQs = qpParsed.questions || [];
+    for (let i = 0; i < extractedQs.length; i++) {
+      const q = extractedQs[i];
+      const insQ = await query(
+        `INSERT INTO paper_checking_questions (
+           job_id, question_number, question_order, question_type, question_text,
+           options, max_marks, negative_marks, correct_answer, tolerance,
+           allowed_units, unit_rule, allow_partial_marks, rubric_points,
+           step_breakdown, key_source, key_approved, subject, topic, solution_steps, concept_to_revise
+         ) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13,$14::jsonb,$15::jsonb,$16,$17,$18,$19,$20,$21)
+         RETURNING *`,
+        [
+          job.id,
+          String(q.question_number || i + 1),
+          q.question_order || i + 1,
+          q.question_type || 'short_answer',
+          q.question_text || '',
+          JSON.stringify(q.options || []),
+          Number.isFinite(Number(q.max_marks)) ? Number(q.max_marks) : 0,
+          Number.isFinite(Number(q.negative_marks)) ? Number(q.negative_marks) : 0,
+          q.correct_answer ?? null,
+          toSafeNumeric(q.tolerance, null),
+          JSON.stringify(q.allowed_units || []),
+          q.unit_rule ? JSON.stringify(q.unit_rule) : null,
+          Boolean(q.allow_partial_marks),
+          JSON.stringify(q.rubric_points || []),
+          q.step_breakdown ? JSON.stringify(q.step_breakdown) : null,
+          q.key_source || 'none',
+          Boolean(q.key_approved),
+          q.subject || job.subject || null,
+          q.topic || null,
+          q.solution_steps || null,
+          q.concept_to_revise || null,
+        ]
+      );
+      if (insQ.rows[0]) questionsList.push(insQ.rows[0]);
+    }
+  }
+
   const extracted = await extractAndMapAnswerPages({
     pages,
-    questions: questionsRes.rows,
+    questions: questionsList,
     examName: job.exam_name,
     subject: job.subject,
   });
+
+  // Run AI Teacher line-by-line & step-wise checking automatically when official key is not required/provided
+  const shouldRunAiTeacher =
+    job.checking_mode !== 'official_key' ||
+    questionsList.some((q) => !q.key_approved);
+
+  const aiTeacherResult = shouldRunAiTeacher && (extracted.regions.length > 0 || questionsList.length > 0)
+    ? await evaluateHandwrittenAnswersWithAiTeacher({
+        job,
+        pages,
+        questions: questionsList,
+        regions: extracted.regions,
+        questionPaperBuffer,
+      })
+    : { evaluationsBySeq: new Map(), evaluationsByQuestionNum: new Map(), usedAi: false };
 
   // Persist page OCR results & detect roll number
   let detectedRoll = null;
@@ -1465,42 +1541,152 @@ export const extractAndGradePaperCheckingJob = asyncHandler(async (req, res) => 
     }
   }
 
-  const qByNum = new Map(questionsRes.rows.map((q) => [String(q.question_number), q]));
+  const qByNum = new Map(questionsList.map((q) => [String(q.question_number), q]));
 
   // Replace previous automated extractions cleanly on full extraction pass
   await withTransaction(async (client) => {
     await client.query(`DELETE FROM paper_checking_evaluations WHERE job_id = $1`, [job.id]);
 
-    for (const r of extracted.regions) {
-      const matchedQ = r.question_number ? qByNum.get(String(r.question_number)) || null : null;
-      await client.query(
-        `INSERT INTO paper_checking_evaluations (
-           job_id, page_id, question_id, question_number, sequence_index, bounding_box,
-           extracted_answer_text, normalized_answer, detected_unit, ocr_confidence, ocr_status,
-           mapping_status, grading_status, max_marks, has_diagram, is_crossed_out,
-           is_illegible, unclear_digits_or_units, out_of_order
-         ) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,'pending',$13,$14,$15,$16,$17,$18)`,
-        [
-          job.id,
-          r.page_id,
-          matchedQ ? matchedQ.id : null,
-          r.question_number,
-          r.sequence_index,
-          r.bounding_box ? JSON.stringify(r.bounding_box) : null,
-          r.extracted_answer_text,
-          r.normalized_answer,
-          r.detected_unit,
-          r.ocr_confidence,
-          r.ocr_status,
-          r.mapping_status,
-          matchedQ ? Number(matchedQ.max_marks) : null,
-          Boolean(r.has_diagram),
-          Boolean(r.is_crossed_out),
-          Boolean(r.is_illegible),
-          Boolean(r.unclear_digits_or_units),
-          Boolean(r.out_of_order),
-        ]
-      );
+    // When AI Teacher returned clean per-question evaluations aligned to extracted paper questions,
+    // persist 1-to-1 per-question cards in paper order so every question is properly visible.
+    if (questionsList.length > 0 && aiTeacherResult.evaluationsByQuestionNum?.size > 0) {
+      let seq = 1;
+      for (const q of questionsList) {
+        const qKey = String(q.question_number);
+        const aiEval = aiTeacherResult.evaluationsByQuestionNum.get(qKey) || null;
+        const matchedOcr = extracted.regions.find((r) => String(r.question_number) === qKey) || null;
+        const studentWritten = aiEval?.student_written_answer ?? matchedOcr?.extracted_answer_text ?? '';
+        const isOfficialApproved = Boolean(q.key_approved && q.key_source === 'official_upload');
+
+        if (
+          aiEval &&
+          !q.correct_answer &&
+          aiEval.proposed_correct_answer &&
+          q.key_source !== 'official_upload'
+        ) {
+          await client.query(
+            `UPDATE paper_checking_questions
+             SET correct_answer = $1,
+                 key_source = CASE WHEN key_source = 'none' THEN 'ai_teacher' ELSE key_source END,
+                 updated_at = NOW()
+             WHERE id = $2`,
+            [aiEval.proposed_correct_answer, q.id]
+          );
+        }
+
+        const useAiGrade = Boolean(aiEval && !isOfficialApproved && !matchedOcr?.is_illegible);
+        await client.query(
+          `INSERT INTO paper_checking_evaluations (
+             job_id, page_id, question_id, question_number, sequence_index, bounding_box,
+             extracted_answer_text, normalized_answer, detected_unit, ocr_confidence, ocr_status,
+             mapping_status, grading_status, outcome, awarded_marks, max_marks,
+             step_evaluation, line_by_line_checks, ai_teacher_summary,
+             where_went_wrong, correct_method_steps, concept_to_revise, avoid_next_time,
+             has_diagram, is_crossed_out, is_illegible, unclear_digits_or_units, out_of_order
+           ) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)`,
+          [
+            job.id,
+            aiEval?.page_id || matchedOcr?.page_id || pages[0]?.id || null,
+            q.id,
+            qKey,
+            seq++,
+            matchedOcr?.bounding_box ? JSON.stringify(matchedOcr.bounding_box) : null,
+            studentWritten,
+            matchedOcr?.normalized_answer ?? null,
+            matchedOcr?.detected_unit ?? null,
+            matchedOcr?.ocr_confidence ?? (aiEval ? 0.92 : 0.85),
+            matchedOcr?.ocr_status ?? 'high',
+            'matched',
+            useAiGrade ? 'ai_graded' : 'pending',
+            useAiGrade ? aiEval.outcome : 'pending',
+            useAiGrade ? aiEval.awarded_marks : null,
+            Number(q.max_marks ?? 0),
+            null,
+            '[]',
+            aiEval?.ai_teacher_summary || null,
+            aiEval?.where_went_wrong || null,
+            aiEval?.correct_method_steps || null,
+            aiEval?.concept_to_revise || null,
+            aiEval?.avoid_next_time || null,
+            Boolean(matchedOcr?.has_diagram),
+            Boolean(matchedOcr?.is_crossed_out),
+            Boolean(matchedOcr?.is_illegible),
+            Boolean(matchedOcr?.unclear_digits_or_units),
+            Boolean(matchedOcr?.out_of_order),
+          ]
+        );
+      }
+    } else {
+      for (const r of extracted.regions) {
+        const aiEval = aiTeacherResult.evaluationsBySeq.get(Number(r.sequence_index)) || null;
+        const effectiveQNum = r.question_number || aiEval?.question_number || null;
+        const matchedQ = effectiveQNum ? qByNum.get(String(effectiveQNum)) || null : null;
+        const effectiveMappingStatus = (r.mapping_status === 'unmapped' && matchedQ) ? 'matched' : r.mapping_status;
+        const canApplyAiGrade = Boolean(
+          aiEval &&
+          !(matchedQ && matchedQ.key_approved && matchedQ.key_source === 'official_upload') &&
+          !r.is_illegible &&
+          (effectiveMappingStatus !== 'unmapped' || Boolean(matchedQ))
+        );
+
+        if (
+          canApplyAiGrade &&
+          matchedQ &&
+          !matchedQ.correct_answer &&
+          aiEval.proposed_correct_answer &&
+          matchedQ.key_source !== 'official_upload'
+        ) {
+          await client.query(
+            `UPDATE paper_checking_questions
+             SET correct_answer = $1,
+                 key_source = CASE WHEN key_source = 'none' THEN 'ai_teacher' ELSE key_source END,
+                 updated_at = NOW()
+             WHERE id = $2`,
+            [aiEval.proposed_correct_answer, matchedQ.id]
+          );
+        }
+
+        await client.query(
+          `INSERT INTO paper_checking_evaluations (
+             job_id, page_id, question_id, question_number, sequence_index, bounding_box,
+             extracted_answer_text, normalized_answer, detected_unit, ocr_confidence, ocr_status,
+             mapping_status, grading_status, outcome, awarded_marks, max_marks,
+             step_evaluation, line_by_line_checks, ai_teacher_summary,
+             where_went_wrong, correct_method_steps, concept_to_revise, avoid_next_time,
+             has_diagram, is_crossed_out, is_illegible, unclear_digits_or_units, out_of_order
+           ) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)`,
+          [
+            job.id,
+            r.page_id,
+            matchedQ ? matchedQ.id : null,
+            effectiveQNum,
+            r.sequence_index,
+            r.bounding_box ? JSON.stringify(r.bounding_box) : null,
+            aiEval?.student_written_answer || r.extracted_answer_text,
+            r.normalized_answer,
+            r.detected_unit,
+            r.ocr_confidence,
+            r.ocr_status,
+            effectiveMappingStatus,
+            canApplyAiGrade ? 'ai_graded' : 'pending',
+            canApplyAiGrade ? aiEval.outcome : 'pending',
+            canApplyAiGrade ? aiEval.awarded_marks : null,
+            matchedQ ? Number(matchedQ.max_marks) : (aiEval?.max_marks ?? null),
+            null,
+            '[]',
+            aiEval?.ai_teacher_summary || null,
+            aiEval?.where_went_wrong || null,
+            aiEval?.correct_method_steps || null,
+            aiEval?.concept_to_revise || null,
+            aiEval?.avoid_next_time || null,
+            Boolean(r.has_diagram),
+            Boolean(r.is_crossed_out),
+            Boolean(r.is_illegible),
+            Boolean(r.unclear_digits_or_units),
+            Boolean(r.out_of_order),
+          ]
+        );
+      }
     }
 
     await client.query(
@@ -1552,6 +1738,7 @@ export const updatePaperCheckingEvaluation = asyncHandler(async (req, res) => {
 
   let nextQId = existing.question_id;
   let nextQNum = existing.question_number;
+  let resolvedQuestion = null;
   if (body.question_id !== undefined || body.question_number !== undefined) {
     const qLookup = body.question_id
       ? await query(`SELECT * FROM paper_checking_questions WHERE id = $1 AND job_id = $2`, [Number(body.question_id), job.id])
@@ -1559,46 +1746,78 @@ export const updatePaperCheckingEvaluation = asyncHandler(async (req, res) => {
         ? await query(`SELECT * FROM paper_checking_questions WHERE question_number = $1 AND job_id = $2`, [String(body.question_number), job.id])
         : { rows: [] };
     if (qLookup.rows[0]) {
-      nextQId = qLookup.rows[0].id;
-      nextQNum = qLookup.rows[0].question_number;
+      resolvedQuestion = qLookup.rows[0];
+      nextQId = resolvedQuestion.id;
+      nextQNum = resolvedQuestion.question_number;
     } else if (body.question_number !== undefined) {
       nextQId = null;
       nextQNum = body.question_number ? String(body.question_number) : null;
     }
+  } else if (nextQId) {
+    const qLookup = await query(`SELECT * FROM paper_checking_questions WHERE id = $1 AND job_id = $2`, [nextQId, job.id]);
+    resolvedQuestion = qLookup.rows[0] || null;
   }
+
+  const nextMaxMarks = resolvedQuestion
+    ? Number(resolvedQuestion.max_marks ?? existing.max_marks ?? 4)
+    : Number(existing.max_marks ?? 4);
+  const minAllowedMarks = resolvedQuestion?.negative_marks
+    ? -Math.abs(Number(resolvedQuestion.negative_marks))
+    : 0;
 
   const nextExtractedText = body.extracted_answer_text !== undefined ? String(body.extracted_answer_text) : existing.extracted_answer_text;
   const nextNormalized = body.normalized_answer !== undefined ? body.normalized_answer : existing.normalized_answer;
   const nextMappingStatus = body.mapping_status || (nextQId ? 'manually_verified' : existing.mapping_status);
-  const hasManualMarks = body.awarded_marks !== undefined && body.awarded_marks !== null && body.awarded_marks !== '';
+  const acceptAiMarks = Boolean(body.accept_ai_marks);
+  const hasManualMarks =
+    acceptAiMarks ||
+    (body.awarded_marks !== undefined && body.awarded_marks !== null && body.awarded_marks !== '');
+  const rawAwardedMarks = acceptAiMarks
+    ? (body.awarded_marks !== undefined && body.awarded_marks !== null && body.awarded_marks !== ''
+        ? Number(body.awarded_marks)
+        : Number(existing.awarded_marks ?? 0))
+    : (hasManualMarks ? Number(body.awarded_marks) : existing.awarded_marks);
+  const resolvedAwardedMarks =
+    rawAwardedMarks !== null && rawAwardedMarks !== undefined && Number.isFinite(Number(rawAwardedMarks))
+      ? Number(Math.max(minAllowedMarks, Math.min(nextMaxMarks, Number(rawAwardedMarks))).toFixed(2))
+      : rawAwardedMarks;
+  const nextLineChecks = Array.isArray(body.line_by_line_checks)
+    ? body.line_by_line_checks
+    : (Array.isArray(existing.line_by_line_checks) ? existing.line_by_line_checks : []);
+  const nextAiSummary = body.ai_teacher_summary !== undefined
+    ? body.ai_teacher_summary
+    : existing.ai_teacher_summary;
 
   const updatedRow = {
     ...existing,
     question_id: nextQId,
     question_number: nextQNum,
+    max_marks: nextMaxMarks,
     extracted_answer_text: nextExtractedText,
     normalized_answer: nextNormalized,
     detected_unit: body.detected_unit !== undefined ? body.detected_unit : existing.detected_unit,
     ocr_confidence: body.ocr_confidence !== undefined ? Number(body.ocr_confidence) : existing.ocr_confidence,
-    ocr_status: body.ocr_status || (body.clear_review_flags ? 'high' : existing.ocr_status),
+    ocr_status: body.ocr_status || ((body.clear_review_flags || acceptAiMarks) ? 'high' : existing.ocr_status),
     mapping_status: nextMappingStatus,
-    has_diagram: body.has_diagram !== undefined ? Boolean(body.has_diagram) : (body.clear_review_flags ? false : existing.has_diagram),
-    is_crossed_out: body.is_crossed_out !== undefined ? Boolean(body.is_crossed_out) : (body.clear_review_flags ? false : existing.is_crossed_out),
-    is_illegible: body.is_illegible !== undefined ? Boolean(body.is_illegible) : (body.clear_review_flags ? false : existing.is_illegible),
-    unclear_digits_or_units: body.unclear_digits_or_units !== undefined ? Boolean(body.unclear_digits_or_units) : (body.clear_review_flags ? false : existing.unclear_digits_or_units),
+    has_diagram: body.has_diagram !== undefined ? Boolean(body.has_diagram) : ((body.clear_review_flags || acceptAiMarks) ? false : existing.has_diagram),
+    is_crossed_out: body.is_crossed_out !== undefined ? Boolean(body.is_crossed_out) : ((body.clear_review_flags || acceptAiMarks) ? false : existing.is_crossed_out),
+    is_illegible: body.is_illegible !== undefined ? Boolean(body.is_illegible) : ((body.clear_review_flags || acceptAiMarks) ? false : existing.is_illegible),
+    unclear_digits_or_units: body.unclear_digits_or_units !== undefined ? Boolean(body.unclear_digits_or_units) : ((body.clear_review_flags || acceptAiMarks) ? false : existing.unclear_digits_or_units),
     rubric_evaluation: body.rubric_evaluation !== undefined ? body.rubric_evaluation : existing.rubric_evaluation,
     step_evaluation: body.step_evaluation !== undefined ? body.step_evaluation : existing.step_evaluation,
+    line_by_line_checks: nextLineChecks,
+    ai_teacher_summary: nextAiSummary,
     grading_status: hasManualMarks ? 'admin_overridden' : (body.regrade ? 'pending' : existing.grading_status),
-    awarded_marks: hasManualMarks ? Number(body.awarded_marks) : existing.awarded_marks,
-    outcome: body.outcome || (hasManualMarks ? (Number(body.awarded_marks) > 0 ? 'correct' : 'wrong') : existing.outcome),
+    awarded_marks: resolvedAwardedMarks,
+    outcome: body.outcome || (hasManualMarks ? (Number(resolvedAwardedMarks) >= nextMaxMarks && nextMaxMarks > 0 ? 'correct' : Number(resolvedAwardedMarks) > 0 ? 'partial' : 'wrong') : existing.outcome),
     admin_notes: body.admin_notes !== undefined ? String(body.admin_notes) : existing.admin_notes,
   };
 
   let finalResult = updatedRow;
   if (!hasManualMarks) {
-    const qLookup = nextQId
+    const qLookup = resolvedQuestion || (nextQId
       ? (await query(`SELECT * FROM paper_checking_questions WHERE id = $1`, [nextQId])).rows[0] || null
-      : null;
+      : null);
     const graded = gradeSingleEvaluation(updatedRow, qLookup);
     finalResult = { ...updatedRow, ...graded };
   }
@@ -1630,6 +1849,8 @@ export const updatePaperCheckingEvaluation = asyncHandler(async (req, res) => {
          avoid_next_time = $23,
          reviewed_by = $24,
          reviewed_at = NOW(),
+         line_by_line_checks = $27::jsonb,
+         ai_teacher_summary = $28,
          updated_at = NOW()
      WHERE id = $25 AND job_id = $26`,
     [
@@ -1659,6 +1880,8 @@ export const updatePaperCheckingEvaluation = asyncHandler(async (req, res) => {
       resolveActorUserFkId(req),
       evalId,
       job.id,
+      JSON.stringify(finalResult.line_by_line_checks || []),
+      finalResult.ai_teacher_summary || null,
     ]
   );
 
@@ -1707,6 +1930,48 @@ export const regradePaperCheckingJob = asyncHandler(async (req, res) => {
   await runDeterministicGradingPass(job.id);
   const payload = await loadFullJobPayload(job.id, instId);
   res.json({ success: true, ...payload });
+});
+
+/**
+ * POST /api/institution/:id/paper-checking/jobs/:jobId/confirm-ai-marks
+ * Teacher accepts & signs off on all AI-checked question marks after reviewing.
+ */
+export const confirmPaperCheckingAiMarks = asyncHandler(async (req, res) => {
+  await ensurePaperCheckingSchema();
+  const instId = req.institution_id;
+  const job = await resolveJobForInstitution(req.params.jobId, instId);
+
+  const actorFk = resolveActorUserFkId(req);
+  const upd = await query(
+    `UPDATE paper_checking_evaluations
+     SET grading_status = 'admin_overridden',
+         reviewed_by = COALESCE($1, reviewed_by),
+         reviewed_at = NOW(),
+         review_reasons = '[]'::jsonb,
+         updated_at = NOW()
+     WHERE job_id = $2
+       AND grading_status = 'ai_graded'
+       AND awarded_marks IS NOT NULL`,
+    [actorFk, job.id]
+  );
+
+  await recomputeJobSummary(job.id);
+  await recordAuditLog({
+    jobId: job.id,
+    instId,
+    req,
+    action: 'ai_marks_confirmed',
+    entityType: 'job',
+    entityId: job.id,
+    newValues: { confirmed_count: upd.rowCount || 0 },
+  });
+
+  const payload = await loadFullJobPayload(job.id, instId);
+  res.json({
+    success: true,
+    confirmed_count: upd.rowCount || 0,
+    ...payload,
+  });
 });
 
 /**

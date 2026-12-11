@@ -112,6 +112,7 @@ describe('Institution Paper Checking UI Integration', () => {
     );
     expect(revHtml).toContain('Add Missed Answer Region');
     expect(revHtml).toContain('Where Answer Went Wrong');
+    expect(revHtml).toContain('Extracted Handwritten Text (Admin Editable)');
     expect(revHtml).toContain('Correct Method / Steps');
     expect(revHtml).toContain('What to Avoid Next Time');
   });
@@ -221,5 +222,72 @@ describe('Institution Paper Checking UI Integration', () => {
 
     expect(html).toContain('Maximum marks are missing for 2 question(s).');
     expect(html).toContain('before creating the report.');
+  });
+
+  it('renders Question -> Student Written Answer -> AI Explanation & Lack Note -> Teacher Edit Marks cleanly without Line-by-Line section', () => {
+    const scanHtml = renderToStaticMarkup(
+      <PaperCheckingScanPanel
+        job={{ id: 9, subject: 'Physics', checking_mode: 'ai_teacher', key_source: 'none', key_approved: false }}
+        pages={[{ id: 1, page_order: 1, quality_status: 'passed', image_url: '/scan1.png' }]}
+        questions={[{ id: 1, question_number: '1', question_type: 'multi_step', max_marks: 4 }]}
+        students={[]}
+        isDarkMode={true}
+      />
+    );
+    expect(scanHtml).toContain('Mode: AI Teacher Checking (No Key Required)');
+    expect(scanHtml).toContain('Extract &amp; Check with AI');
+
+    const reviewHtml = renderToStaticMarkup(
+      <PaperCheckingReviewWorkspace
+        job={{
+          id: 9,
+          report_status: 'not_generated',
+          checking_mode: 'ai_teacher',
+          summary_metrics: { ai_graded_count: 1, awarded_marks: 3, max_marks: 4, percentage: 75, review_complete: true },
+        }}
+        pages={[{ id: 1, page_order: 1, image_url: '/scan1.png' }]}
+        questions={[
+          {
+            id: 1,
+            question_number: '1',
+            question_type: 'multi_step',
+            question_text: 'Derive force F = ma for m = 5 kg and a = 4 m/s^2.',
+            max_marks: 4,
+            key_source: 'ai_teacher',
+            correct_answer: '20 N',
+          },
+        ]}
+        evaluations={[
+          {
+            id: 50,
+            page_id: 1,
+            question_id: 1,
+            question_number: '1',
+            extracted_answer_text: 'F = ma = 5 * 4 = 20',
+            ocr_status: 'high',
+            mapping_status: 'matched',
+            grading_status: 'ai_graded',
+            outcome: 'partial',
+            awarded_marks: 3,
+            max_marks: 4,
+            ai_teacher_summary: 'Formula and numerical multiplication are right; SI unit N was omitted.',
+            where_went_wrong: 'Student missed writing final SI unit Newton (N).',
+          },
+        ]}
+        onConfirmAiMarks={() => {}}
+        isDarkMode={true}
+      />
+    );
+
+    expect(reviewHtml).toContain('Grading: ai_graded (partial)');
+    expect(reviewHtml).toContain('Derive force F = ma');
+    expect(reviewHtml).toContain('F = ma = 5 * 4 = 20');
+    expect(reviewHtml).toContain('AI Verification &amp; Explanation');
+    expect(reviewHtml).toContain('Where Answer Went Wrong');
+    expect(reviewHtml).toContain('Student missed writing final SI unit Newton (N).');
+    expect(reviewHtml).toContain('Awarded Marks');
+    expect(reviewHtml).toContain('Accept AI Marks (3)');
+    expect(reviewHtml).toContain('Save Review / Override');
+    expect(reviewHtml).not.toContain('Line-by-Line Answer Checking');
   });
 });

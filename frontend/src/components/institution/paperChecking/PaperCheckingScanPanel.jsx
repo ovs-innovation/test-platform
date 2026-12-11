@@ -445,7 +445,13 @@ export default function PaperCheckingScanPanel({
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold disabled:opacity-40 cursor-pointer"
             >
               {busyAction === 'extract_grade' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{busyAction === 'extract_grade' ? 'Running OCR & Grading...' : 'Extract & Auto-Grade'}</span>
+              <span>
+                {busyAction === 'extract_grade'
+                  ? 'Checking Answers with AI...'
+                  : job?.checking_mode !== 'official_key' && !job?.key_approved
+                    ? 'Extract & Check with AI'
+                    : 'Extract & Auto-Grade'}
+              </span>
             </button>
           </div>
         </div>
@@ -460,7 +466,9 @@ export default function PaperCheckingScanPanel({
               <span>Answer Key & Marking Scheme ({questions.length} questions)</span>
             </h4>
             <p className={`text-[11px] ${mutedCls}`}>
-              AI-drafted keys require explicit Institution Admin verification & approval before grading.
+              {job?.key_approved
+                ? 'Official approved key active for deterministic grading.'
+                : 'No official key needed: AI reads every question, verifies what the student wrote, explains mistakes, and awards editable marks.'}
             </p>
           </div>
 
@@ -468,9 +476,11 @@ export default function PaperCheckingScanPanel({
             <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
               job?.key_approved
                 ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
-                : 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                : 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30'
             }`}>
-              Key Status: {job?.key_source || 'none'} {job?.key_approved ? '(Approved)' : '(Approval Required)'}
+              {job?.key_approved
+                ? `Key Status: ${job?.key_source || 'official'} (Approved)`
+                : 'Mode: AI Teacher Checking (No Key Required)'}
             </span>
             <label className={outlineBtnCls}>
               <Upload className="w-3.5 h-3.5 text-emerald-500" />

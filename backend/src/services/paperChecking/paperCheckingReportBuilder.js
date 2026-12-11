@@ -289,6 +289,8 @@ export function buildStudentPaperCheckingReport({
       expected_answer: q.correct_answer || null,
       rubric_points: rubricEval,
       step_evaluation: ev?.step_evaluation || null,
+      line_by_line_checks: Array.isArray(ev?.line_by_line_checks) ? ev.line_by_line_checks : [],
+      ai_teacher_summary: ev?.ai_teacher_summary || null,
       mapping_status: ev?.mapping_status || (blank ? 'unanswered' : 'unmapped'),
       ocr_confidence: ev?.ocr_confidence ?? null,
       grading_status: ev?.grading_status || (blank ? 'auto_graded' : 'pending'),

@@ -362,6 +362,30 @@ export function gradeSingleEvaluation(region, question = null, options = {}) {
     };
   }
 
+  // Preserve AI Teacher line-by-line & step-wise checking marks when generated without an official key
+  if (
+    !options.forceStrict &&
+    region.grading_status === 'ai_graded' &&
+    region.awarded_marks !== null &&
+    region.awarded_marks !== undefined &&
+    !(question && question.key_source === 'official_upload' && question.key_approved)
+  ) {
+    const maxM = Number(question?.max_marks ?? region.max_marks ?? 0);
+    const awM = Number(region.awarded_marks);
+    return {
+      ocr_confidence: region.ocr_confidence ?? null,
+      ocr_status: region.ocr_status || 'high',
+      mapping_status: region.mapping_status || (question ? 'matched' : 'unmapped'),
+      grading_status: 'ai_graded',
+      outcome: region.outcome || (maxM > 0 && awM >= maxM ? 'correct' : awM > 0 ? 'partial' : 'wrong'),
+      awarded_marks: awM,
+      max_marks: maxM,
+      review_reasons: Array.isArray(region.review_reasons) ? region.review_reasons : [],
+      rubric_evaluation: region.rubric_evaluation || [],
+      step_evaluation: region.step_evaluation || null,
+    };
+  }
+
   const reviewReasons = [];
   const ocrConfidence = region.ocr_confidence !== null && region.ocr_confidence !== undefined
     ? Number(region.ocr_confidence)
@@ -598,6 +622,7 @@ export function summarizeJobGrading(questions = [], evaluations = []) {
 
   let awardedTotalMarks = 0;
   let autoGradedCount = 0;
+  let aiGradedCount = 0;
   let adminOverriddenCount = 0;
   let needsReviewCount = 0;
   let pendingCount = 0;
@@ -608,6 +633,7 @@ export function summarizeJobGrading(questions = [], evaluations = []) {
 
   for (const ev of evaluations) {
     if (ev.grading_status === 'auto_graded') autoGradedCount++;
+    else if (ev.grading_status === 'ai_graded') aiGradedCount++;
     else if (ev.grading_status === 'admin_overridden') adminOverriddenCount++;
     else if (ev.grading_status === 'needs_review') needsReviewCount++;
     else pendingCount++;
@@ -635,6 +661,7 @@ export function summarizeJobGrading(questions = [], evaluations = []) {
     total_questions: totalQuestions,
     total_regions: evaluations.length,
     auto_graded_count: autoGradedCount,
+    ai_graded_count: aiGradedCount,
     admin_overridden_count: adminOverriddenCount,
     needs_review_count: needsReviewCount,
     pending_count: pendingCount,
@@ -645,12 +672,12 @@ export function summarizeJobGrading(questions = [], evaluations = []) {
     unanswered_questions: unansweredQuestions,
     awarded_marks: Number(awardedTotalMarks.toFixed(2)),
     max_marks: Number(maxTotalMarks.toFixed(2)),
+    unconfigured_marks_count: unconfiguredMarksCount,
     percentage,
     score_percentage: percentage,
     attempt_rate: attemptRate,
     accuracy_percentage: accuracyPercentage,
     time_management_inferred: false,
-    unconfigured_marks_count: unconfiguredMarksCount,
     review_complete: evaluations.length > 0 && needsReviewCount === 0 && pendingCount === 0 && unconfiguredMarksCount === 0,
   };
 }
