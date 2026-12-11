@@ -276,3 +276,52 @@ export async function parseInstitutionPdf(pdfBuffer) {
     total: questions.length,
   };
 }
+
+export function inferQuestionMarksByNumber(rawText = '') {
+  const text = String(rawText || '');
+  const questionHeaders = [...text.matchAll(/(?:^|\n)\s*(?:Q(?:uestion)?\s*)?(\d{1,3})[\.\:\)]\s+\S/gim)];
+  const marksByQuestion = new Map();
+  let sectionMarks = null;
+  let previousEnd = 0;
+
+  const sectionMarkPatterns = [
+    /\b(?:each|every|all)\s+(?:of\s+the\s+)?(?:following\s+)?questions?\b[^\n.]{0,80}?\b(?:carry|carries|are\s+worth|is\s+worth|are|is)\s+(\d+(?:\.\d+)?)\s*(?:marks?|points?)\b/gi,
+    /\bquestions\b[^\n.]{0,80}?\b(?:carry|carries|are\s+worth|is\s+worth|are|is)\s+(\d+(?:\.\d+)?)\s*(?:marks?|points?)\s*(?:each)?\b/gi,
+    /\b(\d+(?:\.\d+)?)\s*(?:marks?|points?)\s*(?:each|per\s+question)\b/gi,
+  ];
+
+  for (let i = 0; i < questionHeaders.length; i++) {
+    const header = questionHeaders[i];
+    const questionNumber = String(header[1]);
+    const start = header.index + header[0].length - header[0].trimStart().length;
+    const end = i + 1 < questionHeaders.length ? questionHeaders[i + 1].index : text.length;
+    const precedingText = text.slice(previousEnd, start);
+    for (const pattern of sectionMarkPatterns) {
+      for (const match of precedingText.matchAll(pattern)) {
+        const marks = Number(match[1]);
+        if (Number.isFinite(marks) && marks > 0) sectionMarks = marks;
+      }
+    }
+
+    const questionText = text.slice(start, end);
+    const explicitMarks = [];
+    for (const line of questionText.split(/\r?\n/)) {
+      if (/^\s*(?:section|part)\b/i.test(line) || /\b(?:each|every|all)\s+questions?\b/i.test(line)) continue;
+      for (const match of line.matchAll(/(?:\(|\[)\s*(\d+(?:\.\d+)?)\s*(?:marks?|points?)\s*(?:\)|\])/gi)) {
+        const marks = Number(match[1]);
+        if (Number.isFinite(marks) && marks > 0) explicitMarks.push(marks);
+      }
+    }
+
+    marksByQuestion.set(questionNumber, explicitMarks.at(-1) ?? sectionMarks ?? 0);
+    for (const pattern of sectionMarkPatterns) {
+      for (const match of questionText.matchAll(pattern)) {
+        const marks = Number(match[1]);
+        if (Number.isFinite(marks) && marks > 0) sectionMarks = marks;
+      }
+    }
+    previousEnd = end;
+  }
+
+  return marksByQuestion;
+}

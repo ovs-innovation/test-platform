@@ -49,7 +49,7 @@ async function extractPdfTextRobust(buffer) {
 }
 import { AI_CONFIG, getGeminiApiKey } from '../ai/aiConfig.js';
 import { cleanAndExtractJson } from '../ai/aiResponseValidator.js';
-import { parseInstitutionPdf } from '../../utils/institutionPdfParser.js';
+import { inferQuestionMarksByNumber, parseInstitutionPdf } from '../../utils/institutionPdfParser.js';
 
 function getGeminiClient() {
   const apiKey = getGeminiApiKey();
@@ -278,6 +278,7 @@ export async function extractQuestionsFromPaperPdf(pdfBuffer, options = {}) {
   const { examName = '', subject = '', officialKeyEntries = {}, useAi = true } = options;
 
   const rawText = await extractPdfTextRobust(pdfBuffer);
+  const marksByQuestion = inferQuestionMarksByNumber(rawText);
 
   // First try zero-AI parser for structured MCQ extraction
   const zeroAi = await parseInstitutionPdf(pdfBuffer).catch(() => ({ questions: [], answerKey: {}, rawText }));
@@ -299,6 +300,7 @@ export async function extractQuestionsFromPaperPdf(pdfBuffer, options = {}) {
     try {
       const baseInstruction = `Extract every question cleanly from this exam question paper (${examName} - ${subject}).
 DO NOT invent questions, marks, or answers that are not explicitly written in the paper.
+Read section instructions as well as marks printed beside individual questions. If a section says each question carries a specific number of marks, apply that number to every question in that section. Return null only when neither the question nor its section specifies marks.
 Return STRICT JSON array of objects with fields:
 [
   {
@@ -334,7 +336,7 @@ Return STRICT JSON array of objects with fields:
             : (Array.isArray(q.options) && q.options.length >= 2 ? 'mcq' : 'short_answer'),
           question_text: String(q.question_text || '').trim(),
           options: Array.isArray(q.options) ? q.options : [],
-          max_marks: toFiniteNum(q.max_marks) ?? 4,
+          max_marks: marksByQuestion.get(normalizeQuestionNumber(q.question_number) || String(idx + 1)) || toFiniteNum(q.max_marks) || 0,
           negative_marks: toFiniteNum(q.negative_marks) ?? 0,
         }));
       }
@@ -351,19 +353,20 @@ Return STRICT JSON array of objects with fields:
       question_type: Array.isArray(q.options) && q.options.length >= 2 ? 'mcq' : 'short_answer',
       question_text: q.question_text || '',
       options: q.options || [],
-      max_marks: Number(q.marks || 4),
+      max_marks: marksByQuestion.get(String(q.question_number || idx + 1)) ?? 0,
       negative_marks: Number(q.negative_marks || 0),
     }));
   }
 
   if (extractedQuestions.length === 0 && rawText.trim().length > 0) {
-    extractedQuestions = parseFallbackQuestionsFromText(rawText);
+    extractedQuestions = parseFallbackQuestionsFromText(rawText, marksByQuestion);
   }
 
   // Merge official uploaded key entries (preferred) or embedded PDF key
   const merged = extractedQuestions.map((q) => {
     const keyOverride = officialKeyEntries[q.question_number] || embeddedKeyEntries[q.question_number] || null;
     const isOfficial = Boolean(officialKeyEntries[q.question_number]);
+    const detectedMarks = marksByQuestion.get(String(q.question_number)) || 0;
     const hasKey = Boolean(
       keyOverride &&
       (keyOverride.correct_answer !== null && keyOverride.correct_answer !== undefined ||
@@ -374,7 +377,7 @@ Return STRICT JSON array of objects with fields:
     return {
       ...q,
       question_type: keyOverride?.question_type || q.question_type,
-      max_marks: keyOverride?.max_marks ?? q.max_marks ?? 4,
+      max_marks: keyOverride?.max_marks ?? (detectedMarks || q.max_marks || 0),
       negative_marks: keyOverride?.negative_marks ?? q.negative_marks ?? 0,
       correct_answer: keyOverride?.correct_answer ?? null,
       tolerance: keyOverride?.tolerance ?? null,
@@ -398,7 +401,7 @@ Return STRICT JSON array of objects with fields:
         question_type: entry.question_type || 'short_answer',
         question_text: `Question ${qNum}`,
         options: [],
-        max_marks: entry.max_marks ?? 4,
+        max_marks: entry.max_marks ?? 0,
         negative_marks: entry.negative_marks ?? 0,
         correct_answer: entry.correct_answer ?? null,
         tolerance: entry.tolerance ?? null,
@@ -416,7 +419,7 @@ Return STRICT JSON array of objects with fields:
   return { questions: merged, rawText };
 }
 
-function parseFallbackQuestionsFromText(rawText) {
+function parseFallbackQuestionsFromText(rawText, marksByQuestion = new Map()) {
   const blocks = [];
   const lines = rawText.split(/\r?\n/);
   let current = null;
@@ -447,7 +450,7 @@ function parseFallbackQuestionsFromText(rawText) {
   return blocks.map((b) => ({
     ...b,
     question_type: b.options.length >= 2 ? 'mcq' : 'short_answer',
-    max_marks: 4,
+    max_marks: marksByQuestion.get(String(b.question_number)) ?? 0,
     negative_marks: 0,
   }));
 }

@@ -208,20 +208,28 @@ describe('Paper Checking Strict Grading Engine', () => {
   });
 
   it('computes review_complete accurately so draft report cannot be finalized with unresolved reviews', () => {
-    const qs = [{ id: 1, max_marks: 4 }, { id: 2, max_marks: 4 }];
+    const qs = [{ id: 1, max_marks: 1 }, { id: 2, max_marks: 2 }, { id: 3, max_marks: 3 }];
     const incomplete = summarizeJobGrading(qs, [
       { question_id: 1, grading_status: 'auto_graded', awarded_marks: 4 },
       { question_id: 2, grading_status: 'needs_review', awarded_marks: null },
     ]);
     expect(incomplete.review_complete).toBe(false);
     expect(incomplete.needs_review_count).toBe(1);
+    expect(incomplete.max_marks).toBe(6);
 
     const complete = summarizeJobGrading(qs, [
-      { question_id: 1, grading_status: 'auto_graded', awarded_marks: 4 },
-      { question_id: 2, grading_status: 'admin_overridden', awarded_marks: 3 },
+      { question_id: 1, grading_status: 'auto_graded', awarded_marks: 1 },
+      { question_id: 2, grading_status: 'admin_overridden', awarded_marks: 2 },
+      { question_id: 3, grading_status: 'admin_overridden', awarded_marks: 3 },
     ]);
     expect(complete.review_complete).toBe(true);
-    expect(complete.awarded_marks).toBe(7);
-    expect(complete.percentage).toBe(87.5);
+    expect(complete.awarded_marks).toBe(6);
+    expect(complete.percentage).toBe(100);
+
+    const missingMarks = summarizeJobGrading([{ id: 4, max_marks: 0 }], [
+      { question_id: 4, grading_status: 'admin_overridden', awarded_marks: 0 },
+    ]);
+    expect(missingMarks.unconfigured_marks_count).toBe(1);
+    expect(missingMarks.review_complete).toBe(false);
   });
 });

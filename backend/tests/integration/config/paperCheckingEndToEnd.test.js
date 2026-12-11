@@ -52,6 +52,37 @@ function createRealQuestionPaperPdf() {
   });
 }
 
+function createMixedMarksQuestionPaperPdf() {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 45 });
+    const chunks = [];
+    doc.on('data', (c) => chunks.push(c));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    doc.text('Maximum marks: 6');
+    doc.text('SECTION A - Each question carries 1 mark');
+    doc.text('1. Name the SI unit of force.');
+    doc.text('2. State the SI unit of energy. (3 marks)');
+    doc.text('SECTION B - 2 marks each');
+    doc.text('3. State Newton\'s second law.');
+    doc.end();
+  });
+}
+
+function createUnmarkedQuestionPaperPdf() {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 45 });
+    const chunks = [];
+    doc.on('data', (c) => chunks.push(c));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    doc.text('1. State Newton\'s second law.');
+    doc.end();
+  });
+}
+
 async function createClearAnswerScanPng(labelText = 'ANS') {
   const svgLines = Array.from({ length: 16 }, (_, i) => {
     const y = 160 + i * 65;
@@ -148,6 +179,25 @@ async function runAuthorizedRoute(middlewares, handler, reqSpec) {
 }
 
 describe('Paper Checking End-to-End Security, Storage Preservation & Real PDF/Scan Pipeline', () => {
+  it('extracts per-question marks from section instructions and explicit question marks', async () => {
+    const extracted = await extractQuestionsFromPaperPdf(
+      await createMixedMarksQuestionPaperPdf(),
+      { examName: 'Mixed Marks Test', subject: 'Physics', useAi: false }
+    );
+
+    expect(extracted.questions.map((question) => question.max_marks)).toEqual([1, 3, 2]);
+    expect(extracted.questions.reduce((total, question) => total + question.max_marks, 0)).toBe(6);
+  });
+
+  it('does not invent four marks when the paper does not specify a question value', async () => {
+    const extracted = await extractQuestionsFromPaperPdf(
+      await createUnmarkedQuestionPaperPdf(),
+      { examName: 'Unmarked Test', subject: 'Physics', useAi: false }
+    );
+
+    expect(extracted.questions).toHaveLength(1);
+    expect(extracted.questions[0].max_marks).toBe(0);
+  });
   const createdFiles = [];
 
   const inst10AdminToken = signAccessToken({

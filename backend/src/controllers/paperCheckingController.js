@@ -408,7 +408,7 @@ export const createPaperCheckingJob = asyncHandler(async (req, res) => {
         q.question_type || 'short_answer',
         q.question_text || '',
         JSON.stringify(q.options || []),
-        Number.isFinite(Number(q.max_marks)) ? Number(q.max_marks) : 4,
+        Number.isFinite(Number(q.max_marks)) ? Number(q.max_marks) : 0,
         Number.isFinite(Number(q.negative_marks)) ? Number(q.negative_marks) : 0,
         q.correct_answer ?? null,
         toSafeNumeric(q.tolerance, null),
@@ -1237,7 +1237,7 @@ export const uploadPaperCheckingAnswerKey = asyncHandler(async (req, res) => {
             nextOrder++,
             entry.question_type || 'short_answer',
             `Question ${qNum}`,
-            entry.max_marks ?? 4,
+            entry.max_marks ?? 0,
             entry.negative_marks ?? 0,
             entry.correct_answer ?? null,
             entry.tolerance ?? null,
@@ -1726,7 +1726,9 @@ export const generateDraftPaperCheckingReport = asyncHandler(async (req, res) =>
     return res.status(422).json({
       success: false,
       code: 'GRADING_REVIEW_INCOMPLETE',
-      message: `${summary.needs_review_count + summary.pending_count} item(s) still require manual review before creating the draft report.`,
+      message: summary.unconfigured_marks_count > 0
+        ? `Set maximum marks for ${summary.unconfigured_marks_count} question(s) before creating the draft report.`
+        : `${summary.needs_review_count + summary.pending_count} item(s) still require manual review before creating the draft report.`,
       summary,
     });
   }
