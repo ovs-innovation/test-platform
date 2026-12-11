@@ -299,6 +299,11 @@ export default function PaperCheckingReviewWorkspace({
               {' · '}Overridden: {summary.admin_overridden_count ?? 0}
               {' · '}Needs Review: <strong className={summary.needs_review_count > 0 ? 'text-amber-500' : 'text-emerald-500'}>{summary.needs_review_count ?? 0}</strong>
             </p>
+            {(summary.unconfigured_marks_count ?? 0) > 0 && (
+              <p role="alert" className="text-xs font-bold text-amber-500">
+                Maximum marks are missing for {summary.unconfigured_marks_count} question(s). Set them in Scans, Quality & Key Setup before creating the report.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

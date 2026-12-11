@@ -208,4 +208,18 @@ describe('Institution Paper Checking UI Integration', () => {
     expect(repHtml).toContain('Optics Units');
     expect(repHtml).toContain('Avoid omitting SI units in numerical conclusions.');
   });
+
+  it('warns when extracted question marks are not configured', () => {
+    const html = renderToStaticMarkup(
+      <PaperCheckingReviewWorkspace
+        job={{ id: 8, report_status: 'not_generated', summary_metrics: { unconfigured_marks_count: 2 } }}
+        questions={[]}
+        evaluations={[]}
+        isDarkMode={true}
+      />
+    );
+
+    expect(html).toContain('Maximum marks are missing for 2 question(s).');
+    expect(html).toContain('before creating the report.');
+  });
 });

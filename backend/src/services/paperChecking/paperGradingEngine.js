@@ -590,6 +590,7 @@ function makeGradedResult(ocrConfidence, ocrStatus, mappingStatus, maxMarks, awa
 export function summarizeJobGrading(questions = [], evaluations = []) {
   const totalQuestions = questions.length;
   const maxTotalMarks = questions.reduce((s, q) => s + Number(q.max_marks || 0), 0);
+  const unconfiguredMarksCount = questions.filter((q) => !Number.isFinite(Number(q.max_marks)) || Number(q.max_marks) <= 0).length;
   const evalByQ = new Map();
   for (const ev of evaluations) {
     if (ev.question_id) evalByQ.set(String(ev.question_id), ev);
@@ -649,6 +650,7 @@ export function summarizeJobGrading(questions = [], evaluations = []) {
     attempt_rate: attemptRate,
     accuracy_percentage: accuracyPercentage,
     time_management_inferred: false,
-    review_complete: evaluations.length > 0 && needsReviewCount === 0 && pendingCount === 0,
+    unconfigured_marks_count: unconfiguredMarksCount,
+    review_complete: evaluations.length > 0 && needsReviewCount === 0 && pendingCount === 0 && unconfiguredMarksCount === 0,
   };
 }
