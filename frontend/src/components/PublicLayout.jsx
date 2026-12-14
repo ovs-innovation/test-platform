@@ -146,7 +146,7 @@ export default function PublicLayout() {
           </div>
 
           {/* Contact Strip */}
-          <div className="mt-5 rounded-lg border border-white/10 bg-white/5 px-4 py-2.5">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2.5">
             <p className="text-[11px] text-white/60">
               <span className="font-semibold text-white/80">Contact:</span>{' '}
               <a href={`mailto:${CONTACT.supportEmail}`} className="hover:text-[#38bdf8] transition-colors">
@@ -157,14 +157,35 @@ export default function PublicLayout() {
                 {CONTACT.phone}
               </a>
             </p>
+            <p className="text-[11px] text-white/45">{COMPANY.website}</p>
           </div>
 
           {/* Copyright Line */}
-          <div className="mt-4 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-4 sm:flex-row">
+          <div className="mt-4 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-4 sm:flex-row sm:pr-16 min-[1420px]:pr-0">
             <p className="text-[11px] text-white/50">
               © {new Date().getFullYear()} {COMPANY.name} — {COMPANY.legalName}
             </p>
-            <p className="text-[11px] text-white/40">{COMPANY.website}</p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5 text-[11px] text-white/50">
+              <Link to="/privacy" className="transition-colors hover:text-[#38bdf8]">
+                Privacy
+              </Link>
+              <span className="text-white/25" aria-hidden="true">|</span>
+              <Link to="/terms" className="transition-colors hover:text-[#38bdf8]">
+                Terms
+              </Link>
+              <span className="text-white/25" aria-hidden="true">|</span>
+              <span>
+                Developed by{' '}
+                <a
+                  href="https://vastoratech.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#38bdf8] transition-colors hover:text-[#7dd3fc] hover:underline"
+                >
+                  VastoraTech
+                </a>
+              </span>
+            </div>
           </div>
         </div>
       </footer>
