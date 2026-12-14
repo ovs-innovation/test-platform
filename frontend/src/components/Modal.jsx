@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 export default function Modal({
   open,
+  isOpen,
   onClose,
   title,
   children,
@@ -9,16 +10,25 @@ export default function Modal({
   centered = false,
   closeOnBackdrop = false,
 }) {
+  const modalOpen = Boolean(open ?? isOpen);
+
   useEffect(() => {
-    if (!open) return undefined;
+    if (!modalOpen) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose?.();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [modalOpen, onClose]);
 
-  if (!open) return null;
+  if (!modalOpen) return null;
 
-  const sizes = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' };
+  const sizes = {
+    sm: 'max-w-md',
+    md: 'max-w-lg',
+    lg: 'max-w-2xl',
+    xl: 'max-w-4xl',
+    '2xl': 'max-w-5xl',
+    full: 'max-w-6xl',
+  };
 
   return (
     <div
@@ -29,7 +39,7 @@ export default function Modal({
         if (closeOnBackdrop && event.target === event.currentTarget) onClose?.();
       }}
     >
-      <div className={`w-full ${sizes[size]} my-6 rounded-3xl border border-slate-200 bg-white p-0 shadow-2xl dark:border-slate-800 dark:bg-[#111827] dark:text-slate-100 overflow-hidden transform transition-all`} role="dialog" aria-modal="true">
+      <div className={`w-full ${sizes[size] || sizes.md} my-6 rounded-3xl border border-slate-200 bg-white p-0 shadow-2xl dark:border-slate-800 dark:bg-[#111827] dark:text-slate-100 overflow-hidden transform transition-all`} role="dialog" aria-modal="true">
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white">{title}</h2>
           <button

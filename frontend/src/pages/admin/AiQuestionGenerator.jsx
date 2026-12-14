@@ -224,7 +224,11 @@ const BLUEPRINT_PRESETS = [
 ];
 
 export default function AiQuestionGenerator() {
-  const { push: showToast } = useToast();
+  const toast = useToast();
+  const showToast = (msg, type = 'info') => {
+    const fn = toast?.[type] || toast?.info;
+    if (typeof fn === 'function') fn(msg);
+  };
 
   // Active Top Tab
   const [activeTab, setActiveTab] = useState('question-generator'); // 'question-generator' | 'test-generator' | 'drafts' | 'jobs'
