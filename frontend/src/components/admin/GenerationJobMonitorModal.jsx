@@ -34,7 +34,11 @@ export default function GenerationJobMonitorModal({
   onViewDraft,
   onViewTestPreview,
 }) {
-  const { showToast } = useToast();
+  const toast = useToast();
+  const showToast = (msg, type = 'info') => {
+    const fn = toast?.[type] || toast?.info;
+    if (typeof fn === 'function') fn(msg);
+  };
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
