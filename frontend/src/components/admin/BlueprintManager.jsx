@@ -27,7 +27,11 @@ import Modal from '../Modal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 
 export default function BlueprintManager({ onSelectBlueprint }) {
-  const { push: showToast } = useToast();
+  const toast = useToast();
+  const showToast = (msg, type = 'info') => {
+    const fn = toast?.[type] || toast?.info;
+    if (typeof fn === 'function') fn(msg);
+  };
 
   const [blueprints, setBlueprints] = useState([]);
   const [loading, setLoading] = useState(false);

@@ -35,6 +35,7 @@ import {
   Cpu,
   BookmarkCheck,
   Image as ImageIcon,
+  Trash2,
 } from 'lucide-react';
 import { adminService, aiGeneratorService } from '../../lib/services.js';
 import { AdminHeader, AdminCard } from '../../components/admin/AdminUI.jsx';

@@ -166,6 +166,7 @@ const finalizeAttempt = async (attemptId, status = 'submitted') => {
         totalMarks += q.marks;
         const type = q.question_type || 'mcq';
         const ans = answerMap.get(q.id);
+        const qNeg = q.negative_marks !== null && q.negative_marks !== undefined ? Number(q.negative_marks) : negPenalty;
 
         if (isMultiSelectQuestion(q)) {
           const correct = ensureArray(q.correct_indices);
@@ -179,7 +180,7 @@ const finalizeAttempt = async (attemptId, status = 'submitted') => {
             marksObtained += q.marks;
           } else {
             wrongCount += 1;
-            if (negEnabled) marksObtained -= negPenalty;
+            if (negEnabled) marksObtained -= qNeg;
           }
         } else if (type === 'mcq' || type === 'single_choice' || type === 'assertion_reason' || type === 'match_the_following') {
           const sel = ans?.selected_index;
@@ -189,7 +190,7 @@ const finalizeAttempt = async (attemptId, status = 'submitted') => {
             marksObtained += q.marks;
           } else {
             wrongCount += 1;
-            if (negEnabled) marksObtained -= negPenalty;
+            if (negEnabled) marksObtained -= qNeg;
           }
         } else if (type === 'integer') {
           const userVal = ans?.numeric_answer != null ? Number(ans.numeric_answer) : null;
@@ -201,7 +202,7 @@ const finalizeAttempt = async (attemptId, status = 'submitted') => {
             marksObtained += q.marks;
           } else {
             wrongCount += 1;
-            if (negEnabled) marksObtained -= negPenalty;
+            if (negEnabled) marksObtained -= qNeg;
           }
         } else if (type === 'numerical') {
           const userVal = ans?.numeric_answer != null ? Number(ans.numeric_answer) : null;
@@ -214,7 +215,7 @@ const finalizeAttempt = async (attemptId, status = 'submitted') => {
             marksObtained += q.marks;
           } else {
             wrongCount += 1;
-            if (negEnabled) marksObtained -= negPenalty;
+            if (negEnabled) marksObtained -= qNeg;
           }
         } else if (type === 'coding') {
           const code = codingMap.get(q.id);
@@ -305,6 +306,40 @@ const finalizeAttempt = async (attemptId, status = 'submitted') => {
        RETURNING *`,
       [attemptId, marksObtained, totalMarks, percentage, passed, correctCount, wrongCount, unattemptedCount, initRank, initPercentile, initRankRange, initRankRange]
     );
+
+    if (assessment?.is_pyq_template && questionsRes.rows.length > 0) {
+      const snapshotPayload = {
+        captured_at: new Date().toISOString(),
+        questions: questionsRes.rows.map((q) => ({
+          id: q.id,
+          question_type: q.question_type,
+          question_text: q.question_text,
+          options: q.options,
+          correct_index: q.correct_index,
+          correct_indices: q.correct_indices,
+          numeric_answer: q.numeric_answer,
+          numerical_tolerance: q.numerical_tolerance,
+          assertion_text: q.assertion_text,
+          reason_text: q.reason_text,
+          marks: q.marks,
+          negative_marks: q.negative_marks,
+          position: q.position,
+          solution: q.solution,
+          subject_id: q.subject_id,
+          chapter_id: q.chapter_id,
+          subject: q.subject,
+          chapter: q.chapter,
+          topic: q.topic,
+          bank_category: q.bank_category,
+          image_url: q.image_url,
+          solution_image_url: q.solution_image_url,
+        })),
+      };
+      await client.query(
+        `UPDATE scores SET result_snapshot = $1::jsonb WHERE attempt_id = $2`,
+        [JSON.stringify(snapshotPayload), attemptId]
+      ).catch(() => {});
+    }
 
     return {
       alreadyDone: false,
@@ -928,9 +963,9 @@ export const getAttemptResult = asyncHandler(async (req, res) => {
     score = (finalized && finalized.score) ? finalized.score : (finalized || null);
   }
 
-  const [questionsRes, answersRes, codingRes, subjectiveRes] = await Promise.all([
+  const [liveQuestionsRes, answersRes, codingRes, subjectiveRes] = await Promise.all([
     query(
-      `SELECT q.id, q.question_type, q.question_text, q.options, q.correct_index, q.correct_indices, q.numeric_answer, q.numerical_tolerance, q.assertion_text, q.reason_text, q.marks, q.position, q.solution, q.test_cases, q.extraction_meta, q.section_id, q.subject_id, q.bank_category, q.topic, q.subject, q.chapter, q.image_url, q.solution_image_url, q.media, s.name AS section_name, subj.name AS subject_name, c.name AS chapter_name
+      `SELECT q.id, q.question_type, q.question_text, q.options, q.correct_index, q.correct_indices, q.numeric_answer, q.numerical_tolerance, q.assertion_text, q.reason_text, q.marks, q.negative_marks, q.position, q.solution, q.test_cases, q.extraction_meta, q.section_id, q.subject_id, q.bank_category, q.topic, q.subject, q.chapter, q.image_url, q.solution_image_url, q.media, s.name AS section_name, subj.name AS subject_name, c.name AS chapter_name
        FROM questions q
        LEFT JOIN assessment_sections s ON s.id = q.section_id
        LEFT JOIN subjects subj ON subj.id = q.subject_id
@@ -943,6 +978,11 @@ export const getAttemptResult = asyncHandler(async (req, res) => {
     query('SELECT question_id, source_code FROM coding_answers WHERE attempt_id = $1', [id]),
     query('SELECT question_id, answer_text FROM subjective_answers WHERE attempt_id = $1', [id]),
   ]);
+
+  const snapshotQuestions = Array.isArray(score?.result_snapshot?.questions) && score.result_snapshot.questions.length > 0
+    ? score.result_snapshot.questions
+    : null;
+  const questionsRes = snapshotQuestions ? { rows: snapshotQuestions } : liveQuestionsRes;
 
   const ansMap = new Map(answersRes.rows.map((a) => [a.question_id, a]));
   const codeMap = new Map(codingRes.rows.map((a) => [a.question_id, a.source_code]));
@@ -989,6 +1029,7 @@ export const getAttemptResult = asyncHandler(async (req, res) => {
 
   const solutions = questionsRes.rows.map((q, idx) => {
     const ans = ansMap.get(q.id);
+    const qNeg = q.negative_marks !== null && q.negative_marks !== undefined ? Number(q.negative_marks) : negPenalty;
     let yourAnswer = null;
     let correct = false;
     let questionMarksObtained = 0;
@@ -1007,7 +1048,7 @@ export const getAttemptResult = asyncHandler(async (req, res) => {
       } else if (correct) {
         questionMarksObtained = q.marks;
       } else {
-        questionMarksObtained = negEnabled ? -negPenalty : 0;
+        questionMarksObtained = negEnabled ? -qNeg : 0;
       }
     } else if (q.question_type === 'mcq' || q.question_type === 'single_choice' || q.question_type === 'assertion_reason' || q.question_type === 'match_the_following') {
       yourAnswer = ans?.selected_index;
@@ -1017,7 +1058,7 @@ export const getAttemptResult = asyncHandler(async (req, res) => {
       } else if (correct) {
         questionMarksObtained = q.marks;
       } else {
-        questionMarksObtained = negEnabled ? -negPenalty : 0;
+        questionMarksObtained = negEnabled ? -qNeg : 0;
       }
     } else if (q.question_type === 'integer' || q.question_type === 'numerical') {
       yourAnswer = ans?.numeric_answer != null ? Number(ans.numeric_answer) : null;
@@ -1036,7 +1077,7 @@ export const getAttemptResult = asyncHandler(async (req, res) => {
         correct = true;
         questionMarksObtained = q.marks;
       } else {
-        questionMarksObtained = negEnabled ? -negPenalty : 0;
+        questionMarksObtained = negEnabled ? -qNeg : 0;
       }
     } else if (q.question_type === 'coding') {
       yourAnswer = codeMap.get(q.id) || '';
