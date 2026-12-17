@@ -36,6 +36,7 @@ import ebookRoutes from './routes/ebookRoutes.js';
 import aiTestRoutes from './routes/aiTestRoutes.js';
 import aiAdminRoutes from './routes/aiAdminRoutes.js';
 import blueprintRoutes from './routes/blueprintRoutes.js';
+import pyqRoutes from './routes/pyqRoutes.js';
 
 const app = express();
 
@@ -172,6 +173,7 @@ app.use('/api/institution', institutionReportRoutes);
 app.use('/api/institution', institutionRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/tests', aiTestRoutes);
+app.use('/api/pyq', noCache, pyqRoutes);
 
 // 404 + error handling (must be last)
 app.use(notFoundHandler);

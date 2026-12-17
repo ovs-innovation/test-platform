@@ -30,7 +30,11 @@ export default function GenerationJobsHistoryTab({
   onViewDraft,
   onViewTestPreview,
 }) {
-  const { showToast } = useToast();
+  const toast = useToast();
+  const showToast = (msg, type = 'info') => {
+    const fn = toast?.[type] || toast?.info;
+    if (typeof fn === 'function') fn(msg);
+  };
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');

@@ -37,6 +37,7 @@ const EdvedumLegalPage = lazy(() => import('./components/edvedum/EdvedumLegalPag
 // Candidate Portal pages
 const CandidateDashboard = lazy(() => import('./pages/candidate/Dashboard.jsx'));
 const MyTests = lazy(() => import('./pages/candidate/MyTests.jsx'));
+const NtaPyqLibrary = lazy(() => import('./pages/candidate/NtaPyqLibrary.jsx'));
 const BoosterTests = lazy(() => import('./pages/candidate/BoosterTests.jsx'));
 const MyMistakeBook = lazy(() => import('./pages/candidate/MyMistakeBook.jsx'));
 const MyEbooks = lazy(() => import('./pages/candidate/MyEbooks.jsx'));
@@ -63,6 +64,7 @@ const AdminAssessmentEditor = lazy(() => import('./pages/admin/AssessmentEditor.
 const AdminTestSeries = lazy(() => import('./pages/admin/TestSeries.jsx'));
 const AdminPayments = lazy(() => import('./pages/admin/Payments.jsx'));
 const AdminQuestionBank = lazy(() => import('./pages/admin/QuestionBank.jsx'));
+const AdminNtaPyq = lazy(() => import('./pages/admin/AdminNtaPyq.jsx'));
 const AdminSubjects = lazy(() => import('./pages/admin/Subjects.jsx'));
 const AdminCoupons = lazy(() => import('./pages/admin/Coupons.jsx'));
 const AdminCMS = lazy(() => import('./pages/admin/CMS.jsx'));
@@ -243,6 +245,7 @@ export default function App() {
         <Route path="/dashboard" element={<ProtectedRoute role="candidate"><Shell><CandidateDashboard /></Shell></ProtectedRoute>} />
         <Route path="/aiets-calendar" element={<ProtectedRoute role="candidate"><Shell><AietsCalendarPage /></Shell></ProtectedRoute>} />
         <Route path="/my-tests" element={<ProtectedRoute role="candidate"><Shell><MyTests /></Shell></ProtectedRoute>} />
+        <Route path="/pyq" element={<ProtectedRoute role="candidate"><Shell><NtaPyqLibrary /></Shell></ProtectedRoute>} />
         <Route path="/booster-tests" element={<ProtectedRoute role="candidate"><Shell><BoosterTests /></Shell></ProtectedRoute>} />
         <Route path="/battleground" element={<ProtectedRoute role="candidate"><Shell><BoosterTests /></Shell></ProtectedRoute>} />
         <Route path="/my-mistake-book" element={<ProtectedRoute role="candidate"><Shell><MyMistakeBook /></Shell></ProtectedRoute>} />
@@ -272,6 +275,7 @@ export default function App() {
         <Route path="/admin/assessments/:assessmentId" element={<ProtectedRoute role="admin"><AdminLayout><AdminAssessmentEditor /></AdminLayout></ProtectedRoute>} />
         <Route path="/admin/test-series" element={<ProtectedRoute role="admin"><AdminLayout><AdminTestSeries /></AdminLayout></ProtectedRoute>} />
         <Route path="/admin/question-bank" element={<ProtectedRoute role="admin"><AdminLayout><AdminQuestionBank /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/nta-pyq" element={<ProtectedRoute role="admin"><AdminLayout><AdminNtaPyq /></AdminLayout></ProtectedRoute>} />
         <Route path="/admin/ai-generator" element={<ProtectedRoute role="admin"><AdminLayout><AdminAiGenerator /></AdminLayout></ProtectedRoute>} />
         <Route path="/admin/subjects" element={<ProtectedRoute role="admin"><AdminLayout><AdminSubjects /></AdminLayout></ProtectedRoute>} />
         <Route path="/admin/coupons" element={<ProtectedRoute role="admin"><AdminLayout><AdminCoupons /></AdminLayout></ProtectedRoute>} />

@@ -76,7 +76,11 @@ export default function AiQuestionReviewWorkspace({
   onBack,
   onDraftUpdated,
 }) {
-  const { showToast } = useToast();
+  const toast = useToast();
+  const showToast = (msg, type = 'info') => {
+    const fn = toast?.[type] || toast?.info;
+    if (typeof fn === 'function') fn(msg);
+  };
 
   // Draft Data State
   const [draft, setDraft] = useState(null);
@@ -650,7 +654,7 @@ export default function AiQuestionReviewWorkspace({
 
         {/* Batch Metric Rail */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1">
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/60 dark:border-slate-800">
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
             <div className="text-[10px] font-bold text-slate-400 uppercase">Total Staged</div>
             <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">{stats.total}</div>
           </div>
@@ -1014,7 +1018,7 @@ export default function AiQuestionReviewWorkspace({
 
                 {/* Validation Report Drawer (If expanded) */}
                 {isReportExpanded && (
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/80 border border-slate-200/80 dark:border-slate-800 text-xs space-y-2">
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-xs space-y-2">
                     <div className="flex items-center justify-between font-bold text-slate-700 dark:text-slate-300">
                       <span>Validation Engine Checklist Report</span>
                       <span className="text-[11px] text-slate-400">Score: {q.validation_score || 0} / 100</span>
@@ -1073,7 +1077,7 @@ export default function AiQuestionReviewWorkspace({
 
                 {/* Assertion & Reason Statements (If assertion-reason type) */}
                 {(q.assertion_text || q.reason_text) && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/60 dark:border-slate-800 text-xs">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 text-xs">
                     <div>
                       <span className="font-black text-blue-600 uppercase text-[10px] block mb-1">Assertion (A):</span>
                       <div className="text-slate-800 dark:text-slate-200 font-medium">
@@ -1091,7 +1095,7 @@ export default function AiQuestionReviewWorkspace({
 
                 {/* Diagram Thumbnail & Preview Bar */}
                 {hasDiagram && (
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <div className="h-14 w-20 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center p-1">
                         {q.diagram_svg ? (
@@ -1144,7 +1148,7 @@ export default function AiQuestionReviewWorkspace({
 
                 {/* Question Options or Numerical Answer */}
                 {q.question_type === 'numerical' || q.question_type === 'integer' ? (
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-black uppercase text-slate-400 block mb-0.5">
                         Numerical Answer & Tolerance Range
@@ -1178,7 +1182,7 @@ export default function AiQuestionReviewWorkspace({
                           className={`p-3 rounded-xl border transition-all flex items-start gap-3 ${
                             isCorrect
                               ? 'border-emerald-500/60 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-950 dark:text-emerald-200 font-medium'
-                              : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-850/60 text-slate-800 dark:text-slate-200'
+                              : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           <span
@@ -1218,11 +1222,11 @@ export default function AiQuestionReviewWorkspace({
                   </button>
 
                   {isSolutionExpanded && (
-                    <div className="mt-2.5 p-4 rounded-xl bg-slate-50 dark:bg-slate-850/80 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed space-y-2">
+                    <div className="mt-2.5 p-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 leading-relaxed space-y-2">
                       <div className="font-black text-slate-900 dark:text-white uppercase text-[10px] tracking-wider text-blue-600">
                         Academic Explanation:
                       </div>
-                      <MathRenderer text={q.solution || 'No detailed solution provided.'} />
+                      <MathRenderer text={String(q.solution || 'No detailed solution provided.').replace(/\\n/g, '\n')} />
                     </div>
                   )}
                 </div>
@@ -1457,7 +1461,7 @@ export default function AiQuestionReviewWorkspace({
               />
               {/* Live Preview */}
               {editForm.question_text && (
-                <div className="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/60 dark:border-slate-800 text-xs">
+                <div className="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 text-xs">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">Live LaTeX Render:</span>
                   <MathRenderer text={editForm.question_text} />
                 </div>
@@ -1544,7 +1548,7 @@ export default function AiQuestionReviewWorkspace({
 
             {/* Numerical Answer Editor */}
             {(editForm.question_type === 'numerical' || editForm.question_type === 'integer') && (
-              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Correct Numeric Value

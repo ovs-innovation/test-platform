@@ -29,6 +29,7 @@ const ADMIN_NAV_GROUPS = [
       { to: '/admin/incidents', label: 'Exam Incidents', icon: 'alert-triangle' },
       { to: '/admin/test-series', label: 'Test Series', icon: 'layers' },
       { to: '/admin/question-bank', label: 'Question Bank', icon: 'doc' },
+      { to: '/admin/nta-pyq', label: 'NTA PYQ', icon: 'sparkles' },
       { to: '/admin/subjects', label: 'Subjects & Topics', icon: 'book' },
     ],
   },

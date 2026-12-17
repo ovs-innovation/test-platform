@@ -1575,4 +1575,24 @@ export const blueprintService = {
   },
 };
 
+export const pyqService = {
+  getCatalog: () => api.get('/pyq/catalog').then((r) => r.data),
+  listPapers: (params = {}) => api.get('/pyq/papers', { params }).then((r) => r.data),
+  listQuestions: (params = {}) => api.get('/pyq/questions', { params }).then((r) => r.data),
+  getPaperPdfUrl: (paperId) => `/api/pyq/papers/${paperId}/pdf`,
+  startFullPaper: (paperId) => api.post(`/pyq/papers/${paperId}/start`).then((r) => r.data),
+  startPractice: (payload) => api.post('/pyq/practice/start', payload).then((r) => r.data),
+  getAnalytics: () => api.get('/pyq/analytics').then((r) => r.data),
+  uploadImport: (formData) =>
+    api.post('/pyq/admin/import', formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
+  listBatches: (params = {}) => api.get('/pyq/admin/batches', { params }).then((r) => r.data),
+  getBatchDetail: (batchId) => api.get(`/pyq/admin/batches/${batchId}`).then((r) => r.data),
+  retryBatch: (batchId) => api.post(`/pyq/admin/batches/${batchId}/retry`).then((r) => r.data),
+  updateItem: (itemId, payload) => api.patch(`/pyq/admin/items/${itemId}`, payload).then((r) => r.data),
+  approveBatch: (batchId, payload) => api.post(`/pyq/admin/batches/${batchId}/approve`, payload).then((r) => r.data),
+  rollbackBatch: (batchId) => api.post(`/pyq/admin/batches/${batchId}/rollback`).then((r) => r.data),
+  publishPaper: (paperId, payload) => api.patch(`/pyq/admin/papers/${paperId}/publish`, payload).then((r) => r.data),
+};
+
+
 
