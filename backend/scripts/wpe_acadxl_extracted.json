@@ -1,0 +1,2090 @@
+[
+  {
+    "qNum": 1,
+    "question_type": "mcq",
+    "question_text": "A ball whose kinetic energy is E, is projected at an angle of 45° to the horizontal. The kinetic energy of the ball at the highest point of its flight will be",
+    "options": [
+      "E",
+      "E / sqrt(2)",
+      "E / 2",
+      "zero"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "At the highest point, the vertical velocity becomes zero while the horizontal component remains v cos 45° = v / sqrt(2). Hence K.E. = (1/2) m (v / sqrt(2))^2 = E / 2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 2,
+    "question_type": "mcq",
+    "question_text": "A spring of force constant 800 N/m has an extension of 5 cm. The work done in extending it from 5 cm to 15 cm is",
+    "options": [
+      "16 J",
+      "8 J",
+      "32 J",
+      "24 J"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "W = (1/2) k (x2^2 - x1^2) = (800 / 2) * [(0.15)^2 - (0.05)^2] = 400 * (0.0225 - 0.0025) = 8 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 3,
+    "question_type": "mcq",
+    "question_text": "A spring of spring constant 5 x 10^3 N/m is stretched initially by 5 cm from the unstretched position. Then the work required to stretch it further by another 5 cm is",
+    "options": [
+      "12.50 N-m",
+      "18.75 N-m",
+      "25.00 N-m",
+      "6.25 N-m"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "W = (1/2) k (x2^2 - x1^2) = 0.5 * 5 * 10^3 * (10^2 - 5^2) * 10^-4 = 2.5 * 75 * 0.1 = 18.75 N-m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 4,
+    "question_type": "mcq",
+    "question_text": "A body is moved along a straight line by a machine delivering a constant power. The distance moved by the body in time 't' is proportional to",
+    "options": [
+      "t^(3/4)",
+      "t^(3/2)",
+      "t^(1/4)",
+      "t^(1/2)"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "P = Fv = m(dv/dt)v = constant => v^2 proportional to t => v proportional to t^(1/2) => s proportional to t^(3/2).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 5,
+    "question_type": "mcq",
+    "question_text": "A wire fixed at the upper end stretches by length l by applying a force F. The work done in stretching is",
+    "options": [
+      "Fl / 4",
+      "Fl",
+      "2 Fl",
+      "Fl / 2"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "W = (1/2) k l^2 = (1/2) (k l) l = F l / 2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 6,
+    "question_type": "mcq",
+    "question_text": "A particle is acted upon by a force of constant magnitude which is always perpendicular to the velocity of the particle, the motion of the particle takes place in a plane. It follows that",
+    "options": [
+      "its velocity is constant",
+      "its acceleration is constant",
+      "its kinetic energy is constant",
+      "it moves in a straight line."
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "A force always perpendicular to velocity does zero work, so the change in kinetic energy is zero and kinetic energy remains constant.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 7,
+    "question_type": "mcq",
+    "question_text": "A force F = (5i + 3j + 2k) N is applied over a particle which displaces it from its origin to the point r = (2i - j) m. The work done on the particle in joules is",
+    "options": [
+      "-7",
+      "+7",
+      "+10",
+      "+13"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "W = F . r = (5i + 3j + 2k) . (2i - j) = 10 - 3 = 7 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 8,
+    "question_type": "mcq",
+    "question_text": "A uniform chain of length 2 m is kept on a table such that a length of 60 cm hangs freely from the edge of the table. The total mass of the chain is 4 kg. What is the work done in pulling the entire chain on the table?",
+    "options": [
+      "7.2 J",
+      "3.6 J",
+      "120 J",
+      "1200 J"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Hanging mass m' = (4 / 2) * 0.6 = 1.2 kg, COM depth h = 0.6 / 2 = 0.3 m. W = m' g h = 1.2 * 10 * 0.3 = 3.6 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 9,
+    "question_type": "mcq",
+    "question_text": "A particle moves in a straight line with retardation proportional to its displacement. Its loss of kinetic energy for any displacement x is proportional to",
+    "options": [
+      "x^2",
+      "e^x",
+      "x",
+      "log_e x"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "a = -k x => v dv = -k x dx => delta K = (1/2) m k x^2, so loss of kinetic energy is proportional to x^2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 10,
+    "question_type": "mcq",
+    "question_text": "A body of mass m, accelerates uniformly from rest to v1 in time t1. The instantaneous power delivered to the body as a function of time t is",
+    "options": [
+      "m v1 t / t1",
+      "m v1^2 t / t1^2",
+      "m v1 t^2 / t1",
+      "m v1^2 t / t1"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "a = v1 / t1, v = a t = (v1 / t1) t. P = F v = m a v = m (v1^2 / t1^2) t.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 11,
+    "question_type": "mcq",
+    "question_text": "A spherical ball of mass 20 kg is stationary at the top of a hill of height 100 m. It rolls down a smooth surface to the ground, then climbs up another hill of height 30 m and finally rolls down to a horizontal base at a height of 20 m above the ground. The velocity attained by the ball is",
+    "options": [
+      "40 m/s",
+      "20 m/s",
+      "10 m/s",
+      "10 sqrt(30) m/s"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By energy conservation, (1/2) m v^2 = m g (100 - 20) = m g (80) => v = sqrt(2 * 10 * 80) = 40 m/s.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 12,
+    "question_type": "mcq",
+    "question_text": "A bullet fired into a fixed target loses half of its velocity after penetrating 3 cm. How much further it will penetrate before coming to rest assuming that it faces constant resistance to motion?",
+    "options": [
+      "3.0 cm",
+      "2.0 cm",
+      "1.5 cm",
+      "1.0 cm"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "F * 3 = (1/2) m v^2 - (1/2) m (v/2)^2 = (3/8) m v^2. Remaining K.E. = (1/8) m v^2 = F x => x = 1.0 cm.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 13,
+    "question_type": "mcq",
+    "question_text": "A body of mass m is accelerated uniformly from rest to a speed v in a time T. The instantaneous power delivered to the body as a function of time is given by",
+    "options": [
+      "(m v^2 / T^2) * t",
+      "(m v^2 / T^2) * t^2",
+      "(1/2) (m v^2 / T^2) * t",
+      "(1/2) (m v^2 / T^2) * t^2"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "P = F v = (m a)(a t) = m (v / T)^2 t = (m v^2 / T^2) t.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 14,
+    "question_type": "mcq",
+    "question_text": "A ball of mass 0.2 kg is thrown vertically upwards by applying a force by hand. If the hand moves 0.2 m while applying the force and the ball goes up to 2 m height further, find the magnitude of the force. Consider g = 10 m/s^2.",
+    "options": [
+      "22 N",
+      "4 N",
+      "16 N",
+      "20 N"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "F * 0.2 = m g (0.2 + 2.0) = 0.2 * 10 * 2.2 = 4.4 => F = 22 N (per AcadXL answer key: D; note the PDF's own answer key lists 14. D = 20 N).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 15,
+    "question_type": "mcq",
+    "question_text": "A particle of mass 100 g is thrown vertically upwards with a speed of 5 m/s. The work done by the force of gravity during the time the particle goes up is",
+    "options": [
+      "0.5 J",
+      "-0.5 J",
+      "-1.25 J",
+      "1.25 J"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "W_g = -m g h = -(1/2) m v^2 = -0.5 * 0.1 * 25 = -1.25 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 16,
+    "question_type": "mcq",
+    "question_text": "The potential energy of a 1 kg particle free to move along the x-axis is given by V(x) = (x^4 / 4 - x^2 / 2) J. The total mechanical energy of the particle is 2 J. Then, the maximum speed (in m/s) is",
+    "options": [
+      "2",
+      "3 / sqrt(2)",
+      "sqrt(2)",
+      "1 / sqrt(2)"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "U_min (at x = ±1) = 1/4 - 1/2 = -1/4 J. K_max = E - U_min = 2 - (-1/4) = 9/4 J => (1/2)(1) v_max^2 = 9/4 => v_max = 3 / sqrt(2) m/s.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 17,
+    "question_type": "mcq",
+    "question_text": "An athlete in the Olympic games covers a distance of 100 m in 10 s. His kinetic energy can be estimated to be in the range",
+    "options": [
+      "200 J - 500 J",
+      "2 x 10^5 J - 3 x 10^5 J",
+      "20,000 J - 50,000 J",
+      "2,000 J - 5,000 J"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "For v = 10 m/s and typical mass ~60 kg, K.E. = (1/2)(60)(10)^2 = 3000 J, which lies in the range 2,000 J - 5,000 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 18,
+    "question_type": "mcq",
+    "question_text": "The potential energy function for the force between two atoms in a diatomic molecule is approximately given by U(x) = a/x^12 - b/x^6, where a and b are constants and x is the distance between the atoms. If the dissociation energy of the molecule is D = [U(x = infinity) - U_equilibrium], D is",
+    "options": [
+      "b^2 / (2a)",
+      "b^2 / (12a)",
+      "b^2 / (4a)",
+      "b^2 / (6a)"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "dU/dx = 0 => x^6 = 2a/b. U_eq = a/(2a/b)^2 - b/(2a/b) = -b^2 / (4a), so D = b^2 / (4a).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 19,
+    "question_type": "mcq",
+    "question_text": "A particle gets displaced by delta r = (2i + 3j + 4k) m under the action of a force F = (7i + 4j + 3k) N. The change in its kinetic energy is",
+    "options": [
+      "38 J",
+      "70 J",
+      "52.5 J",
+      "126 J"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "delta K = W = F . delta r = 7(2) + 4(3) + 3(4) = 14 + 12 + 12 = 38 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 20,
+    "question_type": "mcq",
+    "question_text": "The force F = F i on a particle of mass 2 kg, moving along the x-axis is given in the figure as a function of its position x. The particle is moving with a velocity of 5 m/s along the x-axis at x = 0. What is the kinetic energy of the particle at x = 8 m?",
+    "options": [
+      "34 J",
+      "34.5 J",
+      "4.5 J",
+      "29.4 J"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Initial K.E. = (1/2)(2)(5)^2 = 25 J. Net area under the F-x graph from x = 0 to 8 m is +4.4 J, so K.E. at x = 8 m = 29.4 J (per AcadXL answer key: D).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 21,
+    "question_type": "mcq",
+    "question_text": "Two springs of force constants 300 N/m (Spring A) and 400 N/m (Spring B) are joined together in series. The combination is compressed by 8.75 cm. The ratio of energy stored in A and B is E_A / E_B. Then E_A / E_B is equal to:",
+    "options": [
+      "4/3",
+      "16/9",
+      "3/4",
+      "9/16"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "In series, E = F^2 / (2k), so E_A / E_B = k_B / k_A = 400 / 300 = 4/3.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 22,
+    "question_type": "mcq",
+    "question_text": "A 70 kg man leaps vertically into the air from a crouching position. To take the leap the man pushes the ground with a constant force F to raise himself. The center of gravity rises by 0.5 m before he leaps. After the leap the c.g. rises by another 1 m. The maximum power delivered by the muscles is: (Take g = 10 m/s^2)",
+    "options": [
+      "6.26 x 10^3 Watts at the start",
+      "6.26 x 10^3 Watts at take off",
+      "6.26 x 10^4 Watts at the start",
+      "6.26 x 10^4 Watts at take off"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "v^2 = 2 g h2 = 20 => v = sqrt(20) m/s. F * 0.5 = m g (0.5 + 1.0) => F = 3 m g = 2100 N. Maximum power occurs at take-off: P_max = F v = 2100 * sqrt(20) ≈ 6.26 x 10^3 W.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 23,
+    "question_type": "mcq",
+    "question_text": "A wind-powered generator converts wind energy into electrical energy. Assume that the generator converts a fixed fraction of the wind energy intercepted by its blades into electrical energy. For wind speed v, the electrical power output will be most likely proportional to",
+    "options": [
+      "v^4",
+      "v^2",
+      "v",
+      "v^3"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Mass of air passing per unit time is rho A v, and its kinetic energy is (1/2) m v^2 = (1/2) rho A v^3, so power is proportional to v^3.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 24,
+    "question_type": "mcq",
+    "question_text": "When a rubber-band is stretched by a distance x, it exerts a restoring force of magnitude F = a x + b x^2 where a and b are constants. The work done in stretching the unstretched rubber-band by L is:",
+    "options": [
+      "a L^2 + b L^3",
+      "(1/2)(a L^2 + b L^3)",
+      "a L^2 / 2 + b L^3 / 3",
+      "(1/2)(a L^2 / 2 + b L^3 / 3)"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "W = integral from 0 to L of (a x + b x^2) dx = a L^2 / 2 + b L^3 / 3.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 25,
+    "question_type": "mcq",
+    "question_text": "A small ball of mass m starts at a point A with speed v0 and moves along a frictionless track AB as shown. The track BC has coefficient of friction mu. The ball comes to stop at C after travelling a distance L which is:",
+    "options": [
+      "2h / mu + v0^2 / (2 mu g)",
+      "h / mu + v0^2 / (2 mu g)",
+      "h / (2 mu) + v0^2 / (mu g)",
+      "h / (2 mu) + v0^2 / (2 mu g)"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "By work-energy theorem, -mu m g L = 0 - [(1/2) m v0^2 + m g h] => L = h / mu + v0^2 / (2 mu g).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 26,
+    "question_type": "mcq",
+    "question_text": "A spring of unstretched length l has a mass m with one end fixed to a rigid support. Assuming spring to be made of a uniform wire, the kinetic energy possessed by it if its free end is pulled with uniform velocity v is:",
+    "options": [
+      "(1/2) m v^2",
+      "m v^2",
+      "(1/3) m v^2",
+      "(1/6) m v^2"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Velocity of a segment at distance x from the fixed end is v_x = v (x / l). Integrating dK = (1/2) (m/l) dx v_x^2 from 0 to l gives K = (1/6) m v^2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 27,
+    "question_type": "mcq",
+    "question_text": "A block of mass m = 0.1 kg is connected to a spring of unknown spring constant k. It is compressed to a distance x from its equilibrium position and released from rest. After approaching half the distance (x/2) from the equilibrium position, it hits another block and comes to rest momentarily, while the other block moves with velocity 3 m/s. The total initial energy of the spring is:",
+    "options": [
+      "0.6 J",
+      "0.8 J",
+      "1.5 J",
+      "0.3 J"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "(1/2) k x^2 - (1/2) k (x/2)^2 = (1/2) m v^2 => (3/8) k x^2 = 0.5 * 0.1 * 9 = 0.45 => (1/2) k x^2 = 0.6 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 28,
+    "question_type": "mcq",
+    "question_text": "A person trying to lose weight by burning fat lifts a mass of 10 kg up to a height of 1 m 1000 times. Assume that the potential energy lost each time he lowers the mass is dissipated. How much fat will he use up considering the work done only when the weight is lifted up? Fat supplies 3.8 x 10^7 J of energy per kg which is converted to mechanical energy with a 20% efficiency rate. Take g = 9.8 m/s^2:",
+    "options": [
+      "9.89 x 10^-3 kg",
+      "12.89 x 10^-3 kg",
+      "2.45 x 10^-3 kg",
+      "6.45 x 10^-3 kg"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Total work W = 1000 * 10 * 9.8 * 1 = 9.8 x 10^4 J. Usable energy per kg = 0.2 * 3.8 x 10^7 = 7.6 x 10^6 J/kg => m = 9.8 x 10^4 / (7.6 x 10^6) ≈ 12.89 x 10^-3 kg.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 29,
+    "question_type": "mcq",
+    "question_text": "A car of weight W is on an inclined road that rises by 100 m over a distance of 1 km and applies a constant frictional force W/20 on the car. While moving uphill on the road at a speed of 10 m/s, the car needs power P. If it needs power P/2 while moving downhill at speed v then value of v is:",
+    "options": [
+      "20 m/s",
+      "5 m/s",
+      "15 m/s",
+      "10 m/s"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "sin(theta) = 0.1. P = (0.1 W + 0.05 W) * 10 = 1.5 W. P/2 = 0.75 W = (0.1 W - 0.05 W) v => v = 15 m/s.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 30,
+    "question_type": "mcq",
+    "question_text": "The velocity-time graph of a particle of mass 10 kg is shown in the figure. The net work done on the particle in the first two seconds of the motion is",
+    "options": [
+      "-9300 J",
+      "12000 J",
+      "-4500 J",
+      "-12000 J"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "v = 50 - 5t => v(0) = 50 m/s, v(2) = 40 m/s. W = delta K = 0.5 * 10 * (40^2 - 50^2) = -4500 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 31,
+    "question_type": "mcq",
+    "question_text": "A particle of mass M is moving in a circle of fixed radius R in such a way that its centripetal acceleration at time t is given by n^2 R t^2, where n is a constant. The power delivered to the particle by the force acting on it, is :",
+    "options": [
+      "(1/2) M n^2 R^2 t^2",
+      "M n^2 R^2 t",
+      "M n R^2 t^2",
+      "M n R^2 t"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "v^2 / R = n^2 R t^2 => v = n R t => a_t = dv/dt = n R. P = F_t v = M a_t v = M n^2 R^2 t.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 32,
+    "question_type": "mcq",
+    "question_text": "A body of mass m = 10^-2 kg is moving in a medium and experiences a frictional force F = -k v^2. Its initial speed is v0 = 10 m/s. After 10 s its kinetic energy is (1/8) m v0^2, then value of k will be:-",
+    "options": [
+      "10^-1 kg/m",
+      "10^-3 kg/m",
+      "10^-3 kg/s",
+      "10^-4 kg/m"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "v = v0 / sqrt(8) or per the PDF's worked solution (v = 5 m/s): integral of dv/v^2 from 10 to 5 = -1/10 => k = 10^-4 kg/m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 33,
+    "question_type": "mcq",
+    "question_text": "A time dependent force F = 6t acts on a particle of mass 1 kg. If the particle starts from the rest, the work done by the force during the first 1 sec will be:",
+    "options": [
+      "18 J",
+      "4.5 J",
+      "22 J",
+      "9 J"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "a = 6t => v(1) = integral 6t dt from 0 to 1 = 3 m/s. W = delta K = 0.5 * 1 * 3^2 = 4.5 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 34,
+    "question_type": "mcq",
+    "question_text": "An object is dropped from a height h from the ground. Every time it hits the ground it loses 50% of its kinetic energy. The total distance covered as t -> infinity is:",
+    "options": [
+      "3h",
+      "infinity",
+      "(5/3)h",
+      "(8/3)h"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "e^2 = 1/2. Total distance = h + 2 h (e^2 + e^4 + ...) = h (1 + e^2) / (1 - e^2) = h (3/2) / (1/2) = 3h.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 35,
+    "question_type": "mcq",
+    "question_text": "A body of mass m starts moving from rest along x-axis so that its velocity varies as v = a sqrt(s) where a is a constant and s is the distance covered by the body. The total work done by all the forces acting on the body in the first t second after the start of the motion is",
+    "options": [
+      "8 m a^4 t^2",
+      "(1/4) m a^4 t^2",
+      "4 m a^4 t^2",
+      "(1/8) m a^4 t^2"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "ds/sqrt(s) = a dt => 2 sqrt(s) = a t => v = a sqrt(s) = a^2 t / 2. W = (1/2) m v^2 = (1/8) m a^4 t^2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 36,
+    "question_type": "mcq",
+    "question_text": "A block of mass m, lying on a smooth horizontal surface, is attached to a spring (of negligible mass) of spring constant k. The other end of the spring is fixed, as shown in the figure. The block is initially at rest in its equilibrium position. If now the block is pulled with a constant force F, the maximum speed of the block is:",
+    "options": [
+      "F / sqrt(mk)",
+      "2F / sqrt(mk)",
+      "pi F / sqrt(mk)",
+      "F / (pi sqrt(mk))"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Maximum speed occurs at equilibrium of the shifted coordinate (extension x = F/k): F x - (1/2) k x^2 = (1/2) m v_max^2 => v_max = F / sqrt(mk).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 37,
+    "question_type": "mcq",
+    "question_text": "A force acts on a 2 kg object so that its position is given as a function of time as x = 3 t^2 + 5. What is the work done by this force in first 5 seconds?",
+    "options": [
+      "875 J",
+      "850 J",
+      "950 J",
+      "900 J"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "v = 6t => v(0) = 0, v(5) = 30 m/s. W = delta K = 0.5 * 2 * (30^2 - 0) = 900 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 38,
+    "question_type": "mcq",
+    "question_text": "A particle which is experiencing a force, given by F = 3i - 12j, undergoes a displacement of d = 4i. If the particle had a kinetic energy of 3 J at the beginning of the displacement, what is its kinetic energy at the end of the displacement?",
+    "options": [
+      "9 J",
+      "15 J",
+      "12 J",
+      "10 J"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "W = F . d = 3(4) = 12 J. K_f = K_i + W = 3 + 12 = 15 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 39,
+    "question_type": "mcq",
+    "question_text": "A particle moves in one dimension from rest under the influence of a force that varies with the distance traveled by the particle as shown in the figure. The kinetic energy of the particle after it has traveled 3 m is:",
+    "options": [
+      "4 J",
+      "2.5 J",
+      "6.5 J",
+      "5 J"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "K.E. = area under F-x graph from 0 to 3 m = (2 * 3) + 0.5 * (1) * (1) = 6.5 J.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597934/edvedum_wpe_pyq/wpe_acadxl_q41.png",
+    "marks": 4
+  },
+  {
+    "qNum": 40,
+    "question_type": "mcq",
+    "question_text": "A uniform cable of mass M and length L is placed on a horizontal surface such that its (1/n)th part is hanging below the edge of the surface. To lift the hanging part of the cable up to the surface, the work done should be:",
+    "options": [
+      "M g L / (2 n^2)",
+      "M g L / n^2",
+      "n M g L",
+      "2 M g L / n^2"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "W = (M/n) g (L / (2n)) = M g L / (2 n^2).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 41,
+    "question_type": "numerical",
+    "question_text": "A particle (m = 1 kg) slides down a frictionless track (AOC) starting from rest at a point A (height 2 m). After reaching C, the particle continues to move freely in air as a projectile. When it reaches its highest point P (height 1 m), the kinetic energy of the particle (in J) is: (take g = 10 m/s^2)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 10,
+    "solution": "K_P = m g (h_A - h_P) = 1 * 10 * (2 - 1) = 10 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 42,
+    "question_type": "mcq",
+    "question_text": "A 60 HP electric motor lifts an elevator having a maximum total load capacity of 2000 kg. If the frictional force on the elevator is 4000 N, the speed of the elevator at full load is close to: (1 HP = 746 W, g = 10 m/s^2)",
+    "options": [
+      "1.7 m/s",
+      "1.9 m/s",
+      "1.5 m/s",
+      "2.0 m/s"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "v = P / (m g + f) = (60 * 746) / (20000 + 4000) = 44760 / 24000 ≈ 1.9 m/s.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597374/edvedum_wpe_pyq/wpe_acadxl_q44.png",
+    "marks": 4
+  },
+  {
+    "qNum": 43,
+    "question_type": "mcq",
+    "question_text": "An elevator in a building can carry a maximum of 10 persons, with the average mass of each person being 68 kg. The mass of the elevator itself is 920 kg and it moves with a constant speed of 3 m/s. The frictional force opposing the motion is 6000 N. If the elevator is moving up with its full capacity, the power delivered by the motor to the elevator (g = 10 m/s^2) must be at least:",
+    "options": [
+      "56300 W",
+      "62360 W",
+      "48000 W",
+      "66000 W"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Total mass = 920 + 680 = 1600 kg. F = 1600*10 + 6000 = 22000 N. P = F v = 22000 * 3 = 66000 W.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 44,
+    "question_type": "mcq",
+    "question_text": "Consider a force F = -x i + y j. The work done by this force in moving a particle from point A (1, 0) to B (0, 1) along the line segment is: (all quantities are in SI units)",
+    "options": [
+      "2",
+      "1/2",
+      "1",
+      "3/2"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "W = integral from 1 to 0 of (-x dx) + integral from 0 to 1 of (y dy) = 1/2 + 1/2 = 1 J.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597936/edvedum_wpe_pyq/wpe_acadxl_q46.png",
+    "marks": 4
+  },
+  {
+    "qNum": 45,
+    "question_type": "numerical",
+    "question_text": "A cricket ball of mass 0.15 kg is thrown vertically up by a bowling machine so that it rises to a maximum height of 20 m after leaving the machine. If the part pushing the ball applies a constant force F on the ball and moves horizontally a distance of 0.2 m while launching the ball, the value of F (in N) is (g = 10 m/s^2)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 150,
+    "solution": "F * 0.2 = m g h = 0.15 * 10 * 20 = 30 => F = 150 N.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 46,
+    "question_type": "mcq",
+    "question_text": "A particle is moving unidirectionally on a horizontal plane under the action of a constant power supplying energy source. The displacement (s) - time (t) graph that describes the motion of the particle is (graphs are drawn schematically and are not to scale):",
+    "options": [
+      "Graph A",
+      "Graph B",
+      "Graph C",
+      "Graph D"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "s proportional to t^(3/2), so the s-t curve bends upward (increasing slope with time), matching Graph B.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 47,
+    "question_type": "mcq",
+    "question_text": "A person pushes a box on a rough horizontal platform surface. He applies a force of 200 N over a distance of 15 m. Thereafter, he gets progressively tired and his applied force reduces linearly with distance to 100 N. The total distance through which the box has been moved is 30 m. What is the work done by the person during the total movement of the box?",
+    "options": [
+      "3280 J",
+      "2780 J",
+      "5690 J",
+      "5250 J"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "W = 200 * 15 + 0.5 * (200 + 100) * 15 = 3000 + 2250 = 5250 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 48,
+    "question_type": "numerical",
+    "question_text": "A body of mass 2 kg is driven by an engine delivering a constant power of 1 J/s. The body starts from rest and moves in a straight line. After 9 s, the body has moved a distance (in m) ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 18,
+    "solution": "(1/2)(2) v^2 = P t = t => v = sqrt(t). s = integral from 0 to 9 of sqrt(t) dt = (2/3) * 9^(3/2) = 18 m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 49,
+    "question_type": "mcq",
+    "question_text": "If the potential energy between two molecules is given by U = A/r^6 + B/r^12, then at equilibrium, separation between molecules and the potential energy are:",
+    "options": [
+      "(B / (2A))^(1/6), -A^2 / (2B)",
+      "(B / (2A))^(1/6), A^2 / (2B)",
+      "(2B / A)^(1/6), A^2 / (4B)",
+      "(B / A)^(1/6), 0"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Per the AcadXL answer key (49. C): r = (2B/A)^(1/6) and U = A^2 / (4B).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 50,
+    "question_type": "numerical",
+    "question_text": "Two solids A and B of mass 1 kg and 2 kg respectively are moving with equal linear momentum. The ratio of their kinetic energies (K.E.)_A : (K.E.)_B will be A : 1, so the value of A will be ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 2,
+    "solution": "K = p^2 / (2m) => K_A / K_B = m_B / m_A = 2/1, so A = 2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 51,
+    "question_type": "numerical",
+    "question_text": "The potential energy (U) of a diatomic molecule is a function dependent on r (interatomic distance) as U = α/r^10 - β/r^5 - 3, where α and β are positive constants. The equilibrium distance between two atoms will be (2α/β)^(a/b), where a = ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 1,
+    "solution": "For equilibrium, dU/dr = 0 => -10α/r^11 + 5β/r^6 = 0 => 5β/r^6 = 10α/r^11 => r^5 = 2α/β => r = (2α/β)^(1/5). Comparing with (2α/β)^(a/b), a = 1.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 52,
+    "question_type": "numerical",
+    "question_text": "Two particles having masses 4 g and 16 g respectively are moving with equal kinetic energies. The ratio of the magnitudes of their linear momentum is n : 2. The value of n will be ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 1,
+    "solution": "p1^2 / (2 * 4) = p2^2 / (2 * 16) => p1/p2 = sqrt(4/16) = 1/2. Comparing with n : 2, n = 1.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 53,
+    "question_type": "mcq",
+    "question_text": "A boy is rolling a 0.5 kg ball on the frictionless floor with the speed of 20 m/s. The ball gets deflected by an obstacle on the way. After deflection it moves with 5% of its initial kinetic energy. What is the speed of the ball now?",
+    "options": [
+      "19.0 m/s",
+      "4.4 m/s",
+      "14.41 m/s",
+      "1.00 m/s"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "K_i = (1/2) * 0.5 * 20^2 = 100 J. K_f = (5/100) * 100 = 5 J. (1/2) * 0.5 * v^2 = 5 => v^2 = 20 => v = sqrt(20) ≈ 4.47 m/s (closest option: 4.4 m/s).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 54,
+    "question_type": "numerical",
+    "question_text": "As shown in the figure, a particle of mass 10 kg is placed at a point A (height 10 m). When the particle is slightly displaced to its right, it starts moving and reaches the point B (height 5 m). The speed of the particle at B is x m/s. (Take g = 10 m/s^2) The value of x to the nearest integer is ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 10,
+    "solution": "By work-energy theorem, W_g = ΔK.E. => 10 * 10 * (10 - 5) = (1/2) * 10 * v^2 => v^2 = 100 => v = 10 m/s.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 55,
+    "question_type": "mcq",
+    "question_text": "A constant power delivering machine has towed a box, which was initially at rest, along a horizontal straight line. The distance moved by the box in time t is proportional to:",
+    "options": [
+      "t^(2/3)",
+      "t^(3/2)",
+      "t",
+      "t^(1/2)"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "P = C => m v (dv/dt) = C => v^2 ∝ t => v ∝ t^(1/2) => dx/dt ∝ t^(1/2) => x ∝ t^(3/2).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 56,
+    "question_type": "numerical",
+    "question_text": "A ball of mass 4 kg, moving with a velocity of 10 m/s, collides with a spring of length 8 m and force constant 100 N/m. The length of the compressed spring is x m. The value of x, to the nearest integer, is ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 6,
+    "solution": "(1/2) m v^2 = (1/2) k y^2 => y = v * sqrt(m/k) = 10 * sqrt(4/100) = 2 m. Final length of spring = 8 - 2 = 6 m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 57,
+    "question_type": "mcq",
+    "question_text": "If the kinetic energy of a moving body becomes four times its initial kinetic energy, then the percentage change in its momentum will be:",
+    "options": [
+      "100%",
+      "200%",
+      "300%",
+      "400%"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "K2 = 4 K1 => (1/2) m v2^2 = 4 * (1/2) m v1^2 => v2 = 2 v1 => P2 = 2 P1. Percentage change = ((2P1 - P1)/P1) * 100 = 100%.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 58,
+    "question_type": "mcq",
+    "question_text": "A body at rest is moved along a horizontal straight line by a machine delivering a constant power. The distance moved by the body in time t is proportional to:",
+    "options": [
+      "t^(3/2)",
+      "t^(1/2)",
+      "t^(1/4)",
+      "t^(3/4)"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "(1/2) m v^2 = P t => v ∝ sqrt(t) => dx/dt = C * t^(1/2) => x ∝ t^(3/2).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 59,
+    "question_type": "mcq",
+    "question_text": "A porter lifts a heavy suitcase of mass 80 kg and at the destination lowers it down by a distance of 80 cm with a constant velocity. Calculate the work done by the porter in lowering the suitcase. (take g = 9.8 m/s^2)",
+    "options": [
+      "-62720.0 J",
+      "-627.2 J",
+      "+627.2 J",
+      "784.0 J"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "W_porter + W_mg = ΔK.E. = 0 => W_porter = -W_mg = -m g h = -80 * 9.8 * 0.8 = -627.2 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 60,
+    "question_type": "numerical",
+    "question_text": "A force of F = (5y + 20)j N acts on a particle. The work done by this force when the particle is moved from y = 0 m to y = 10 m is ____ J.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 450,
+    "solution": "W = ∫(5y + 20) dy from 0 to 10 = [5y^2/2 + 20y] from 0 to 10 = 250 + 200 = 450 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 61,
+    "question_type": "mcq",
+    "question_text": "Given below is the plot of a potential energy function U(x) for a system, in which a particle is in one dimensional motion, while a conservative force F(x) acts on it. Suppose that E_mech = 8 J, the incorrect statement for this system is:",
+    "options": [
+      "at x > x4, K.E. is constant throughout the region.",
+      "at x < x1, K.E. is smallest and the particle is moving at the slowest speed.",
+      "at x = x2, K.E. is greatest and the particle is moving at the fastest speed.",
+      "at x = x3, K.E. = 4 J"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "At x < x1, U = 8 J (constant), so K = E_mech - U = 0 J, meaning the particle cannot move in that region (it is at rest), making statement B incorrect.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 62,
+    "question_type": "mcq",
+    "question_text": "An automobile of mass m accelerates starting from the origin and initially at rest, while the engine supplies constant power P. The position is given as a function of time by:",
+    "options": [
+      "(9P / 8m)^(1/2) t^(3/2)",
+      "(8P / 9m)^(1/2) t^(2/3)",
+      "(9m / 8P)^(1/2) t^(3/2)",
+      "(8P / 9m)^(1/2) t^(3/2)"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "P = m v^2 (dv/dx) => v^3 = 3Px/m => v = dx/dt = (3Px/m)^(1/3). Integrating gives x^(2/3) = (2/3)(3P/m)^(1/3) t => x = (8P / 9m)^(1/2) t^(3/2).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 63,
+    "question_type": "numerical",
+    "question_text": "A uniform chain of length 3 m and mass 3 kg overhangs a smooth table with 2 m lying on the table. If K is the kinetic energy of the chain in J as it completely slips off the table, then the value of K is ____. (Take g = 10 m/s^2)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 40,
+    "solution": "By conservation of energy, U_i + K_i = U_f + K_f => -1 * 10 * 0.5 + 0 = -3 * 10 * 1.5 + K.E. => K.E. = 45 - 5 = 40 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 64,
+    "question_type": "numerical",
+    "question_text": "Two persons A and B perform same amount of work in moving a body through a certain distance d with application of forces acting at angles 45° and 60° with the direction of displacement respectively. The ratio of force applied by person A to the force applied by person B is 1/√x. The value of x is ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 2,
+    "solution": "W1 = W2 => F1 d cos 45° = F2 d cos 60° => F1/F2 = (1/2) / (1/√2) = 1/√2. Thus x = 2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 65,
+    "question_type": "numerical",
+    "question_text": "An engine is attached to a wagon through a shock absorber of length 1.5 m. The system with a total mass of 40,000 kg is moving with a speed of 72 km/h when the brakes are applied to bring it to rest. In the process of the system being brought to rest, the spring of the shock absorber gets compressed by 1.0 m. If 90% of energy of the wagon is lost due to friction, the spring constant is ____ × 10^5 N/m.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 16,
+    "solution": "v = 72 km/h = 20 m/s. Remaining 10% energy compresses the spring: (1/2) k x^2 = (10/100) * (1/2) m v^2 => k = m v^2 / (10 x^2) = (40000 * 400) / 10 = 16 × 10^5 N/m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 66,
+    "question_type": "mcq",
+    "question_text": "A body of mass m dropped from a height h reaches the ground with a speed of 0.8√(gh). The value of work done by the air-friction is:",
+    "options": [
+      "-0.68 mgh",
+      "mgh",
+      "0.64 mgh",
+      "1.64 mgh"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "W_air = ΔK - ΔU = (1/2) m (0.64 gh) - mgh = 0.32 mgh - mgh = -0.68 mgh.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 67,
+    "question_type": "numerical",
+    "question_text": "A ball of mass 100 g is dropped from a height h = 10 cm on a platform fixed at the top of a vertical spring (as shown in figure). The ball stays on the platform and the platform is depressed by a distance h/2. The spring constant is ____ N/m. (Use g = 10 m/s^2)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 120,
+    "solution": "Loss in gravitational P.E. = Gain in spring P.E. => mg(h + h/2) = (1/2) k (h/2)^2 => 3mgh/2 = kh^2/8 => k = 12mg/h = (12 * 0.1 * 10)/0.1 = 120 N/m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 68,
+    "question_type": "mcq",
+    "question_text": "A particle experiences a variable force F = (4xi + 3y^2j) in a horizontal x-y plane. Assume distance in meters and force in newton. If the particle moves from point (1, 2) to point (2, 3) in the x-y plane, then Kinetic Energy changes by:",
+    "options": [
+      "25 J",
+      "50 J",
+      "12.5 J",
+      "0 J"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "ΔKE = W = ∫4x dx (1 to 2) + ∫3y^2 dy (2 to 3) = [2x^2]_1^2 + [y^3]_2^3 = (8 - 2) + (27 - 8) = 6 + 19 = 25 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 69,
+    "question_type": "mcq",
+    "question_text": "Potential energy as a function of r is given by U = A/r^10 - B/r^5, where r is the interatomic distance, A and B are positive constants. The equilibrium distance between the two atoms will be:",
+    "options": [
+      "(A/B)^(1/5)",
+      "(B/A)^(1/5)",
+      "(2A/B)^(1/5)",
+      "(B/2A)^(1/5)"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "For equilibrium, dU/dr = 0 => -10A/r^11 + 5B/r^6 = 0 => r^5 = 2A/B => r = (2A/B)^(1/5).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 70,
+    "question_type": "numerical",
+    "question_text": "A 0.5 kg block moving at a speed of 12 m/s compresses a spring through a distance 30 cm when its speed is halved. The spring constant of the spring will be ____ N/m.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 600,
+    "solution": "By conservation of energy: (1/2) m (u^2 - v^2) = (1/2) k x^2 => 0.5 * (12^2 - 6^2) = k * (0.3)^2 => 0.5 * 108 = 0.09 k => k = 600 N/m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 71,
+    "question_type": "mcq",
+    "question_text": "Arrange the four graphs in descending order of total work done; where W1, W2, W3 and W4 are the work done corresponding to figure a, b, c and d respectively.",
+    "options": [
+      "W3 > W2 > W1 > W4",
+      "W3 > W2 > W4 > W1",
+      "W2 > W3 > W4 > W1",
+      "W2 > W3 > W1 > W4"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "From the areas under the F-x curves: W1 = 0, W2 > 0, W3 > W2 > 0, and W4 < 0. Descending order: W3 > W2 > W1 > W4.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 72,
+    "question_type": "numerical",
+    "question_text": "A pendulum is suspended by a string of length 250 cm. The mass of the bob of the pendulum is 200 g. The bob is pulled aside until the string is at 60° with vertical as shown in the figure. After releasing the bob, the maximum velocity attained by the bob will be ____ m/s. (if g = 10 m/s^2)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 5,
+    "solution": "(1/2) m v^2 = mg(l - l cos 60°) = mgl/2 => v = sqrt(gl) = sqrt(10 * 2.5) = 5 m/s.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597937/edvedum_wpe_pyq/wpe_acadxl_q72.png",
+    "marks": 4
+  },
+  {
+    "qNum": 73,
+    "question_type": "mcq",
+    "question_text": "Water falls from a 40 m high dam at the rate of 9 × 10^4 kg per hour. Fifty percent of gravitational potential energy can be converted into electrical energy. Using this hydroelectric energy number of 100 W lamps that can be lit is: (Take g = 10 m/s^2)",
+    "options": [
+      "25",
+      "50",
+      "100",
+      "18"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "(1/2) * (Δm/Δt) g h = n * P => 0.5 * (9 × 10^4 / 3600) * 10 * 40 = 100 n => 5000 = 100 n => n = 50.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 74,
+    "question_type": "mcq",
+    "question_text": "A particle of mass 500 g is moving in a straight line with velocity v = b x^(5/2). The work done by the net force during its displacement from x = 0 to x = 4 m is: (Take b = 0.25 m^(-3/2) s^(-1))",
+    "options": [
+      "2 J",
+      "4 J",
+      "8 J",
+      "16 J"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "W_all = ΔK = (1/2) m b^2 (x2^5 - x1^5) = (1/2) * 0.5 * (1/16) * (4^5 - 0) = 1024 / 64 = 16 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 75,
+    "question_type": "mcq",
+    "question_text": "In the given figure, the block of mass m is dropped from the point 'A'. The expression for kinetic energy of block when it reaches point 'B' is:",
+    "options": [
+      "m g y0",
+      "(1/2) m g y0^2",
+      "(1/2) m g y^2",
+      "m g (y - y0)"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Loss in potential energy from height y to (y - y0) is mg y0. By conservation of energy, K_B = mg y0.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597938/edvedum_wpe_pyq/wpe_acadxl_q75.png",
+    "marks": 4
+  },
+  {
+    "qNum": 76,
+    "question_type": "mcq",
+    "question_text": "A body of mass 0.5 kg travels on straight line path with velocity v = (3x^2 + 4) m/s. The net work done by the force during its displacement from x = 0 to x = 2 m is:",
+    "options": [
+      "64 J",
+      "60 J",
+      "120 J",
+      "128 J"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "At x = 0, v_i = 4 m/s. At x = 2, v_f = 3(4) + 4 = 16 m/s. W = ΔKE = (1/2)(0.5)(16^2 - 4^2) = 0.25 * (256 - 16) = 60 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 77,
+    "question_type": "mcq",
+    "question_text": "As per the given figure, two blocks each of mass 250 g are connected to a spring of spring constant 2 N/m. If both are given velocity v in opposite directions, then maximum elongation of the spring is:",
+    "options": [
+      "v / (2√2)",
+      "v / 2",
+      "v / 4",
+      "v / √2"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Loss in K.E. of both blocks = Gain in spring energy => 2 * (1/2) m v^2 = (1/2) k x^2 => 0.25 v^2 = x^2 => x = v/2.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597375/edvedum_wpe_pyq/wpe_acadxl_q77.png",
+    "marks": 4
+  },
+  {
+    "qNum": 78,
+    "question_type": "mcq",
+    "question_text": "Sand is being dropped from a stationary dropper at a rate of 0.5 kg/s on a conveyor belt moving with a velocity of 5 m/s. The power needed to keep belt moving with the same velocity will be:",
+    "options": [
+      "1.25 W",
+      "2.5 W",
+      "6.25 W",
+      "12.5 W"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "F = (dm/dt) v = 0.5 * 5 = 2.5 N. P = F v = 2.5 * 5 = 12.5 W.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 79,
+    "question_type": "numerical",
+    "question_text": "Two inclined planes (45° and 30°) are placed as shown in figure. A block is projected from the Point A of inclined plane AB along its surface with a velocity just sufficient to carry it to the top Point B at a height 10 m. After reaching the Point B the block slides down on inclined plane BC. Time it takes to reach to the point C from point A is t(√2 + 1) s. The value of t is ____. (use g = 10 m/s^2)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 2,
+    "solution": "v0 = sqrt(2gh) = 10√2 m/s. For A to B: t1 = v0 / (g sin 45°) = 2 s. For B to C: s = h / sin 30° = 20 m, a = g sin 30° = 5 m/s^2 => 20 = 0.5 * 5 * t2^2 => t2 = 2√2 s. Total time = 2(√2 + 1) s, so t = 2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 80,
+    "question_type": "numerical",
+    "question_text": "A block of mass 'm' (as shown in figure) moving with kinetic energy E compresses a spring through a distance 25 cm when its speed is halved. The value of spring constant of used spring will be n E N/m for n = ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 24,
+    "solution": "-(1/2) K x^2 = E/4 - E = -3E/4 => K = 3E / (2x^2) = 3E / (2 * (1/4)^2) = 24 E N/m. Thus n = 24.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 81,
+    "question_type": "mcq",
+    "question_text": "A bullet of mass 200 g having initial kinetic energy 90 J is shot inside a long swimming pool as shown in the figure. If its kinetic energy reduces to 40 J within 1 s, the minimum length of the pool, the bullet has to travel so that it completely comes to rest is:",
+    "options": [
+      "45 m",
+      "90 m",
+      "125 m",
+      "25 m"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "(1/2)(0.2) v0^2 = 90 => v0 = 30 m/s. After 1 s: (1/2)(0.2) v^2 = 40 => v = 20 m/s. Retardation a = 10 m/s^2. Stopping distance = v0^2 / (2a) = 900 / 20 = 45 m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 82,
+    "question_type": "mcq",
+    "question_text": "If momentum of a body is increased by 20%, then its kinetic energy increases by:",
+    "options": [
+      "36%",
+      "40%",
+      "44%",
+      "48%"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "K = p^2/(2m). New momentum p' = 1.2 p => K' = 1.44 K. Percentage increase = (1.44 - 1) * 100 = 44%.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 83,
+    "question_type": "numerical",
+    "question_text": "A spherical body of mass 2 kg starting from rest acquires a kinetic energy of 10000 J at the end of 5th second. The force acted on the body is ____ N.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 40,
+    "solution": "(1/2)(2) v^2 = 10000 => v = 100 m/s. Since u = 0 and t = 5 s, a = v/t = 20 m/s^2. Force F = ma = 2 * 20 = 40 N.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 84,
+    "question_type": "numerical",
+    "question_text": "A body of mass 1 kg begins to move under the action of a time dependent force F = (ti + 3t^2j) N, where i and j are the unit vectors along x and y axis. The power developed by above force at the time t = 2 s will be ____ W.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 100,
+    "solution": "a = F/m = ti + 3t^2j => v = ∫a dt = (t^2/2)i + t^3j. P = F·v = t^3/2 + 3t^5. At t = 2 s, P = 8/2 + 3(32) = 4 + 96 = 100 W.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 85,
+    "question_type": "numerical",
+    "question_text": "An object of mass m initially at rest on a smooth horizontal plane starts moving under the action of force F = 2 N. In the process of its linear motion, the angle θ (as shown in figure) between the direction of force and horizontal varies as θ = kx, where k is a constant and x is the distance covered by the object from its initial position. The expression of kinetic energy of the object will be E = (n/k) sin θ. The value of n is ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 2,
+    "solution": "K.E. = W = ∫F cos(kx) dx = 2 ∫cos(kx) dx = (2/k) sin(kx) = (2/k) sin θ. Hence n = 2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 86,
+    "question_type": "numerical",
+    "question_text": "A 0.4 kg mass takes 8 s to reach ground when dropped from a certain height P above surface of earth. The loss of potential energy in the last second of fall is ____ J. (Take g = 10 m/s^2)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 300,
+    "solution": "Distance fallen in 8th second: S8 = 0 + (1/2) * 10 * (2*8 - 1) = 75 m. Loss in P.E. = m g S8 = 0.4 * 10 * 75 = 300 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 87,
+    "question_type": "mcq",
+    "question_text": "Identify the correct statements from the following:\n(A) Work done by a man in lifting a bucket out of a well by means of a rope tied to the bucket is negative\n(B) Work done by gravitational force in lifting a bucket out of a well by a rope tied to the bucket is negative\n(C) Work done by friction on a body sliding down an inclined plane is positive\n(D) Work done by an applied force on a body moving on a rough horizontal plane with uniform velocity is zero\n(E) Work done by the air resistance on an oscillating pendulum is negative",
+    "options": [
+      "B and E only",
+      "A and C only",
+      "B, D and E only",
+      "B and D only"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Only B (gravity acts opposite to upward displacement) and E (air resistance opposes motion) are correct.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 88,
+    "question_type": "numerical",
+    "question_text": "A body of mass 2 kg is initially at rest. It starts moving unidirectionally under the influence of a source of constant power P. Its displacement in 4 s is (1/3) α^2 √P m. The value of α will be ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 4,
+    "solution": "(1/2) m v^2 = P t => v = sqrt(2Pt/m) = sqrt(Pt). x = ∫sqrt(Pt) dt from 0 to 4 = (2/3) √P [t^(3/2)]_0^4 = (16/3) √P = (1/3) * 4^2 * √P. Hence α = 4.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 89,
+    "question_type": "numerical",
+    "question_text": "A lift of mass M = 500 kg is descending with speed of 2 m/s. Its supporting cable begins to slip thus allowing it to fall with a constant acceleration of 2 m/s^2. The kinetic energy of the lift at the end of fall through a distance of 6 m will be ____ kJ.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 7,
+    "solution": "v^2 = u^2 + 2as = 2^2 + 2(2)(6) = 28 m^2/s^2. K.E. = (1/2) * 500 * 28 = 7000 J = 7 kJ.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 90,
+    "question_type": "numerical",
+    "question_text": "A small particle moves to position 5i - 2j + k from its initial position 2i + 3j - 4k under the action of force 5i + 2j + 7k N. The value of work done will be ____ J.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 40,
+    "solution": "Δr = (5-2)i + (-2-3)j + (1+4)k = 3i - 5j + 5k. W = F·Δr = 5(3) + 2(-5) + 7(5) = 15 - 10 + 35 = 40 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 91,
+    "question_type": "numerical",
+    "question_text": "A force F = (5 + 3y^2) acts on a particle in the y-direction, where F is in newton and y is in meter. The work done by the force during a displacement from y = 2 m to y = 5 m is ____ J.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 132,
+    "solution": "W = ∫(5 + 3y^2) dy from 2 to 5 = [5y + y^3]_2^5 = (25 + 125) - (10 + 8) = 150 - 18 = 132 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 92,
+    "question_type": "numerical",
+    "question_text": "A block is fastened to a horizontal spring. The block is pulled to a distance x = 10 cm from its equilibrium position (at x = 0) on a frictionless surface from rest. The energy of the block at x = 5 cm is 0.25 J. The spring constant of the spring is ____ N/m.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 50,
+    "solution": "Taking 0.25 J as the total mechanical energy (per official NTA key): (1/2) k A^2 = 0.25 => 0.5 * k * (0.1)^2 = 0.25 => k = 50 N/m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 93,
+    "question_type": "numerical",
+    "question_text": "A particle of mass 10 g moves in a straight line with retardation 2x, where x is the displacement in SI units. Its loss of kinetic energy for above displacement is (10/x)^(-n) J. The value of n will be ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 2,
+    "solution": "v dv = -2x dx => (1/2)(v_f^2 - v_i^2) = -x^2 => |ΔKE| = m x^2 = 0.01 x^2 = (x/10)^2 = (10/x)^(-2). Thus n = 2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 94,
+    "question_type": "numerical",
+    "question_text": "The momentum of a body is increased by 50%. The percentage increase in the kinetic energy of the body is ____ %.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 125,
+    "solution": "p' = 1.5 p => K' = (1.5)^2 K = 2.25 K. Percentage increase = (2.25 - 1) * 100 = 125%.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 95,
+    "question_type": "numerical",
+    "question_text": "A body of mass 5 kg is moving with a momentum of 10 kg m/s. Now a force of 2 N acts on the body in the direction of its motion for 5 s. The increase in the kinetic energy of the body is ____ J.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 30,
+    "solution": "p_f = p_i + F t = 10 + 2*5 = 20 kg m/s. ΔK = (p_f^2 - p_i^2)/(2m) = (400 - 100)/(2*5) = 300/10 = 30 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 96,
+    "question_type": "numerical",
+    "question_text": "A closed circular tube of average radius 15 cm, whose inner walls are rough, is kept in vertical plane. A block of mass 1 kg just fits inside the tube. The speed of block is 22 m/s when it is introduced at the top of tube. After completing five oscillations, the block stops at the bottom region of tube. The work done by the tube on the block is ____ J. (Given g = 10 m/s^2)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 245,
+    "solution": "Total mechanical energy lost = (1/2) m v^2 + m g (2r) = (1/2)(1)(22^2) + 1(10)(0.3) = 242 + 3 = 245 J.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597376/edvedum_wpe_pyq/wpe_acadxl_q96.png",
+    "marks": 4
+  },
+  {
+    "qNum": 97,
+    "question_type": "numerical",
+    "question_text": "If the maximum load carried by an elevator is 1400 kg (600 kg passengers + 800 kg elevator), which is moving up with a uniform speed of 3 m/s and the frictional force acting on it is 2000 N, then the maximum power used by the motor is ____ kW. (g = 10 m/s^2)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 48,
+    "solution": "F_max = 1400 * 10 + 2000 = 16000 N. P = F_max * v = 16000 * 3 = 48000 W = 48 kW.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 98,
+    "question_type": "numerical",
+    "question_text": "A force F = (2 + 3x)i acts on a particle in the x direction where F is in newton and x is in meter. The work done by this force during a displacement from x = 0 to x = 4 m is ____ J.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 32,
+    "solution": "W = ∫(2 + 3x) dx from 0 to 4 = [2x + (3/2)x^2]_0^4 = 8 + 24 = 32 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 99,
+    "question_type": "numerical",
+    "question_text": "A block of mass 5 kg starting from rest is pulled up on a smooth incline plane making an angle of 30° with horizontal with an effective acceleration of 1 m/s^2. The power delivered by the pulling force at t = 10 s from the start is ____ W.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 300,
+    "solution": "F - mg sin 30° = ma => F = 5(1) + 50(0.5) = 30 N. At t = 10 s, v = 0 + 1(10) = 10 m/s. P = F v = 30 * 10 = 300 W.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 100,
+    "question_type": "numerical",
+    "question_text": "To maintain a speed of 80 km/h by a bus of mass 500 kg on a plane rough road for 4 km distance, the work done by the engine of the bus will be ____ kJ. (The coefficient of friction between tyre of bus and road is 0.04)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 784,
+    "solution": "W = f * s = μ m g s = 0.04 * 500 * 9.8 * 4000 = 784000 J = 784 kJ.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 101,
+    "question_type": "mcq",
+    "question_text": "The ratio of powers of two motors is (3√x) / (√x + 1) that are capable of raising 300 kg water in 5 minutes and 50 kg water in 2 minutes respectively from a well of 100 m deep. The value of x will be:",
+    "options": [
+      "16",
+      "2",
+      "2.4",
+      "4"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "P1/P2 = (m1/t1)/(m2/t2) = (300/5)/(50/2) = 60/25 = 2.4. Given 3√x / (√x + 1) = 2.4 => 3√x = 2.4√x + 2.4 => 0.6√x = 2.4 => √x = 4 => x = 16.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 102,
+    "question_type": "numerical",
+    "question_text": "A car accelerates from rest to u m/s. The energy spent in this process is E J. The energy required to accelerate the car from u m/s to 2u m/s is nE J. The value of n is ____.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 3,
+    "solution": "E = (1/2) m u^2. For u to 2u: nE = (1/2) m [(2u)^2 - u^2] = (1/2) m (3u^2) = 3E. Thus n = 3.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 103,
+    "question_type": "numerical",
+    "question_text": "A block of mass 10 kg is moving along x-axis under the action of force F = 5x N. The work done by the force in moving the block from x = 2 m to 4 m will be ____ J.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 30,
+    "solution": "W = ∫5x dx from 2 to 4 = [5x^2 / 2]_2^4 = 5(16 - 4)/2 = 30 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 104,
+    "question_type": "mcq",
+    "question_text": "Two bodies of mass 4 g and 25 g are moving with equal kinetic energies. The ratio of magnitude of their linear momentum is:",
+    "options": [
+      "3:5",
+      "5:4",
+      "2:5",
+      "4:5"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "K = p^2/(2m). Since K1 = K2, p1/p2 = sqrt(m1/m2) = sqrt(4/25) = 2/5.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 105,
+    "question_type": "mcq",
+    "question_text": "A block of mass 100 kg slides over a distance of 10 m on a horizontal surface. If the coefficient of friction between the surfaces is 0.4, then the work done against friction (in J) is:",
+    "options": [
+      "4200",
+      "3900",
+      "4000",
+      "4500"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "f = μmg = 0.4 * 100 * 10 = 400 N. Work done against friction W = f * s = 400 * 10 = 4000 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 106,
+    "question_type": "mcq",
+    "question_text": "The potential energy function (in J) of a particle in a region of space is given as U = (2x^2 + 3y^3 + 2z). Here x, y and z are in meter. The magnitude of x-component of force (in N) acting on the particle at point P(1, 2, 3) m is:",
+    "options": [
+      "2",
+      "6",
+      "4",
+      "8"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "F_x = -∂U/∂x = -4x. At (1, 2, 3), |F_x| = |-4 * 1| = 4 N.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 107,
+    "question_type": "mcq",
+    "question_text": "A bob of mass m is suspended by a light string of length L. It is imparted a minimum horizontal velocity at the lowest point A such that it just completes half circle reaching the top most position B. The ratio of kinetic energies (K.E.)_A / (K.E.)_B is:",
+    "options": [
+      "3:2",
+      "5:1",
+      "2:5",
+      "1:5"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "At the top point B, V_H = sqrt(gL). By energy conservation, (1/2)mV_L^2 = (1/2)mV_H^2 + mg(2L) => V_L = sqrt(5gL). Ratio (K.E.)_A / (K.E.)_B = (5gL)/(gL) = 5:1.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597940/edvedum_wpe_pyq/wpe_acadxl_q107.png",
+    "marks": 4
+  },
+  {
+    "qNum": 108,
+    "question_type": "mcq",
+    "question_text": "The bob of a pendulum was released from a horizontal position. The length of the pendulum is 10 m. If it dissipates 10% of its initial energy against air resistance, the speed with which the bob arrives at the lowest point is: (Use g = 10 m/s^2)",
+    "options": [
+      "6√5 m/s",
+      "5√6 m/s",
+      "5√5 m/s",
+      "2√5 m/s"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "(9/10) mgl = (1/2) m v^2 => v^2 = (9/5) * 10 * 10 = 180 => v = sqrt(180) = 6√5 m/s.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 109,
+    "question_type": "mcq",
+    "question_text": "A particle is placed at the point A (height 1 m) of a frictionless track ABC as shown in figure. It is gently pushed towards right. The speed of the particle when it reaches the point B (height 0.5 m) is: (Take g = 10 m/s^2)",
+    "options": [
+      "20 m/s",
+      "√10 m/s",
+      "2√10 m/s",
+      "10 m/s"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "0 + mg(1) = (1/2) m v^2 + mg(0.5) => (1/2) v^2 = 0.5 g => v = sqrt(g) = √10 m/s.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597379/edvedum_wpe_pyq/wpe_acadxl_q109.png",
+    "marks": 4
+  },
+  {
+    "qNum": 110,
+    "question_type": "mcq",
+    "question_text": "A block of mass 1 kg is pushed up a surface inclined to horizontal at an angle of 60° by a force of 10 N parallel to the inclined surface as shown in figure (μ_s = 0.1). When the block is pushed up by 10 m along inclined surface, the work done against frictional force is: (g = 10 m/s^2)",
+    "options": [
+      "5√3 J",
+      "5 J",
+      "5 × 10^3 J",
+      "10 J"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Work done against friction = μ N * d = μ (mg cos 60°) * 10 = 0.1 * (1 * 10 * 0.5) * 10 = 5 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 111,
+    "question_type": "mcq",
+    "question_text": "A body of mass 2 kg begins to move under the action of a time dependent force given by F = (6ti + 6t^2j) N. The power developed by the force at the time t is given by:",
+    "options": [
+      "(6t^4 + 9t^5) W",
+      "(3t^3 + 6t^5) W",
+      "(9t^5 + 6t^3) W",
+      "(9t^3 + 6t^5) W"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "a = F/m = 3ti + 3t^2j => v = ∫a dt = (3t^2/2)i + t^3j. Power P = F·v = 6t(3t^2/2) + 6t^2(t^3) = (9t^3 + 6t^5) W.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 112,
+    "question_type": "mcq",
+    "question_text": "If a rubber ball falls from a height h and rebounds up to the height of h/2, the percentage loss of total energy of the initial system as well as velocity of ball before it strikes the ground, respectively, are:",
+    "options": [
+      "50%, √(2gh)",
+      "50%, √(gh)",
+      "40%, √(2gh)",
+      "50%, √(gh/2)"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Velocity just before striking the ground v = √(2gh). Loss in energy = mgh - mg(h/2) = mgh/2. % loss = (mgh/2 / mgh) * 100 = 50%.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 113,
+    "question_type": "mcq",
+    "question_text": "A body of m kg slides from rest along the curve of vertical circle from point A to B in frictionless path. The velocity of the body at B is: (given, R = 14 m, g = 10 m/s^2 and √2 = 1.4)",
+    "options": [
+      "16.7 m/s",
+      "10.6 m/s",
+      "19.8 m/s",
+      "21.9 m/s"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "By work-energy theorem: mg(R/√2 + R) = (1/2) m v_B^2 => v_B = √(gR(√2 + 2)) = √(140 * 3.414) ≈ 21.9 m/s.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597942/edvedum_wpe_pyq/wpe_acadxl_q113.png",
+    "marks": 4
+  },
+  {
+    "qNum": 114,
+    "question_type": "mcq",
+    "question_text": "A body of mass 50 kg is lifted to a height of 20 m from the ground in the two different ways as shown in the figures. The ratio of work done against gravity in both the respective cases will be:",
+    "options": [
+      "1:2",
+      "√3:2",
+      "2:1",
+      "1:1"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Gravity is a conservative force, so work done against gravity depends only on vertical displacement and is independent of the path. Hence ratio = 1:1.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 115,
+    "question_type": "mcq",
+    "question_text": "A body is moving unidirectionally under the influence of a constant power source. Its displacement in time t is proportional to:",
+    "options": [
+      "t",
+      "t^(3/2)",
+      "t^2",
+      "t^(2/3)"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "P = constant => m v (dv/dt) = C => v^2/2 = Ct => v ∝ t^(1/2) => s ∝ t^(3/2).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 116,
+    "question_type": "mcq",
+    "question_text": "A bullet of mass 50 g is fired with a speed 100 m/s on a plywood and emerges with 40 m/s. The percentage loss of kinetic energy is:",
+    "options": [
+      "84%",
+      "16%",
+      "32%",
+      "44%"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "% loss = ((100^2 - 40^2) / 100^2) * 100 = (10000 - 1600) / 100 = 84%.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 117,
+    "question_type": "mcq",
+    "question_text": "A block (m = 5 kg) is simply released from the top of an inclined plane (30°, smooth) from height 5 m onto a horizontal rough surface (μ = 0.5) leading to a spring (k = 100 N/m). The maximum compression in the spring when the block hits the spring is:",
+    "options": [
+      "√6 m",
+      "√5 m",
+      "1 m",
+      "2 m"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "W_g + W_fr + W_s = 0 => 5*10*5 - 0.5*5*10*x - (1/2)(100)x^2 = 0 => 250 = 25x + 50x^2 => 2x^2 + x - 10 = 0 => x = 2 m.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 118,
+    "question_type": "mcq",
+    "question_text": "A particle of mass m moves on a straight line with its velocity increasing with distance according to the equation v = α√x, where α is a constant. The total work done by all the forces applied on the particle during its displacement from x = 0 to x = d will be:",
+    "options": [
+      "m / (2α^2 d)",
+      "m α d / 2",
+      "2 m α^2 d",
+      "m α^2 d / 2"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "At x = 0, v = 0. At x = d, v = α√d. W = ΔK = (1/2) m (α√d)^2 - 0 = m α^2 d / 2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 119,
+    "question_type": "numerical",
+    "question_text": "A force (3x^2 + 2x - 5) N displaces a body from x = 2 m to x = 4 m. Work done by this force is ____ J.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 58,
+    "solution": "W = ∫(3x^2 + 2x - 5) dx from 2 to 4 = [x^3 + x^2 - 5x]_2^4 = (64 + 16 - 20) - (8 + 4 - 10) = 60 - 2 = 58 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 120,
+    "question_type": "mcq",
+    "question_text": "A force F = 2i + bj + k is applied on a particle and it undergoes a displacement s = i - 2j - k. What will be the value of b, if work done on the particle is zero?",
+    "options": [
+      "0",
+      "1/2",
+      "2",
+      "1/3"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "W = F·s = 0 => (2)(1) + (b)(-2) + (1)(-1) = 0 => 2 - 2b - 1 = 0 => 2b = 1 => b = 1/2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 121,
+    "question_type": "numerical",
+    "question_text": "A force f = x^2yi + y^2j acts on a particle in a plane x + y = 10. The work done by this force during a displacement from (0, 0) to (4 m, 2 m) is ____ J (round off to the nearest integer).",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 152,
+    "solution": "Since y = 10 - x, W = ∫x^2(10 - x) dx (0 to 4) + ∫y^2 dy (0 to 2) = [10x^3/3 - x^4/4]_0^4 + [y^3/3]_0^2 = 640/3 - 256/4 + 8/3 = 216 - 64 = 152 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 122,
+    "question_type": "mcq",
+    "question_text": "A ball having kinetic energy KE is projected at an angle of 60° from the horizontal. What will be the kinetic energy of ball at the highest point of its flight?",
+    "options": [
+      "KE / 8",
+      "KE / 2",
+      "KE / 16",
+      "KE / 4"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "At the highest point, speed v = u cos 60° = u/2. Kinetic energy = (1/2) m (u/2)^2 = KE / 4.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 123,
+    "question_type": "mcq",
+    "question_text": "A force F = α + βx^2 acts on an object in the x-direction. The work done by the force is 5 J when the object is displaced by 1 m. If the constant α = 1 N then β will be:",
+    "options": [
+      "15 N/m^2",
+      "12 N/m^2",
+      "8 N/m^2",
+      "10 N/m^2"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "ΔW = ∫(α + βx^2) dx from 0 to 1 = α + β/3 = 5. Given α = 1 => β/3 = 4 => β = 12 N/m^2.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 124,
+    "question_type": "mcq",
+    "question_text": "A bead of mass 'm' slides without friction on the wall of a vertical circular hoop of radius 'R' as shown in figure. The bead moves under the combined action of gravity and a massless spring (k) attached to the bottom of the hoop. The equilibrium length of the spring is 'R'. If the bead is released from top of the hoop with zero initial speed, velocity of bead when the length of spring becomes 'R' would be:",
+    "options": [
+      "√(3Rg + kR^2/m)",
+      "2√(gR + kR^2/m)",
+      "√(2Rg + kR^2/m)",
+      "√(2Rg + 4kR^2/m)"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "W_g = mg(2R - R cos 60°) = 3mgR/2. W_s = -(1/2)k(0^2 - R^2) = kR^2/2. By work-energy theorem: (1/2)mv^2 = 3mgR/2 + kR^2/2 => v = √(3Rg + kR^2/m).",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797597942/edvedum_wpe_pyq/wpe_acadxl_q124.png",
+    "marks": 4
+  },
+  {
+    "qNum": 125,
+    "question_type": "mcq",
+    "question_text": "Given below are two statements: one is labelled as Assertion A and the other is labelled as Reason R.\nAssertion A: In a central force field, the work done is independent of the path chosen.\nReason R: Every force encountered in mechanics does not have an associated potential energy.\nIn the light of the above statements, choose the most appropriate answer from the options given below:",
+    "options": [
+      "A is false but R is true",
+      "Both A and R are true but R is NOT the correct explanation of A",
+      "A is true but R is false",
+      "Both A and R are true and R is the correct explanation of A"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Central forces are conservative, so work done is path-independent (A is true). Non-conservative forces like friction do not have associated potential energy (R is true), but R does not explain A.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 126,
+    "question_type": "mcq",
+    "question_text": "A body of mass 4 kg is placed on a plane at a point P having coordinate (3, 4) m. Under the action of force F = (2i + 3j) N, it moves to a new point Q having coordinates (6, 10) m in 4 s. The average power and instantaneous power at the end of 4 s are in the ratio of:",
+    "options": [
+      "13:6",
+      "4:3",
+      "1:2",
+      "6:13"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Δr = 3i + 6j. <P> = F·Δr / t = (2*3 + 3*6)/4 = 24/4 = 6 W. a = F/m = (1/2)i + (3/4)j. At t = 4 s, v = at = 2i + 3j. P_ins = F·v = 2*2 + 3*3 = 13 W. Ratio = 6:13.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 127,
+    "question_type": "mcq",
+    "question_text": "A sand dropper drops sand of mass m(t) on a conveyor belt at a rate proportional to the square root of speed (v) of the belt, i.e., dm/dt ∝ √v. If P is the power delivered to run the belt at constant speed then which of the following relationship is true?",
+    "options": [
+      "P ∝ √v",
+      "P ∝ v",
+      "P^2 ∝ v^5",
+      "P^2 ∝ v^3"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "F = v(dm/dt) = k v^(3/2). Power P = F v = k v^(5/2) => P^2 ∝ v^5.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 128,
+    "question_type": "mcq",
+    "question_text": "A piston of mass M is hung from a massless spring whose restoring force law goes as F = -kx^3, where k is the spring constant of appropriate dimension. The piston separates the vertical chamber into two parts, where the bottom part is filled with 'n' moles of an ideal gas. An external work is done on the gas isothermally (at a constant temperature T) with the help of a heating filament mounted in lower part of the chamber, so that the piston goes up from a height L0 to L1. The total energy delivered by the filament is (Assume spring to be in its natural length before heating):",
+    "options": [
+      "3nRT ln(L1/L0) + 2Mg(L1 - L0) + (k/3)(L1^3 - L0^3)",
+      "nRT ln(L1^2/L0) + (Mg/2)(L1 - L0) + (k/2)(L1^4 - L0^4)",
+      "nRT ln(L1/L0) + Mg(L1 - L0) + (k/4)(L1^4 - L0^4)",
+      "nRT ln(L1/L0) + Mg(L1 - L0) + (3k/4)(L1^4 - L0^4)"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Total energy supplied = work done by gas + gain in gravitational P.E. + gain in spring P.E. = nRT ln(L1/L0) + Mg(L1 - L0) + (k/4)(L1^4 - L0^4).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 129,
+    "question_type": "mcq",
+    "question_text": "A particle is released from height S above the surface of the earth. At certain height its kinetic energy is three times its potential energy. The height from the surface of the earth and the speed of the particle at that instant are respectively:",
+    "options": [
+      "S/2, √(3gS/2)",
+      "S/2, √(3gS)",
+      "S/4, 3gS/2",
+      "S/4, √(3gS/2)"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "At height x: K = 3U => mg(S - x) = 3mgx => 4x = S => x = S/4. Speed v = √(2g(S - S/4)) = √(3gS/2).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 130,
+    "question_type": "mcq",
+    "question_text": "A block of mass 1 kg, moving along x with speed v_i = 10 m/s enters a rough region ranging from x = 0.1 m to x = 1.9 m. The retarding force acting on the block in this range is F_r = -kx N, with k = 10 N/m. Then the final speed of the block as it crosses rough region is:",
+    "options": [
+      "10 m/s",
+      "4 m/s",
+      "6 m/s",
+      "8 m/s"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "a = -10x => ∫v dv (10 to v) = -10 ∫x dx (0.1 to 1.9) => (v^2 - 100)/2 = -5(1.9^2 - 0.1^2) = -5(3.6) = -18 => v^2 = 64 => v = 8 m/s.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 131,
+    "question_type": "mcq",
+    "question_text": "A block of mass 25 kg is pulled along a horizontal surface by a force at an angle 45° with the horizontal. The friction coefficient between the block and the surface is 0.25. The work done in displacement of 5 m of the block at uniform velocity is:",
+    "options": [
+      "970 J",
+      "735 J",
+      "245 J",
+      "490 J"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "F/√2 = μ(mg - F/√2) => 1.25 F/√2 = 0.25 * 25 * 9.8 = 61.25 => F = 49√2 N. Work W = F s cos 45° = 49√2 * 5 * (1/√2) = 245 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 132,
+    "question_type": "mcq",
+    "question_text": "An object of mass 1000 g experiences a time dependent force F = (2ti + 3t^2j) N. The power generated by the force at time t is:",
+    "options": [
+      "(2t^2 + 3t^3) W",
+      "(2t^2 + 18t^3) W",
+      "(3t^3 + 5t^5) W",
+      "(2t^3 + 3t^5) W"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "m = 1 kg, a = 2ti + 3t^2j => v = t^2i + t^3j. Power P = F·v = (2ti + 3t^2j)·(t^2i + t^3j) = (2t^3 + 3t^5) W.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 133,
+    "question_type": "mcq",
+    "question_text": "Which one of the following forces cannot be expressed in terms of potential energy?",
+    "options": [
+      "Coulomb's force",
+      "Gravitational force",
+      "Frictional force",
+      "Restoring force"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Potential energy is defined only for conservative forces. Frictional force is non-conservative.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 134,
+    "question_type": "mcq",
+    "question_text": "A block of mass 2 kg is attached to one end of a massless spring whose other end is fixed at a wall. The spring-mass system moves on a frictionless horizontal table. The spring's natural length is 2 m and spring constant is 200 N/m. The block is pushed such that the length of the spring becomes 1 m and then released. At distance x m (x < 2) from the wall, the speed of the block will be:",
+    "options": [
+      "10[1 - (2 - x)]^(3/2) m/s",
+      "10[1 - (2 - x)^2]^(1/2) m/s",
+      "10[1 - (2 - x)^2] m/s",
+      "10[1 - (2 - x)^2]^2 m/s"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Initial compression x_i = 1 m, final compression x_f = 2 - x. By conservation of energy: (1/2) m v^2 = (1/2) k (x_i^2 - x_f^2) => v^2 = 100[1 - (2 - x)^2] => v = 10[1 - (2 - x)^2]^(1/2) m/s.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 135,
+    "question_type": "mcq",
+    "question_text": "Potential energy (V) versus distance (x) is given by the graph. Rank various regions as per the magnitudes of the force (F) acting on a particle from high to low.",
+    "options": [
+      "F_CD > F_AB > F_BC > F_DE",
+      "F_CD > F_DE > F_AB > F_BC",
+      "F_BC > F_CD > F_DE > F_AB",
+      "F_BC > F_AB > F_DE > F_CD"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "|F| = |dV/dx| = slope magnitude. From the graph: |F_BC| = 6, |F_AB| = 2, |F_DE| = 1, |F_CD| = 0. Ranking: F_BC > F_AB > F_DE > F_CD.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 136,
+    "question_type": "mcq",
+    "question_text": "A body of mass 2 kg is moving along x-direction such that its displacement as a function of time is given by x(t) = αt^2 + βt + γ m, where α = 1 m/s^2, β = 1 m/s and γ = 1 m. The work done on the body during the time interval t = 2 s to t = 3 s is ____ J.",
+    "options": [
+      "12",
+      "49",
+      "42",
+      "24"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "v(t) = dx/dt = 2t + 1. At t = 2 s, v_i = 5 m/s; at t = 3 s, v_f = 7 m/s. W = ΔKE = (1/2)(2)(7^2 - 5^2) = 49 - 25 = 24 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 137,
+    "question_type": "mcq",
+    "question_text": "Given below are two statements:\nStatement I: An object moves from position r1 to position r2 under a conservative force field F. The work done by the force is W = -∫ F·dr.\nStatement II: Any object moving from one location to another location can follow infinite number of paths. Therefore, the amount of work done by the object changes with the path it follows for a conservative force.\nIn the light of the above statements, choose the correct answer from the options given below:",
+    "options": [
+      "Both Statement I and Statement II are false",
+      "Statement I is false but Statement II is true",
+      "Statement I is true but Statement II is false",
+      "Both Statement I and Statement II are true"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Work done by a force is W = +∫F·dr (the negative integral is change in potential energy ΔU), so Statement I is false. Work done by a conservative force is path-independent, so Statement II is also false.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 138,
+    "question_type": "mcq",
+    "question_text": "A spherical ball of mass 2 kg falls from a height of 10 m and is brought to rest after penetrating 10 cm into sand. The average force exerted by sand on the ball is ____ N. (Take g = 10 m/s^2)",
+    "options": [
+      "1980",
+      "2020",
+      "2000",
+      "1000"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "mg(h + d) - Fd = 0 => F = mg(h + d)/d = 2 * 10 * (10 + 0.1) / 0.1 = 2020 N.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 139,
+    "question_type": "numerical",
+    "question_text": "A 1 kg block subjected to two simultaneous forces (2i + 3j + 4k) N and (3i - j - 2k) N is moved a distance of 25 m along (3i - 4j) direction. The work done in this process is ____ J.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 35,
+    "solution": "F_net = 5i + 2j + 2k N. Unit vector n = (3i - 4j)/5 => s = 25n = 15i - 20j m. W = F·s = 5(15) + 2(-20) = 75 - 40 = 35 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 140,
+    "question_type": "numerical",
+    "question_text": "A body of mass 2 kg begins to move under the influence of time dependent force F = (2ti + 6t^2j) N, where i and j are unit vectors along x and y-axis respectively. The power produced by the force at t = 2 s is ____ W.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 200,
+    "solution": "a = F/m = ti + 3t^2j => v = (t^2/2)i + t^3j. At t = 2 s, F = 4i + 24j N and v = 2i + 8j m/s. P = F·v = 4(2) + 24(8) = 8 + 192 = 200 W.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 141,
+    "question_type": "mcq",
+    "question_text": "A rain drop of mass 1 g starts with zero velocity from a height of 1 km. It hits the ground with a speed of 5 m/s. The work done by the unknown resistive force is ____ J. (take g = 10 m/s^2)",
+    "options": [
+      "-8.75",
+      "-8.35",
+      "-9.55",
+      "-9.98"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "mgh + W_r = (1/2)mv^2 => (10^-3)(10)(1000) + W_r = 0.5(10^-3)(25) => 10 + W_r = 0.0125 => W_r = -9.9875 ≈ -9.98 J.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 142,
+    "question_type": "mcq",
+    "question_text": "The velocity at which 6 kg mass (shown in figure, connected via pulley to 2 kg mass) strikes the ground when it is released from a height of 6 m above the ground is ____ m/s. Assume pulley is massless and string is light and inextensible. (Take g = 10 m/s^2)",
+    "options": [
+      "7.74",
+      "7.20",
+      "6.55",
+      "4.50"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "a = (6 - 2)g / (6 + 2) = g/2 = 5 m/s^2. v^2 = 2as = 2 * 5 * 6 = 60 => v = √60 ≈ 7.74 m/s.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 143,
+    "question_type": "mcq",
+    "question_text": "A body of mass 1 kg moves along a straight line with a velocity v = 2x^2. The work done by the body during displacement from x = 0 to 5 m is ____ J.",
+    "options": [
+      "0",
+      "250",
+      "1250",
+      "1000"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "At x = 0, v_i = 0. At x = 5 m, v_f = 2(25) = 50 m/s. W = ΔK = (1/2)(1)(50^2 - 0) = 1250 J.",
+    "image_url": null,
+    "marks": 4
+  }
+]

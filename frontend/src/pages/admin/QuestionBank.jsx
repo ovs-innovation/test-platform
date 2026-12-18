@@ -445,6 +445,7 @@ export default function AdminQuestionBank() {
       if (/motion in straight line/i.test(trimmed)) return 'Motion in straight line';
       if (/motion in (two|2)\s*dimension(s)?/i.test(trimmed) || /two\s*dimension/i.test(trimmed)) return 'Motion in two dimension';
       if (/motion in a plane/i.test(trimmed)) return 'motion in a plane';
+      if (/work\s*,?\s*(?:energy|power)\s*(?:and|&)?\s*(?:power|energy)/i.test(trimmed)) return 'Work, Energy and Power';
       if (/laws?\s*of\s*motion/i.test(trimmed)) return 'Laws of Motion';
       if (/units?\s*(and|&)?\s*dimensions?/i.test(trimmed)) return 'Units and dimensions';
       if (/mechanical properties of solids/i.test(trimmed) || /properties of solids/i.test(trimmed)) return 'Mechanical Properties of Solids';
@@ -810,9 +811,14 @@ export default function AdminQuestionBank() {
 
       if (
         /motion in (a )?straight line/i.test(raw) ||
-        chId === 187 ||
-        chId === 26
+        chId === 187
       ) return 'Motion in straight line';
+
+      if (
+        /work\s*,?\s*(?:energy|power)\s*(?:and|&)?\s*(?:power|energy)/i.test(raw) ||
+        chId === 26 ||
+        chId === 62
+      ) return 'Work, Energy and Power';
 
       if (
         /motion in (one|1)\s*dimension(s)?/i.test(raw) ||
@@ -1938,7 +1944,8 @@ export default function AdminQuestionBank() {
     window.history.replaceState({}, '', url.toString());
   };
 
-  const load = async (forceRefresh = false) => {
+  const load = async (forceRefresh = false, options = {}) => {
+    const { silent = false } = options || {};
     const extraParams = {
       exam_type: examType,
       ...(category === 'PYQ' && pyqSubject !== 'All' ? { subject: pyqSubject } : {})
@@ -1955,11 +1962,11 @@ export default function AdminQuestionBank() {
       if (cachedAsync && Array.isArray(cachedAsync) && cachedAsync.length > 0 && !forceRefresh) {
         setQuestions(cachedAsync);
         setLoading(false);
-      } else {
+      } else if (!silent) {
         setQuestions([]);
         setLoading(true);
       }
-    } else {
+    } else if (!silent) {
       setLoading(true);
     }
 
@@ -2380,6 +2387,7 @@ export default function AdminQuestionBank() {
           setQuestions((prev) => [created, ...prev]);
         }
       }
+      const wasEditing = Boolean(editing);
       setModalOpen(false);
       setEditing(null);
       try {
@@ -2393,7 +2401,7 @@ export default function AdminQuestionBank() {
       } catch (cacheErr) {
         console.warn('Save question cache clear notice:', cacheErr);
       }
-      await load(true);
+      await load(true, { silent: wasEditing });
     } catch (err) {
       if (err?.response?.status === 409) {
         toast.error(err?.response?.data?.message || 'Version conflict: another edit was committed. Reloading latest questions.');
