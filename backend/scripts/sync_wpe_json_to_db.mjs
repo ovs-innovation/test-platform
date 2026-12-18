@@ -25,6 +25,22 @@ async function run() {
   const chapterId = chapRes.rows[0]?.id || 26;
   const chapterName = chapRes.rows[0]?.name || 'Work, Energy and Power';
 
+  const ifEmpty = process.argv.includes('--if-empty');
+  if (ifEmpty) {
+    const existingRes = await pool.query(
+      `SELECT COUNT(*)::int AS cnt FROM question_bank
+       WHERE UPPER(COALESCE(exam_type, 'NEET')) = 'JEE'
+         AND subject_id = $1
+         AND chapter_id = $2`,
+      [subjectId, chapterId]
+    );
+    if ((existingRes.rows[0]?.cnt || 0) > 0) {
+      console.log(`Skipping WPE sync (--if-empty): ${existingRes.rows[0].cnt} questions already exist for chapter_id=${chapterId}.`);
+      await pool.end();
+      return;
+    }
+  }
+
   // Remove previous unreferenced JEE Work Energy Power rows so edited JSON is synced cleanly
   await pool.query(
     `DELETE FROM question_bank qb
