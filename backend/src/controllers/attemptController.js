@@ -9,6 +9,7 @@ import { getAssessmentRankingData, syncAssessmentRankings } from '../services/as
 import { recordAttemptMistakes } from '../services/mistakeBookService.js';
 import { getTopperComparison } from '../services/topperComparisonService.js';
 import { getOrSetCachedExamPaper, getOrSetQuestionMeta, getOrSetCachedInstitution, getOrSetCachedAttempt, invalidateAttemptCache, setFastPathAnswer, removeFastPathAnswer, getFastPathAnswers } from '../services/examCacheService.js';
+import { getInstitutionRestrictionState } from '../services/institutionLifecycleService.js';
 
 const ensureArray = (val) => {
   if (Array.isArray(val)) return val;
@@ -604,6 +605,13 @@ export const startAttempt = asyncHandler(async (req, res) => {
     throw ApiError.conflict('This invitation has already been used');
   }
 
+  if (req.user?.institution_id) {
+    const restriction = await getInstitutionRestrictionState(req.user.institution_id);
+    if (restriction.isRestricted) {
+      throw ApiError.forbidden(restriction.message || 'Your institution access is currently restricted.');
+    }
+  }
+
   let created;
   try {
     created = await query(
@@ -735,6 +743,13 @@ export const saveAnswer = asyncHandler(async (req, res) => {
   if (attempt.candidate_id !== req.user.id) throw ApiError.forbidden('This is not your attempt');
   if (attempt.status !== 'in_progress') throw ApiError.conflict('This attempt is already submitted');
 
+  if (req.user?.institution_id) {
+    const restriction = await getInstitutionRestrictionState(req.user.institution_id);
+    if (restriction.isRestricted && !restriction.allowInProgressCompletion) {
+      throw ApiError.forbidden('Institution restriction is active. Existing saved answers are preserved.');
+    }
+  }
+
   // Allow 60s grace period for in-flight requests and latency before auto-closing
   const GRACE_PERIOD_MS = 60 * 1000;
   if (new Date(attempt.ends_at).getTime() + GRACE_PERIOD_MS <= Date.now()) {
@@ -851,6 +866,13 @@ export const clearAnswer = asyncHandler(async (req, res) => {
   if (!attempt || attempt.candidate_id !== req.user.id) throw ApiError.forbidden('Not allowed');
   if (attempt.status !== 'in_progress') throw ApiError.conflict('Attempt submitted');
 
+  if (req.user?.institution_id) {
+    const restriction = await getInstitutionRestrictionState(req.user.institution_id);
+    if (restriction.isRestricted && !restriction.allowInProgressCompletion) {
+      throw ApiError.forbidden('Institution restriction is active. Existing saved answers are preserved.');
+    }
+  }
+
   // Fast-Path: Remove from Redis / In-Memory Cache
   await removeFastPathAnswer(id, targetQId);
 
@@ -875,6 +897,13 @@ export const saveCodingAnswer = asyncHandler(async (req, res) => {
   if (!attempt) throw ApiError.notFound('Attempt not found');
   if (attempt.candidate_id !== req.user.id) throw ApiError.forbidden('This is not your attempt');
   if (attempt.status !== 'in_progress') throw ApiError.conflict('This attempt is already submitted');
+
+  if (req.user?.institution_id) {
+    const restriction = await getInstitutionRestrictionState(req.user.institution_id);
+    if (restriction.isRestricted && !restriction.allowInProgressCompletion) {
+      throw ApiError.forbidden('Institution restriction is active. Existing saved answers are preserved.');
+    }
+  }
 
   // Allow 60s grace period for in-flight requests and latency before auto-closing
   const GRACE_PERIOD_MS = 60 * 1000;
@@ -902,6 +931,13 @@ export const saveSubjectiveAnswer = asyncHandler(async (req, res) => {
   if (!attempt) throw ApiError.notFound('Attempt not found');
   if (attempt.candidate_id !== req.user.id) throw ApiError.forbidden('This is not your attempt');
   if (attempt.status !== 'in_progress') throw ApiError.conflict('This attempt is already submitted');
+
+  if (req.user?.institution_id) {
+    const restriction = await getInstitutionRestrictionState(req.user.institution_id);
+    if (restriction.isRestricted && !restriction.allowInProgressCompletion) {
+      throw ApiError.forbidden('Institution restriction is active. Existing saved answers are preserved.');
+    }
+  }
 
   // Allow 60s grace period for in-flight requests and latency before auto-closing
   const GRACE_PERIOD_MS = 60 * 1000;

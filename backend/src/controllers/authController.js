@@ -2132,4 +2132,84 @@ export const getPublicInstitutions = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * PUT /api/admin/account/credentials
+ * Allows an authenticated system admin to update their login email and/or password.
+ */
+export const updateAdminCredentials = asyncHandler(async (req, res) => {
+  const adminId = Number(req.user?.id);
+  if (!adminId || req.user?.role !== 'admin') {
+    throw ApiError.forbidden('Only system administrators can update admin credentials.');
+  }
+
+  const currentPassword = String(req.body?.currentPassword || '').trim();
+  const rawNewEmail = req.body?.newEmail !== undefined ? String(req.body.newEmail).trim().toLowerCase() : '';
+  const rawNewPassword = req.body?.newPassword !== undefined ? String(req.body.newPassword).trim() : '';
+
+  if (!currentPassword) {
+    throw ApiError.badRequest('Current password is required to verify your identity.');
+  }
+
+  const userRes = await query(
+    'SELECT id, name, email, role, password_hash FROM users WHERE id = $1 AND role = $2',
+    [adminId, 'admin']
+  );
+  const adminUser = userRes.rows[0];
+  if (!adminUser) {
+    throw ApiError.notFound('Admin account not found.');
+  }
+
+  const currentOk = adminUser.password_hash
+    ? await comparePassword(currentPassword, adminUser.password_hash).catch(() => false)
+    : false;
+  if (!currentOk) {
+    throw ApiError.unauthorized('Current password is incorrect.');
+  }
+
+  const emailChanged = Boolean(rawNewEmail && rawNewEmail !== String(adminUser.email || '').toLowerCase());
+  const passwordChanged = Boolean(rawNewPassword);
+
+  if (!emailChanged && !passwordChanged) {
+    throw ApiError.badRequest('Please enter a new email address or a new password to update.');
+  }
+
+  if (emailChanged) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(rawNewEmail)) {
+      throw ApiError.badRequest('Please enter a valid email address.');
+    }
+    const dupRes = await query(
+      'SELECT id FROM users WHERE LOWER(email) = $1 AND id <> $2 LIMIT 1',
+      [rawNewEmail, adminId]
+    );
+    if (dupRes.rows.length > 0) {
+      throw ApiError.conflict('Another account is already using this email address.');
+    }
+  }
+
+  if (passwordChanged && rawNewPassword.length < 8) {
+    throw ApiError.badRequest('New password must be at least 8 characters long.');
+  }
+
+  const nextEmail = emailChanged ? rawNewEmail : adminUser.email;
+  const nextPasswordHash = passwordChanged ? await hashPassword(rawNewPassword) : adminUser.password_hash;
+
+  const updatedRes = await withTransaction(async (client) => {
+    const upd = await client.query(
+      'UPDATE users SET email = $1, password_hash = $2 WHERE id = $3 AND role = $4 RETURNING id, name, email, role',
+      [nextEmail, nextPasswordHash, adminId, 'admin']
+    );
+    await client.query('DELETE FROM refresh_tokens WHERE user_id = $1', [adminId]);
+    return upd;
+  });
+
+  const updatedUser = updatedRes.rows[0];
+  await issueAuthSession(req, res, updatedUser);
+
+  res.json({
+    message: 'Admin login credentials updated successfully.',
+    user: publicUser(updatedUser),
+  });
+});
+
 

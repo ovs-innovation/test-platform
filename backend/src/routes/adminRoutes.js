@@ -22,6 +22,12 @@ import {
   updateInstitution,
   updateInstitutionPaymentStatus,
   updateInstitutionQuestionBankAccess,
+  updateInstitutionRestriction,
+  recoverInstitutionOwnerHandler,
+  createSupportSession,
+  expireSupportSessionHandler,
+  getSupportSessionsAndAudit,
+  readInstitutionViaSupportSession,
   deleteInstitution,
   getB2bEnquiries,
   updateB2bEnquiryStatus,
@@ -106,6 +112,7 @@ import {
 } from '../controllers/incidentController.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { updateAdminCredentials } from '../controllers/authController.js';
 
 const router = Router();
 
@@ -171,6 +178,7 @@ router.put('/cms', upsertCmsPage);
 router.delete('/cms/:id', deleteCmsPage);
 router.get('/settings', getSettings);
 router.put('/settings', updateSettings);
+router.put('/account/credentials', updateAdminCredentials);
 router.get('/landing-content', getAdminLandingContent);
 router.put('/landing-content', updateAdminLandingContent);
 router.get('/coupons', listCoupons);
@@ -208,6 +216,12 @@ router.post('/institutions', createInstitution);
 router.put('/institutions/:id', updateInstitution);
 router.patch('/institutions/:id/payment-status', updateInstitutionPaymentStatus);
 router.patch('/institutions/:id/question-bank-access', updateInstitutionQuestionBankAccess);
+router.patch('/institutions/:id/restriction', updateInstitutionRestriction);
+router.post('/institutions/:id/recover-owner', recoverInstitutionOwnerHandler);
+router.get('/support-sessions', getSupportSessionsAndAudit);
+router.post('/support-sessions', createSupportSession);
+router.post('/support-sessions/:sessionId/expire', expireSupportSessionHandler);
+router.get('/support-sessions/:sessionId/institution-read', readInstitutionViaSupportSession);
 router.delete('/institutions/:id', deleteInstitution);
 
 router.get('/b2b-enquiries', getB2bEnquiries);

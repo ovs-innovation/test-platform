@@ -4,6 +4,14 @@ import { ApiError } from '../utils/ApiError.js';
 import { toCsvRow } from '../utils/csvQuestions.js';
 import { hashPassword } from '../utils/password.js';
 import { processAndUploadImage } from '../services/cloudinaryService.js';
+import { ensureInstitutionRestrictionColumns } from '../services/institutionLifecycleService.js';
+import {
+  startSupportSession,
+  expireSupportSession,
+  validateAndAuditSupportRead,
+  listSupportSessionsAndAudit,
+} from '../services/supportAccessService.js';
+import { recoverInstitutionOwner } from '../services/ownerRecoveryService.js';
 import { sendStudentCredentialsEmail, sendStudentIdEmail } from '../utils/email.js';
 import { invalidateUserAuthCache } from '../middleware/auth.js';
 
@@ -761,6 +769,10 @@ export const getInstitutions = asyncHandler(async (_req, res) => {
        COALESCE(i.payment_status, 'Paid') AS "paymentStatus",
        COALESCE(i.question_bank_access, FALSE) AS "questionBankAccess",
        COALESCE(i.question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams",
+       COALESCE(i.restriction_status, 'active') AS "restrictionStatus",
+       i.restriction_scheduled_at AS "restrictionScheduledAt",
+       COALESCE(i.restriction_reason, '') AS "restrictionReason",
+       COALESCE(i.allow_in_progress_completion, TRUE) AS "allowInProgressCompletion",
        COUNT(u.id)::int AS "activeStudents",
        i.created_at AS "createdAt"
      FROM institutions i
@@ -775,6 +787,7 @@ export const getInstitutions = asyncHandler(async (_req, res) => {
   } catch (err) {
     if (err?.code === '42703') {
       await ensureInstitutionQbColumns();
+      await ensureInstitutionRestrictionColumns();
       instRes = await runSelect();
     } else {
       throw err;
@@ -799,11 +812,57 @@ export const getInstitutions = asyncHandler(async (_req, res) => {
   });
 });
 
+const ensureB2bEnquiriesConvertedColumn = async () => {
+  await query('ALTER TABLE b2b_enquiries ADD COLUMN IF NOT EXISTS converted_institution_id INTEGER').catch(() => {});
+};
+
+const INSTITUTION_SELECT_SQL = `id, code AS "schoolId", name, email, raw_password AS "password", tagline, logo_badge AS "logoBadge", logo_url AS "logoUrl", COALESCE(login_hero_image_url, '') AS "loginHeroImageUrl", accent_color AS "accentColor", total_licenses AS "totalLicenses", gstin, custom_price AS "customPrice", payment_status AS "paymentStatus", COALESCE(question_bank_access, FALSE) AS "questionBankAccess", COALESCE(question_bank_exams, '["NEET","JEE"]'::jsonb) AS "questionBankExams", created_at AS "createdAt"`;
+
 export const createInstitution = asyncHandler(async (req, res) => {
   const { name, schoolId, email, password, tagline, logoBadge, logoUrl, loginHeroImageUrl, accentColor, totalLicenses, gstin, customPrice, paymentStatus, leadId, questionBankAccess, questionBankExams } = req.body;
 
   if (!name || !schoolId || !email || !password) {
     throw ApiError.badRequest('School Name, School ID, Email, and Password are required.');
+  }
+
+  await ensureInstitutionQbColumns();
+  await ensureB2bEnquiriesConvertedColumn();
+
+  if (leadId) {
+    const leadRes = await query(
+      `SELECT be.id, be.status, be.email, be.converted_institution_id
+       FROM b2b_enquiries be
+       WHERE be.id = $1`,
+      [leadId]
+    );
+    const leadRow = leadRes.rows[0];
+    if (leadRow) {
+      let existingInstRes = null;
+      if (leadRow.converted_institution_id) {
+        existingInstRes = await query(
+          `SELECT ${INSTITUTION_SELECT_SQL} FROM institutions WHERE id = $1 LIMIT 1`,
+          [leadRow.converted_institution_id]
+        );
+      } else if (leadRow.status === 'Converted' || leadRow.email) {
+        existingInstRes = await query(
+          `SELECT ${INSTITUTION_SELECT_SQL} FROM institutions WHERE LOWER(email) = $1 LIMIT 1`,
+          [String(leadRow.email || email).trim().toLowerCase()]
+        );
+      }
+      if (existingInstRes?.rows?.[0]) {
+        const existingInst = existingInstRes.rows[0];
+        await query(
+          `UPDATE b2b_enquiries SET status = 'Converted', converted_institution_id = $2 WHERE id = $1`,
+          [leadId, existingInst.id]
+        ).catch(() => {});
+        return res.status(200).json({
+          success: true,
+          alreadyConverted: true,
+          institution: existingInst,
+          message: 'Lead already converted. Opening existing Partner School.',
+        });
+      }
+    }
   }
 
   const existing = await query('SELECT id FROM institutions WHERE email = $1 OR code = $2', [email.toLowerCase(), schoolId.toUpperCase()]);
@@ -817,8 +876,6 @@ export const createInstitution = asyncHandler(async (req, res) => {
   const uploadedHeroUrl = loginHeroImageUrl ? await processAndUploadImage(loginHeroImageUrl, 'edvedum/institutions') : '';
   const qbAccess = Boolean(questionBankAccess);
   const qbExams = normalizeQbExams(questionBankExams);
-
-  await ensureInstitutionQbColumns();
 
   const insertRes = await query(
     `INSERT INTO institutions (code, name, email, password_hash, raw_password, tagline, logo_badge, logo_url, login_hero_image_url, accent_color, total_licenses, gstin, custom_price, payment_status, question_bank_access, question_bank_exams)
@@ -863,7 +920,10 @@ export const createInstitution = asyncHandler(async (req, res) => {
   }
 
   if (leadId) {
-    await query(`UPDATE b2b_enquiries SET status = 'Converted' WHERE id = $1`, [leadId]).catch(() => {});
+    await query(
+      `UPDATE b2b_enquiries SET status = 'Converted', converted_institution_id = $2 WHERE id = $1`,
+      [leadId, newInst.id]
+    ).catch(() => {});
   }
 
   res.status(201).json({
@@ -989,6 +1049,185 @@ export const updateInstitutionPaymentStatus = asyncHandler(async (req, res) => {
   });
 });
 
+export const createSupportSession = asyncHandler(async (req, res) => {
+  const institutionId = Number(req.body?.institutionId || req.body?.institution_id);
+  const ticketId = String(req.body?.ticketId || req.body?.ticket_id || '').trim();
+  const durationMinutes = Number(req.body?.durationMinutes || req.body?.duration_minutes || 30);
+  const reason = req.body?.reason ? String(req.body.reason).trim() : null;
+
+  if (!institutionId) throw ApiError.badRequest('institutionId is required.');
+  if (!ticketId) throw ApiError.badRequest('Support ticketId is required.');
+
+  const instRes = await query('SELECT id, name FROM institutions WHERE id = $1 LIMIT 1', [institutionId]);
+  if (instRes.rowCount === 0) throw ApiError.notFound('Institution not found.');
+
+  const session = await startSupportSession({
+    institutionId,
+    adminUserId: Number(req.user.id),
+    adminEmail: req.user.email || null,
+    ticketId,
+    durationMinutes,
+    reason,
+  });
+
+  res.status(201).json({
+    success: true,
+    session,
+    institution: instRes.rows[0],
+    message: `Support session started for ticket ${ticketId}.`,
+  });
+});
+
+export const expireSupportSessionHandler = asyncHandler(async (req, res) => {
+  const sessionId = Number(req.params.sessionId);
+  if (!sessionId) throw ApiError.badRequest('Invalid sessionId.');
+
+  const session = await expireSupportSession(sessionId, {
+    adminUserId: Number(req.user.id),
+    reason: req.body?.reason || 'Expired by Super Admin',
+  });
+  if (!session) throw ApiError.notFound('Support session not found.');
+
+  res.json({
+    success: true,
+    session,
+    message: `Support session expired. Audit retains ticket ${session.ticket_id}.`,
+  });
+});
+
+export const getSupportSessionsAndAudit = asyncHandler(async (req, res) => {
+  const institutionId = req.query.institutionId ? Number(req.query.institutionId) : null;
+  const data = await listSupportSessionsAndAudit({ institutionId });
+  res.json({ success: true, ...data });
+});
+
+export const readInstitutionViaSupportSession = asyncHandler(async (req, res) => {
+  const sessionId = Number(req.params.sessionId);
+  const institutionId = req.query.institutionId ? Number(req.query.institutionId) : null;
+  const check = await validateAndAuditSupportRead({
+    sessionId,
+    institutionId,
+    path: req.originalUrl,
+  });
+
+  if (!check.allowed) {
+    return res.status(check.statusCode || 403).json({
+      success: false,
+      message: check.message,
+      ticketId: check.ticketId,
+    });
+  }
+
+  const instRes = await query(
+    `SELECT id, code AS "schoolId", name, email, payment_status AS "paymentStatus", total_licenses AS "totalLicenses"
+     FROM institutions WHERE id = $1 LIMIT 1`,
+    [check.session.institution_id]
+  );
+
+  res.json({
+    success: true,
+    ticketId: check.ticketId,
+    session: check.session,
+    institution: instRes.rows[0] || null,
+  });
+});
+
+export const recoverInstitutionOwnerHandler = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const newOwnerName = String(req.body?.newOwnerName || req.body?.name || '').trim();
+  const newOwnerEmail = String(req.body?.newOwnerEmail || req.body?.email || '').trim().toLowerCase();
+  const newOwnerPassword = String(req.body?.newOwnerPassword || req.body?.password || '').trim();
+
+  if (!newOwnerName || !newOwnerEmail || !newOwnerPassword) {
+    throw ApiError.badRequest('New owner name, email, and password are required.');
+  }
+  if (newOwnerPassword.length < 8) {
+    throw ApiError.badRequest('New owner password must be at least 8 characters long.');
+  }
+
+  const outcome = await recoverInstitutionOwner({
+    institutionId: Number(id),
+    newOwnerName,
+    newOwnerEmail,
+    newOwnerPassword,
+  });
+
+  if (!outcome) {
+    throw ApiError.notFound('Institution not found.');
+  }
+
+  res.json({
+    success: true,
+    ...outcome,
+    message: `Ownership transferred to ${newOwnerEmail}. Former owner access revoked; ${outcome.preservedCounts.teachers} teacher IDs and ${outcome.preservedCounts.learners} learner IDs preserved.`,
+  });
+});
+
+export const updateInstitutionRestriction = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const rawStatus = String(req.body?.restrictionStatus || req.body?.restriction_status || 'active').trim().toLowerCase();
+  const allowedStatuses = ['active', 'scheduled', 'restricted'];
+  if (!allowedStatuses.includes(rawStatus)) {
+    throw ApiError.badRequest('restrictionStatus must be active, scheduled, or restricted.');
+  }
+
+  const rawScheduledAt = req.body?.restrictionScheduledAt ?? req.body?.restriction_scheduled_at ?? null;
+  let scheduledAt = null;
+  if (rawStatus === 'scheduled') {
+    if (!rawScheduledAt) {
+      throw ApiError.badRequest('restrictionScheduledAt is required when scheduling a restriction.');
+    }
+    const parsed = new Date(rawScheduledAt);
+    if (Number.isNaN(parsed.getTime())) {
+      throw ApiError.badRequest('Invalid restrictionScheduledAt date/time.');
+    }
+    scheduledAt = parsed.toISOString();
+  } else if (rawStatus === 'restricted') {
+    scheduledAt = rawScheduledAt ? new Date(rawScheduledAt).toISOString() : new Date().toISOString();
+  }
+
+  const reason = req.body?.restrictionReason !== undefined
+    ? String(req.body.restrictionReason || '').trim()
+    : (req.body?.restriction_reason !== undefined ? String(req.body.restriction_reason || '').trim() : null);
+
+  const allowInProgress =
+    req.body?.allowInProgressCompletion !== undefined
+      ? Boolean(req.body.allowInProgressCompletion)
+      : (req.body?.allow_in_progress_completion !== undefined ? Boolean(req.body.allow_in_progress_completion) : true);
+
+  await ensureInstitutionRestrictionColumns();
+
+  const updRes = await query(
+    `UPDATE institutions
+     SET restriction_status = $1,
+         restriction_scheduled_at = $2,
+         restriction_reason = $3,
+         allow_in_progress_completion = $4
+     WHERE id = $5
+     RETURNING id, name,
+               COALESCE(restriction_status, 'active') AS "restrictionStatus",
+               restriction_scheduled_at AS "restrictionScheduledAt",
+               COALESCE(restriction_reason, '') AS "restrictionReason",
+               COALESCE(allow_in_progress_completion, TRUE) AS "allowInProgressCompletion"`,
+    [rawStatus, scheduledAt, reason || null, allowInProgress, id]
+  );
+
+  if (updRes.rowCount === 0) {
+    throw ApiError.notFound('Institution not found.');
+  }
+
+  res.json({
+    success: true,
+    institution: updRes.rows[0],
+    message:
+      rawStatus === 'active'
+        ? 'Institution restriction cleared.'
+        : rawStatus === 'scheduled'
+          ? 'Institution restriction scheduled. In-progress exam answers will be preserved.'
+          : 'Institution restriction activated.',
+  });
+});
+
 export const updateInstitutionQuestionBankAccess = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { enabled, exams } = req.body;
@@ -1047,26 +1286,35 @@ export const deleteInstitution = asyncHandler(async (req, res) => {
 });
 
 export const getB2bEnquiries = asyncHandler(async (_req, res) => {
+  await ensureB2bEnquiriesConvertedColumn();
+
   const leadsRes = await query(
-    `SELECT 
-       id,
-       COALESCE(reference_code, 'ENQ-2026-' || id) AS "referenceCode",
-       institution_name AS "schoolName",
-       contact_person AS "contactName",
-       designation,
-       email,
-       mobile_number AS "phone",
-       city,
-       state,
-       institution_type AS "institutionType",
-       student_count AS "studentCount",
-       target_exam AS "targetExam",
-       interested_package AS "interestedPackage",
-       message,
-       COALESCE(status, 'New Request') AS status,
-       created_at AS "createdAt"
-     FROM b2b_enquiries
-     ORDER BY id DESC`
+    `SELECT DISTINCT ON (be.id)
+       be.id,
+       COALESCE(be.reference_code, 'ENQ-2026-' || be.id) AS "referenceCode",
+       be.institution_name AS "schoolName",
+       be.contact_person AS "contactName",
+       be.designation,
+       be.email,
+       be.mobile_number AS "phone",
+       be.city,
+       be.state,
+       be.institution_type AS "institutionType",
+       be.student_count AS "studentCount",
+       be.target_exam AS "targetExam",
+       be.interested_package AS "interestedPackage",
+       be.message,
+       CASE
+         WHEN COALESCE(be.status, '') = 'Converted' OR be.converted_institution_id IS NOT NULL OR inst.id IS NOT NULL THEN 'Converted'
+         ELSE COALESCE(be.status, 'New Request')
+       END AS status,
+       COALESCE(be.converted_institution_id, inst.id) AS "convertedInstitutionId",
+       be.created_at AS "createdAt"
+     FROM b2b_enquiries be
+     LEFT JOIN institutions inst
+       ON inst.id = be.converted_institution_id
+       OR LOWER(inst.email) = LOWER(be.email)
+     ORDER BY be.id DESC, inst.id ASC`
   );
 
   res.json({

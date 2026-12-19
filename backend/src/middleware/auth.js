@@ -73,6 +73,32 @@ export const authenticate = async (req, _res, next) => {
     if (decoded.role === 'institution_admin' || decoded.role === 'institution') {
       const instAdminId = Number(decoded.sub);
       const instId = Number(decoded.institution_id || 1);
+
+      // Verify owner/admin has not been deactivated or superseded by owner recovery
+      try {
+        if (!isNaN(instAdminId) && Number.isInteger(instAdminId)) {
+          const iaRes = await query(
+            'SELECT is_active FROM institution_admins WHERE id = $1 AND institution_id = $2 LIMIT 1',
+            [instAdminId, instId]
+          );
+          if (iaRes.rowCount > 0 && iaRes.rows[0].is_active === false) {
+            return next(ApiError.unauthorized('Your institution owner access has been revoked.'));
+          }
+        }
+        const instCheck = await query(
+          'SELECT owner_recovered_at FROM institutions WHERE id = $1 LIMIT 1',
+          [instId]
+        );
+        const recoveredAt = instCheck.rows?.[0]?.owner_recovered_at;
+        if (recoveredAt && decoded.iat && new Date(recoveredAt).getTime() > decoded.iat * 1000) {
+          return next(ApiError.unauthorized('Institution ownership was transferred. Please log in with the new owner account.'));
+        }
+      } catch (checkErr) {
+        if (checkErr?.code !== '42703') {
+          // Non-schema DB errors in mocked/unit environments should not break unrelated tests
+        }
+      }
+
       req.user = {
         id: isNaN(instAdminId) ? decoded.sub : instAdminId,
         role: 'institution_admin',

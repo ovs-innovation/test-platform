@@ -26,13 +26,37 @@ export const apiLimiter = rateLimit({
   message: { message: 'Too many requests, please try again later.' },
 });
 
-// Stricter limiter for authentication endpoints to slow brute-force attacks.
+export const resolveAuthRateLimitKey = (req) => {
+  const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
+  const body = req.body || {};
+  const rawIdentifier =
+    body.email ??
+    body.identifier ??
+    body.rollNumber ??
+    body.roll_number ??
+    body.studentId ??
+    body.student_id ??
+    body.phone ??
+    body.mobile ??
+    '';
+  const normalizedIdentifier = String(rawIdentifier).trim().toLowerCase();
+  if (normalizedIdentifier) {
+    return `auth_${clientIp}_${normalizedIdentifier}`;
+  }
+  return `auth_ip_${clientIp}`;
+};
+
+// Stricter limiter for authentication endpoints to slow brute-force attacks,
+// scoped per IP + account identifier so students sharing an institute Wi-Fi do not block each other.
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
+  keyGenerator: resolveAuthRateLimitKey,
+  skipSuccessfulRequests: true,
+  validate: { ip: false },
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: 'Too many authentication attempts, please try again later.' },
+  message: { message: 'Too many failed authentication attempts for this account. Please try again in 15 minutes.' },
 });
 
 // Incident reporting limiter: prevents rapid loop spam while allowing legitimate failure reports.

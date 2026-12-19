@@ -4,15 +4,32 @@ import { adminService } from '../../lib/services.js';
 import { LoadingScreen, Spinner } from '../../components/ui.jsx';
 import { AdminHeader, AdminCard } from '../../components/admin/AdminUI.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { Target, GraduationCap, Radio, Sliders, Shield, Sparkles } from 'lucide-react';
+import { Target, GraduationCap, Radio, Sliders, Shield, Sparkles, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function AdminSettings() {
   const toast = useToast();
+  const { user, updateUser } = useAuth();
   const [settings, setSettings] = useState({ site_name: '', support_email: '' });
   const [broadcast, setBroadcast] = useState({ title: '', body: '', role: 'candidate' });
   const [featureFlags, setFeatureFlags] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [credsForm, setCredsForm] = useState({
+    newEmail: '',
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [savingCreds, setSavingCreds] = useState(false);
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
+
+  useEffect(() => {
+    if (user?.email) {
+      setCredsForm((prev) => (prev.newEmail ? prev : { ...prev, newEmail: user.email }));
+    }
+  }, [user?.email]);
 
   const loadData = async () => {
     setLoading(true);
@@ -66,6 +83,54 @@ export default function AdminSettings() {
       toast.success(`Feature ${flagName} has been ${newVal ? 'ENABLED' : 'DISABLED'} platform-wide.`);
     } catch (err) {
       toast.error(err.message || 'Failed to update feature flag.');
+    }
+  };
+
+  const handleUpdateCredentials = async (e) => {
+    e.preventDefault();
+    const trimmedEmail = credsForm.newEmail.trim().toLowerCase();
+    const currentEmail = String(user?.email || '').trim().toLowerCase();
+    const emailChanged = Boolean(trimmedEmail && trimmedEmail !== currentEmail);
+    const passwordChanged = Boolean(credsForm.newPassword.trim());
+
+    if (!credsForm.currentPassword.trim()) {
+      toast.error('Please enter your current password.');
+      return;
+    }
+    if (!emailChanged && !passwordChanged) {
+      toast.error('Enter a new email or a new password to update.');
+      return;
+    }
+    if (passwordChanged && credsForm.newPassword.trim().length < 8) {
+      toast.error('New password must be at least 8 characters long.');
+      return;
+    }
+    if (passwordChanged && credsForm.newPassword !== credsForm.confirmPassword) {
+      toast.error('New password and confirm password do not match.');
+      return;
+    }
+
+    setSavingCreds(true);
+    try {
+      const res = await adminService.updateAdminCredentials({
+        currentPassword: credsForm.currentPassword,
+        newEmail: emailChanged ? trimmedEmail : undefined,
+        newPassword: passwordChanged ? credsForm.newPassword.trim() : undefined,
+      });
+      if (res?.user) {
+        updateUser(res.user);
+      }
+      setCredsForm({
+        newEmail: res?.user?.email || trimmedEmail || currentEmail,
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+      });
+      toast.success(res?.message || 'Admin login credentials updated!');
+    } catch (err) {
+      toast.error(err.message || 'Failed to update admin credentials.');
+    } finally {
+      setSavingCreds(false);
     }
   };
 
@@ -226,7 +291,92 @@ export default function AdminSettings() {
             </div>
           </AdminCard>
 
-          {/* 4. System Environment & Security Summary */}
+          {/* 4. Admin Login Credentials */}
+          <AdminCard
+            title="Admin Login Credentials"
+            subtitle="Update the email address and password used for Admin Portal login"
+          >
+            <form onSubmit={handleUpdateCredentials} className="space-y-4 pt-1">
+              <div>
+                <label className="label">Admin Login Email</label>
+                <input
+                  className="input"
+                  type="email"
+                  required
+                  placeholder="admin@edvedum.com"
+                  value={credsForm.newEmail}
+                  onChange={(e) => setCredsForm((c) => ({ ...c, newEmail: e.target.value }))}
+                />
+              </div>
+
+              <div>
+                <label className="label">Current Password *</label>
+                <div className="relative">
+                  <input
+                    className="input pr-10"
+                    type={showCurrentPwd ? 'text' : 'password'}
+                    required
+                    placeholder="Enter current password to confirm"
+                    value={credsForm.currentPassword}
+                    onChange={(e) => setCredsForm((c) => ({ ...c, currentPassword: e.target.value }))}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPwd((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    aria-label={showCurrentPwd ? 'Hide current password' : 'Show current password'}
+                  >
+                    {showCurrentPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="label">New Password (optional)</label>
+                  <div className="relative">
+                    <input
+                      className="input pr-10"
+                      type={showNewPwd ? 'text' : 'password'}
+                      placeholder="Min 8 characters"
+                      value={credsForm.newPassword}
+                      onChange={(e) => setCredsForm((c) => ({ ...c, newPassword: e.target.value }))}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPwd((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      aria-label={showNewPwd ? 'Hide new password' : 'Show new password'}
+                    >
+                      {showNewPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label className="label">Confirm New Password</label>
+                  <input
+                    className="input"
+                    type={showNewPwd ? 'text' : 'password'}
+                    placeholder="Re-enter new password"
+                    value={credsForm.confirmPassword}
+                    onChange={(e) => setCredsForm((c) => ({ ...c, confirmPassword: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 dark:border-slate-800 gap-3">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <KeyRound className="h-3.5 w-3.5 text-blue-500" />
+                  Leave new password blank to change email only.
+                </span>
+                <button type="submit" className="btn btn-primary shrink-0" disabled={savingCreds}>
+                  {savingCreds ? <Spinner className="h-4 w-4" /> : 'Update Credentials'}
+                </button>
+              </div>
+            </form>
+          </AdminCard>
+
+          {/* 5. System Environment & Security Summary */}
           <AdminCard
             title="System Environment & Compliance"
             subtitle="Platform operational parameters and security controls"
