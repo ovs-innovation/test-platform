@@ -76,6 +76,7 @@ export default function ExamScreen({ isSimulator = false }) {
   const [needsFullscreen, setNeedsFullscreen] = useState(false);
   const [isWindowFocused, setIsWindowFocused] = useState(true);
   const [warning, setWarning] = useState(null);
+  const [warningModal, setWarningModal] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [simulatorModalOpen, setSimulatorModalOpen] = useState(false);
   const [imgZoom, setImgZoom] = useState(null);
@@ -524,8 +525,15 @@ export default function ExamScreen({ isSimulator = false }) {
       if (newCount !== null) setViolations(newCount);
       const limit = typeof res?.max_violations === 'number' ? res.max_violations : maxViolations;
       if (res?.autoSubmitted || (limit > 0 && newCount !== null && newCount >= limit)) {
+        setWarningModal(null);
         toast.error('Maximum warning limit reached. Submitting examination.');
         finishExam('violation_limit');
+      } else if (!res?.deduplicated) {
+        setWarningModal({
+          type,
+          count: newCount ?? violations + 1,
+          limit,
+        });
       }
     } catch { /* ignore */ }
   }, [effectiveAttemptId, finishExam, isSimulatorActive, isSubmitting, maxViolations, toast]);
@@ -553,22 +561,6 @@ export default function ExamScreen({ isSimulator = false }) {
   });
 
   stopRecordingRef.current = stopRecording;
-
-  // Optional: Prompt candidate once on exam load if they wish to record locally
-  useEffect(() => {
-    if (
-      !loading &&
-      effectiveAttemptId &&
-      !effectiveAttemptId.startsWith('ai-') &&
-      !isSimulatorActive &&
-      recordingStatus === RECORDING_STATUS.IDLE
-    ) {
-      const alreadyPrompted = sessionStorage.getItem(`rec_prompt_${effectiveAttemptId}`);
-      if (!alreadyPrompted) {
-        setShowRecordingModal(true);
-      }
-    }
-  }, [loading, effectiveAttemptId, recordingStatus, isSimulatorActive]);
 
   useEffect(() => {
     if (!warning) return undefined;
@@ -1291,25 +1283,6 @@ export default function ExamScreen({ isSimulator = false }) {
           {/* Right: Action Controls (Language switch handled at question area) */}
           <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
 
-            {/* Student Voluntary Local Screen Recording Control */}
-            {!isSimulatorActive && attemptId && !attemptId.startsWith('ai-') && (
-              <ScreenRecordingIndicator
-                status={recordingStatus}
-                isRecording={isRecording}
-                hasRecording={hasRecording}
-                elapsedSeconds={recordingElapsed}
-                onStartRecording={async () => {
-                  setShowRecordingModal(false);
-                  sessionStorage.setItem(`rec_prompt_${effectiveAttemptId}`, 'true');
-                  await startRecording();
-                }}
-                onStopRecording={async () => {
-                  await stopRecording();
-                }}
-                onDownload={() => downloadRecording()}
-              />
-            )}
-
             {maxViolations > 0 && (
               <span className="hidden rounded border border-white/30 px-2 py-1 text-[10px] font-semibold md:inline whitespace-nowrap shrink-0">
                 Warnings {violations}/{maxViolations}
@@ -1396,6 +1369,48 @@ export default function ExamScreen({ isSimulator = false }) {
         <div className="bg-red-700 px-4 py-2 text-center text-sm font-semibold text-white">
           Warning: {VIOLATION_LABELS[warning.type] || 'Suspicious activity'} logged.
           {maxViolations > 0 && ` (${violations}/${maxViolations})`}
+        </div>
+      )}
+
+      {warningModal && (
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl border-2 border-rose-500 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-4 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-600 text-2xl font-black">
+              !
+            </div>
+            <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+              Proctoring Alert {warningModal.limit > 0 ? `(Warning ${warningModal.count} of ${warningModal.limit})` : `(Warning #${warningModal.count})`}
+            </h3>
+            <p className="text-sm font-semibold text-rose-700 dark:text-rose-400">
+              {VIOLATION_LABELS[warningModal.type] || 'Tab / Screen Switch Detected'}
+            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {warningModal.limit > 0 ? (
+                <>
+                  You changed tab or left the exam screen. You have{' '}
+                  <strong className="text-rose-600 dark:text-rose-400">
+                    {Math.max(0, warningModal.limit - warningModal.count)}
+                  </strong>{' '}
+                  warning(s) remaining. Reaching{' '}
+                  <strong>{warningModal.limit}</strong> warnings will automatically submit your exam.
+                </>
+              ) : (
+                'You changed tab or left the exam screen. This activity has been logged.'
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setWarningModal(null);
+                if (needsFullscreen) {
+                  requestFullscreen().catch(() => {});
+                }
+              }}
+              className="w-full rounded-xl bg-rose-600 hover:bg-rose-700 px-5 py-2.5 text-sm font-bold text-white shadow-md transition cursor-pointer"
+            >
+              I Understand, Resume Exam
+            </button>
+          </div>
         </div>
       )}
 
@@ -2158,24 +2173,6 @@ export default function ExamScreen({ isSimulator = false }) {
           </div>
         </div>
       </Modal>
-
-      {/* Optional Student Local Recording Modal */}
-      <ScreenShareConsentModal
-        isOpen={!isSimulatorActive && showRecordingModal}
-        status={recordingStatus}
-        errorMessage={recorderError}
-        onConfirm={async () => {
-          sessionStorage.setItem(`rec_prompt_${effectiveAttemptId}`, 'true');
-          const res = await startRecording();
-          if (res?.success) {
-            setShowRecordingModal(false);
-          }
-        }}
-        onDismiss={() => {
-          sessionStorage.setItem(`rec_prompt_${effectiveAttemptId}`, 'true');
-          setShowRecordingModal(false);
-        }}
-      />
 
       {/* Candidate Technical Incident Report Modal */}
       <TechnicalIncidentModal

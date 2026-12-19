@@ -21,6 +21,35 @@ export const logViolation = asyncHandler(async (req, res) => {
       return { alreadyClosed: true, violation_count: attempt.violation_count };
     }
 
+    let maxViolations = 5;
+    const aRes = await client.query('SELECT max_violations FROM assessments WHERE id = $1', [
+      attempt.assessment_id,
+    ]);
+    if (aRes.rows.length > 0 && aRes.rows[0].max_violations !== null && aRes.rows[0].max_violations !== undefined) {
+      maxViolations = Number(aRes.rows[0].max_violations);
+    } else {
+      const tRes = await client.query('SELECT max_violations FROM tests WHERE id = $1', [
+        attempt.assessment_id,
+      ]).catch(() => ({ rows: [] }));
+      if (tRes.rows.length > 0 && tRes.rows[0].max_violations !== null && tRes.rows[0].max_violations !== undefined) {
+        maxViolations = Number(tRes.rows[0].max_violations);
+      }
+    }
+
+    // Deduplicate burst browser events from a single tab/window switch (e.g. blur + visibilitychange + fullscreenchange)
+    const lastViolationRes = await client.query(
+      'SELECT created_at FROM violations WHERE attempt_id = $1 ORDER BY id DESC LIMIT 1',
+      [id]
+    );
+    const lastCreatedAt = lastViolationRes.rows[0]?.created_at;
+    if (lastCreatedAt && Date.now() - new Date(lastCreatedAt).getTime() < 2000) {
+      return {
+        deduplicated: true,
+        violation_count: attempt.violation_count,
+        max_violations: maxViolations,
+      };
+    }
+
     await client.query(
       `INSERT INTO violations (attempt_id, candidate_id, violation_type)
        VALUES ($1,$2,$3)`,
@@ -33,26 +62,16 @@ export const logViolation = asyncHandler(async (req, res) => {
     );
     const violationCount = upd.rows[0].violation_count;
 
-    let maxViolations = 5;
-    const aRes = await client.query('SELECT max_violations FROM assessments WHERE id = $1', [
-      upd.rows[0].assessment_id,
-    ]);
-    if (aRes.rows.length > 0 && aRes.rows[0].max_violations !== null && aRes.rows[0].max_violations !== undefined) {
-      maxViolations = Number(aRes.rows[0].max_violations);
-    } else {
-      const tRes = await client.query('SELECT max_violations FROM tests WHERE id = $1', [
-        upd.rows[0].assessment_id,
-      ]).catch(() => ({ rows: [] }));
-      if (tRes.rows.length > 0 && tRes.rows[0].max_violations !== null && tRes.rows[0].max_violations !== undefined) {
-        maxViolations = Number(tRes.rows[0].max_violations);
-      }
-    }
-
     return { violation_count: violationCount, max_violations: maxViolations };
   });
 
-  if (result.alreadyClosed) {
-    return res.json({ violation_count: result.violation_count, max_violations: result.max_violations ?? 5, autoSubmitted: false });
+  if (result.alreadyClosed || result.deduplicated) {
+    return res.json({
+      violation_count: result.violation_count,
+      max_violations: result.max_violations ?? 5,
+      autoSubmitted: false,
+      ...(result.deduplicated ? { deduplicated: true } : {}),
+    });
   }
 
   // When student violates the admin-configured limit (if max_violations > 0), auto-submit attempt
