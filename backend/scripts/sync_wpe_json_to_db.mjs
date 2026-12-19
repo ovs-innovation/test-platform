@@ -37,7 +37,7 @@ async function run() {
     if ((existingRes.rows[0]?.cnt || 0) > 0) {
       console.log(`Skipping WPE sync (--if-empty): ${existingRes.rows[0].cnt} questions already exist for chapter_id=${chapterId}.`);
       await pool.end();
-      return;
+      process.exit(0);
     }
   }
 
@@ -92,7 +92,9 @@ async function run() {
   console.log(`Synced ${inserted} questions to Neon DB (Physics / JEE / ${chapterName}, chapter_id=${chapterId}).`);
 }
 
-run().catch((err) => {
-  console.error('Sync failed:', err);
-  process.exit(1);
-});
+run()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error('Sync failed:', err);
+    process.exit(1);
+  });
