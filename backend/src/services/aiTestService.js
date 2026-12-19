@@ -208,16 +208,27 @@ export async function getWeakTopics(studentId, threshold = 75, limit = 30, attem
             isCorrect = false;
           }
 
-          let rawTopic = (q.topic || q.chapter || q.bank_category || '').trim();
-          if (!rawTopic || ['general', 'general aptitude', 'default', 'uncategorized'].includes(rawTopic.toLowerCase())) {
-            rawTopic = `${q.subject || 'Core'} Concepts`;
+          let rawTopic = (q.topic || q.chapter || '').trim();
+          if (
+            !rawTopic ||
+            ['general', 'general aptitude', 'default', 'uncategorized', 'pyq', 'nta pyq', 'question bank', 'mcq'].includes(
+              rawTopic.toLowerCase()
+            )
+          ) {
+            const fallbackBankCat = (q.bank_category || '').trim();
+            const isGenericCat = ['general', 'pyq', 'nta pyq', 'question bank', 'mcq', 'default', 'uncategorized'].includes(
+              fallbackBankCat.toLowerCase()
+            );
+            rawTopic = (!isGenericCat && fallbackBankCat) ? fallbackBankCat : `${q.chapter || q.subtopic || q.subject || 'Core'} Concepts`;
           }
 
           let subj = (q.subject || 'Physics').trim();
           if (/phys/i.test(subj)) subj = 'Physics';
           else if (/chem/i.test(subj)) subj = 'Chemistry';
           else if (/math/i.test(subj)) subj = 'Mathematics';
-          else if (/botany|zoology|bio/i.test(subj)) subj = 'Biology';
+          else if (/botan/i.test(subj)) subj = 'Botany';
+          else if (/zool/i.test(subj)) subj = 'Zoology';
+          else if (/bio/i.test(subj)) subj = 'Biology';
 
           if (!topicStats[rawTopic]) {
             topicStats[rawTopic] = {
