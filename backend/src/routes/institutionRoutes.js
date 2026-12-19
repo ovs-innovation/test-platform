@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { institutionAdminLogin } from '../controllers/authController.js';
 import { authInstitutionAdmin } from '../middleware/auth.js';
+import { authLimiter } from '../middleware/rateLimiter.js';
 import { validate } from '../middleware/validate.js';
 import {
   institutionLoginSchema,
@@ -139,7 +140,7 @@ const diagramUpload = multer({
 const router = Router();
 
 // Public Institution Admin Login
-router.post('/login', validate(institutionLoginSchema), institutionAdminLogin);
+router.post('/login', authLimiter, validate(institutionLoginSchema), institutionAdminLogin);
 
 // Protected Institution Admin Routes
 router.use('/:id', authInstitutionAdmin);

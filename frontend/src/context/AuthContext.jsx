@@ -143,6 +143,10 @@ export function AuthProvider({ children }) {
     return '/dashboard';
   }, []);
 
+  const updateUser = useCallback((nextUser) => {
+    if (nextUser) setUser(nextUser);
+  }, []);
+
   const value = {
     user,
     loading,
@@ -155,6 +159,7 @@ export function AuthProvider({ children }) {
     verifyLoginOtp,
     firebaseLogin,
     logout,
+    updateUser,
     getDashboardRoute,
     isAuthenticated: !!user,
   };

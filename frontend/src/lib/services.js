@@ -842,6 +842,7 @@ export const adminService = {
     clearCache();
     return api.put('/admin/settings', data).then((r) => r.data);
   },
+  updateAdminCredentials: (data) => api.put('/admin/account/credentials', data).then((r) => r.data),
   landingContent: () => api.get('/admin/landing-content').then((r) => r.data),
   updateLandingContent: (data) => {
     clearCache();
@@ -980,6 +981,21 @@ export const adminService = {
   updatePartnerSchool: (id, data) => api.put(`/admin/institutions/${id}`, data).then((r) => r.data),
   updateSchoolPaymentStatus: (id, paymentStatus) => api.patch(`/admin/institutions/${id}/payment-status`, { paymentStatus }).then((r) => r.data),
   updateSchoolQuestionBankAccess: (id, data) => api.patch(`/admin/institutions/${id}/question-bank-access`, data).then((r) => r.data),
+  updateInstitutionRestriction: (id, data) => {
+    clearCache();
+    return api.patch(`/admin/institutions/${id}/restriction`, data).then((r) => r.data);
+  },
+  recoverInstitutionOwner: (id, data) => {
+    clearCache();
+    return api.post(`/admin/institutions/${id}/recover-owner`, data).then((r) => r.data);
+  },
+  getSupportSessions: (institutionId) =>
+    api.get('/admin/support-sessions', { params: institutionId ? { institutionId } : {} }).then((r) => r.data),
+  startSupportSession: (data) => api.post('/admin/support-sessions', data).then((r) => r.data),
+  expireSupportSession: (sessionId, reason) =>
+    api.post(`/admin/support-sessions/${sessionId}/expire`, { reason }).then((r) => r.data),
+  supportReadInstitution: (sessionId, institutionId) =>
+    api.get(`/admin/support-sessions/${sessionId}/institution-read`, { params: { institutionId } }).then((r) => r.data),
   deletePartnerSchool: (id) => api.delete(`/admin/institutions/${id}`).then((r) => r.data),
   demoLeads: () => api.get('/admin/b2b-enquiries').then((r) => r.data),
   updateLeadStatus: (id, status) => api.patch(`/admin/b2b-enquiries/${id}/status`, { status }).then((r) => r.data),

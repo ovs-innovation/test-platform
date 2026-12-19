@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { adminService } from '../../lib/services.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { Building2, Plus, Search, Key, Mail, School, Users, CheckCircle2, ExternalLink, Trash2, Copy, Eye, EyeOff, Image as ImageIcon, Sparkles, X, Phone, Inbox, Check, FileText, Pencil, Package, BarChart3, BookOpen, ShieldCheck } from 'lucide-react';
+import { Building2, Plus, Search, Key, Mail, School, Users, CheckCircle2, ExternalLink, Trash2, Copy, Eye, EyeOff, Image as ImageIcon, Sparkles, X, Phone, Inbox, Check, FileText, Pencil, Package, BarChart3, BookOpen, ShieldCheck, Clock } from 'lucide-react';
 import { Badge, ConfirmModal } from '../../components/ui.jsx';
 import InstituteComparisonModal from '../../components/admin/InstituteComparisonModal.jsx';
 
@@ -139,7 +139,7 @@ export default function Schools() {
   const [newNote, setNewNote] = useState('');
   const [showPasswords, setShowPasswords] = useState({});
   const [copiedId, setCopiedId] = useState(null);
-  
+
   // Custom Confirmation Modal State
   const [confirmModalState, setConfirmModalState] = useState({
     isOpen: false,
@@ -149,7 +149,7 @@ export default function Schools() {
     onConfirm: null,
     loading: false,
   });
-  
+
   // Page 5.5 Multi-School Comparison State
   const [selectedSchoolIds, setSelectedSchoolIds] = useState([]);
   const [showComparisonModal, setShowComparisonModal] = useState(false);
@@ -209,7 +209,7 @@ export default function Schools() {
         .then((data) => {
           setLeadNotes((prev) => ({ ...prev, [selectedLead.id]: data.notes || [] }));
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [selectedLead]);
 
@@ -221,13 +221,31 @@ export default function Schools() {
         .catch(() => setSchoolPackages([]));
       adminService.listPackages()
         .then((data) => setAvailablePackages(data.packages || []))
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [editingSchool]);
 
+  const [restrictionModalSchool, setRestrictionModalSchool] = useState(null);
+  const [restrictionForm, setRestrictionForm] = useState({
+    restrictionStatus: 'active',
+    restrictionScheduledAt: '',
+    restrictionReason: '',
+    allowInProgressCompletion: true,
+  });
+  const [savingRestriction, setSavingRestriction] = useState(false);
+  const [ownerModalSchool, setOwnerModalSchool] = useState(null);
+  const [ownerForm, setOwnerForm] = useState({ newOwnerName: '', newOwnerEmail: '', newOwnerPassword: '' });
+  const [savingOwner, setSavingOwner] = useState(false);
+  const [supportModalSchool, setSupportModalSchool] = useState(null);
+  const [supportTicketId, setSupportTicketId] = useState('');
+  const [supportDuration, setSupportDuration] = useState('30');
+  const [supportSessions, setSupportSessions] = useState([]);
+  const [supportAuditLogs, setSupportAuditLogs] = useState([]);
+  const [supportBusy, setSupportBusy] = useState(false);
+
   // Lock body scroll when modal is open
   useEffect(() => {
-    if (showAddModal || selectedLead || selectedSchoolInvoice || editingSchool || qbModalSchool) {
+    if (showAddModal || selectedLead || selectedSchoolInvoice || editingSchool || qbModalSchool || restrictionModalSchool || supportModalSchool || ownerModalSchool) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -235,9 +253,141 @@ export default function Schools() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [showAddModal, selectedLead, selectedSchoolInvoice, editingSchool, qbModalSchool]);
+  }, [showAddModal, selectedLead, selectedSchoolInvoice, editingSchool, qbModalSchool, restrictionModalSchool, supportModalSchool, ownerModalSchool]);
+
+  const openOwnerRecoveryModal = (school) => {
+    setOwnerModalSchool(school);
+    setOwnerForm({ newOwnerName: '', newOwnerEmail: '', newOwnerPassword: '' });
+  };
+
+  const handleRecoverOwner = async (e) => {
+    e.preventDefault();
+    if (!ownerModalSchool?.id) return;
+    if (ownerForm.newOwnerPassword.trim().length < 8) {
+      toast?.error('New owner password must be at least 8 characters long.');
+      return;
+    }
+    setSavingOwner(true);
+    try {
+      const res = await adminService.recoverInstitutionOwner(ownerModalSchool.id, ownerForm);
+      toast?.success(res.message || 'Owner transferred successfully');
+      setOwnerModalSchool(null);
+      loadAllData();
+    } catch (err) {
+      toast?.error(err.message || 'Failed to recover institution owner');
+    } finally {
+      setSavingOwner(false);
+    }
+  };
+
+  const loadSupportHistory = async (institutionId) => {
+    try {
+      const data = await adminService.getSupportSessions(institutionId);
+      setSupportSessions(data.sessions || []);
+      setSupportAuditLogs(data.auditLogs || []);
+    } catch (_) {
+      setSupportSessions([]);
+      setSupportAuditLogs([]);
+    }
+  };
+
+  const openSupportModal = (school) => {
+    setSupportModalSchool(school);
+    setSupportTicketId(`SUP-${Math.floor(1000 + Math.random() * 9000)}`);
+    setSupportDuration('30');
+    loadSupportHistory(school.id);
+  };
+
+  const handleStartSupportSession = async (e) => {
+    e.preventDefault();
+    if (!supportModalSchool?.id || !supportTicketId.trim()) return;
+    setSupportBusy(true);
+    try {
+      const res = await adminService.startSupportSession({
+        institutionId: supportModalSchool.id,
+        ticketId: supportTicketId.trim(),
+        durationMinutes: Number(supportDuration) || 30,
+      });
+      toast?.success(res.message || 'Support session started');
+      await loadSupportHistory(supportModalSchool.id);
+    } catch (err) {
+      toast?.error(err.message || 'Failed to start support session');
+    } finally {
+      setSupportBusy(false);
+    }
+  };
+
+  const handleExpireSupportSession = async (sessionId) => {
+    if (!supportModalSchool?.id) return;
+    setSupportBusy(true);
+    try {
+      const res = await adminService.expireSupportSession(sessionId, 'Expired by Super Admin');
+      toast?.success(res.message || 'Support session expired');
+      await loadSupportHistory(supportModalSchool.id);
+    } catch (err) {
+      toast?.error(err.message || 'Failed to expire support session');
+    } finally {
+      setSupportBusy(false);
+    }
+  };
+
+  const handleTestSupportRead = async (sessionId) => {
+    if (!supportModalSchool?.id) return;
+    try {
+      const res = await adminService.supportReadInstitution(sessionId, supportModalSchool.id);
+      toast?.success(`Read allowed (Ticket ${res.ticketId}): ${res.institution?.name}`);
+    } catch (err) {
+      toast?.error(err.message || 'Read failed: Support session expired');
+    } finally {
+      await loadSupportHistory(supportModalSchool.id);
+    }
+  };
+
+  const openRestrictionModal = (school) => {
+    const dt = school?.restrictionScheduledAt ? new Date(school.restrictionScheduledAt) : null;
+    const localIso = dt && !Number.isNaN(dt.getTime())
+      ? new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+      : '';
+    setRestrictionModalSchool(school);
+    setRestrictionForm({
+      restrictionStatus: school?.restrictionStatus || 'active',
+      restrictionScheduledAt: localIso,
+      restrictionReason: school?.restrictionReason || '',
+      allowInProgressCompletion: school?.allowInProgressCompletion !== false,
+    });
+  };
+
+  const handleSaveRestriction = async (e) => {
+    e.preventDefault();
+    if (!restrictionModalSchool?.id) return;
+    if (restrictionForm.restrictionStatus === 'scheduled' && !restrictionForm.restrictionScheduledAt) {
+      toast?.error('Please select a date & time for the scheduled restriction.');
+      return;
+    }
+    setSavingRestriction(true);
+    try {
+      const payload = {
+        restrictionStatus: restrictionForm.restrictionStatus,
+        restrictionScheduledAt:
+          restrictionForm.restrictionStatus === 'scheduled'
+            ? new Date(restrictionForm.restrictionScheduledAt).toISOString()
+            : null,
+        restrictionReason: restrictionForm.restrictionReason,
+        allowInProgressCompletion: restrictionForm.allowInProgressCompletion,
+      };
+      const res = await adminService.updateInstitutionRestriction(restrictionModalSchool.id, payload);
+      toast?.success(res.message || 'Institution restriction updated');
+      setRestrictionModalSchool(null);
+      loadAllData();
+    } catch (err) {
+      toast?.error(err.message || 'Failed to update institution restriction');
+    } finally {
+      setSavingRestriction(false);
+    }
+  };
 
   // Form State for New School
+  const [showConvertedLeads, setShowConvertedLeads] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     schoolId: '',
@@ -360,10 +510,10 @@ export default function Schools() {
         prev.map((s) =>
           s.id === qbModalSchool.id
             ? {
-                ...s,
-                questionBankAccess: Boolean(res.institution?.questionBankAccess ?? qbEnabledDraft),
-                questionBankExams: res.institution?.questionBankExams || qbExamsDraft,
-              }
+              ...s,
+              questionBankAccess: Boolean(res.institution?.questionBankAccess ?? qbEnabledDraft),
+              questionBankExams: res.institution?.questionBankExams || qbExamsDraft,
+            }
             : s
         )
       );
@@ -439,7 +589,24 @@ export default function Schools() {
     }
   };
 
+  const isLeadConverted = (lead) => Boolean(lead?.status === 'Converted' || lead?.convertedInstitutionId);
+
+  const openConvertedSchool = (lead) => {
+    const targetId =
+      lead?.convertedInstitutionId ||
+      schools.find((s) => String(s.email || '').toLowerCase() === String(lead?.email || '').toLowerCase())?.id;
+    if (targetId) {
+      navigate(`/admin/schools/${targetId}`);
+    } else {
+      toast?.info('This school is already converted. View it in the Partner Schools table below.');
+    }
+  };
+
   const handleApproveLead = (lead) => {
+    if (isLeadConverted(lead)) {
+      openConvertedSchool(lead);
+      return;
+    }
     setFormData({
       name: lead.schoolName,
       schoolId: `${lead.schoolName.substring(0, 4).toUpperCase()}-2026`,
@@ -502,7 +669,7 @@ export default function Schools() {
           textArea.select();
           document.execCommand('copy');
           document.body.removeChild(textArea);
-        } catch (_) {}
+        } catch (_) { }
       });
     } else {
       try {
@@ -512,7 +679,7 @@ export default function Schools() {
         textArea.select();
         document.execCommand('copy');
         document.body.removeChild(textArea);
-      } catch (_) {}
+      } catch (_) { }
     }
     setCopiedId(id);
     toast?.success('Password copied to clipboard');
@@ -548,6 +715,9 @@ export default function Schools() {
         questionBankExams: ['NEET', 'JEE'],
       });
       setShowAddModal(false);
+      if (res?.alreadyConverted && res?.institution?.id) {
+        navigate(`/admin/schools/${res.institution.id}`);
+      }
     } catch (err) {
       toast?.error(err.message || 'Failed to create partner school');
     }
@@ -665,121 +835,148 @@ export default function Schools() {
       </div>
 
       {/* 2.5 INCOMING DEMO REQUESTS & LEADS */}
-      <div className="rounded-2xl border border-blue-100 bg-white dark:border-slate-800 dark:bg-[#111827] p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-blue-50 text-blue-600 dark:bg-cyan-500/10 dark:text-cyan-400 border border-blue-100 dark:border-cyan-500/20">
-              <Inbox className="h-5 w-5" />
+      {(() => {
+        const pendingLeads = leads.filter((l) => !isLeadConverted(l));
+        const convertedLeadsCount = leads.length - pendingLeads.length;
+        const displayedLeads = showConvertedLeads ? leads : pendingLeads;
+        return (
+          <div className="rounded-2xl border border-blue-100 bg-white dark:border-slate-800 dark:bg-[#111827] p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-blue-50 text-blue-600 dark:bg-cyan-500/10 dark:text-cyan-400 border border-blue-100 dark:border-cyan-500/20">
+                  <Inbox className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span>Incoming School Demo Requests</span>
+                    <span className="rounded-full bg-blue-50 text-blue-700 dark:bg-cyan-500/20 dark:text-cyan-300 px-2.5 py-0.5 text-xs font-bold border border-blue-200 dark:border-cyan-500/30">
+                      {pendingLeads.length} Pending Leads
+                    </span>
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Real-time leads submitted via Schedule Demo form on the B2B portal.</p>
+                </div>
+              </div>
+              {convertedLeadsCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowConvertedLeads((v) => !v)}
+                  className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                >
+                  {showConvertedLeads ? 'Hide Converted' : `Show Converted (${convertedLeadsCount})`}
+                </button>
+              )}
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Incoming School Demo Requests</span>
-                <span className="rounded-full bg-blue-50 text-blue-700 dark:bg-cyan-500/20 dark:text-cyan-300 px-2.5 py-0.5 text-xs font-bold border border-blue-200 dark:border-cyan-500/30">
-                  {leads.length} Leads Received
-                </span>
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Real-time leads submitted via Schedule Demo form on the B2B portal.</p>
+
+            <div className="w-full max-w-full overflow-x-auto min-w-0 custom-scrollbar">
+              <table className="w-full min-w-[960px] text-left text-xs border-collapse">
+                <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+                  <tr>
+                    <th className="py-3 px-4 min-w-[250px]">School & Contact Person</th>
+                    <th className="py-3 px-4 min-w-[210px]">Official Email & Phone</th>
+                    <th className="py-3 px-4 min-w-[130px]">Target Capacity</th>
+                    <th className="py-3 px-4 min-w-[120px]">Request Date</th>
+                    <th className="py-3 px-4 min-w-[140px]">Status</th>
+                    <th className="py-3 px-4 text-right min-w-[180px]">Quick Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  {displayedLeads.length > 0 ? (
+                    displayedLeads.map((lead) => (
+                      <tr key={lead.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                        <td className="py-3.5 px-4 min-w-[250px]">
+                          <div className="space-y-0.5 min-w-0">
+                            <p className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm leading-snug">{lead.schoolName}</p>
+                            <p className="text-[11px] text-blue-600 dark:text-cyan-400 font-bold leading-snug">{lead.contactName}</p>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 min-w-[210px] whitespace-nowrap">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium">
+                              <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                              <span>{lead.email}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                              <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                              <span>{lead.phone}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 min-w-[130px] font-bold text-slate-900 dark:text-slate-200 whitespace-nowrap">
+                          {lead.studentCount} Students
+                        </td>
+                        <td className="py-3.5 px-4 min-w-[120px] text-slate-500 dark:text-slate-400 font-medium text-[11px] whitespace-nowrap">
+                          {lead.createdAt}
+                        </td>
+                        <td className="py-3.5 px-4 min-w-[140px] whitespace-nowrap">
+                          <select
+                            value={lead.status}
+                            onChange={(e) => handleLeadStatus(lead.id, e.target.value)}
+                            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-extrabold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+                          >
+                            <option value="New Request">🟢 New Request</option>
+                            <option value="Contacted">🔵 Contacted</option>
+                            <option value="Demo Scheduled">🟣 Demo Scheduled</option>
+                            <option value="Converted">⭐ Converted</option>
+                            <option value="Rejected">🔴 Rejected</option>
+                          </select>
+                        </td>
+                        <td className="py-3.5 px-4 text-right min-w-[180px] whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedLead(lead)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+                              title="View Lead Details & Notes"
+                            >
+                              <Eye className="h-3.5 w-3.5 text-blue-500" />
+                              <span>Inspect</span>
+                            </button>
+                            {isLeadConverted(lead) ? (
+                              <button
+                                type="button"
+                                onClick={() => openConvertedSchool(lead)}
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition cursor-pointer"
+                                title="Open Converted Partner School"
+                              >
+                                <span>Open School</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleApproveLead(lead)}
+                                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 hover:bg-blue-700 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition cursor-pointer"
+                                title="Pre-fill & Approve Account"
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                                <span>Convert</span>
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteLead(lead.id)}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
+                              title="Delete Lead"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
+
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={6} className="py-6 text-center text-slate-500 font-medium">
+                        No new school demo requests yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
-        </div>
-
-        <div className="w-full max-w-full overflow-x-auto min-w-0 custom-scrollbar">
-          <table className="w-full min-w-[960px] text-left text-xs border-collapse">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
-              <tr>
-                <th className="py-3 px-4 min-w-[250px]">School & Contact Person</th>
-                <th className="py-3 px-4 min-w-[210px]">Official Email & Phone</th>
-                <th className="py-3 px-4 min-w-[130px]">Target Capacity</th>
-                <th className="py-3 px-4 min-w-[120px]">Request Date</th>
-                <th className="py-3 px-4 min-w-[140px]">Status</th>
-                <th className="py-3 px-4 text-right min-w-[180px]">Quick Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {leads.length > 0 ? (
-                leads.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-                    <td className="py-3.5 px-4 min-w-[250px]">
-                      <div className="space-y-0.5 min-w-0">
-                        <p className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm leading-snug">{lead.schoolName}</p>
-                        <p className="text-[11px] text-blue-600 dark:text-cyan-400 font-bold leading-snug">{lead.contactName}</p>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 min-w-[210px] whitespace-nowrap">
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium">
-                          <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                          <span>{lead.email}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                          <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                          <span>{lead.phone}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 min-w-[130px] font-bold text-slate-900 dark:text-slate-200 whitespace-nowrap">
-                      {lead.studentCount} Students
-                    </td>
-                    <td className="py-3.5 px-4 min-w-[120px] text-slate-500 dark:text-slate-400 font-medium text-[11px] whitespace-nowrap">
-                      {lead.createdAt}
-                    </td>
-                    <td className="py-3.5 px-4 min-w-[140px] whitespace-nowrap">
-                      <select
-                        value={lead.status}
-                        onChange={(e) => handleLeadStatus(lead.id, e.target.value)}
-                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-extrabold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
-                      >
-                        <option value="New Request">🟢 New Request</option>
-                        <option value="Contacted">🔵 Contacted</option>
-                        <option value="Demo Scheduled">🟣 Demo Scheduled</option>
-                        <option value="Converted">⭐ Converted</option>
-                        <option value="Rejected">🔴 Rejected</option>
-                      </select>
-                    </td>
-                    <td className="py-3.5 px-4 text-right min-w-[180px] whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedLead(lead)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
-                          title="View Lead Details & Notes"
-                        >
-                          <Eye className="h-3.5 w-3.5 text-blue-500" />
-                          <span>Inspect</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleApproveLead(lead)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-blue-600 hover:bg-blue-700 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition cursor-pointer"
-                          title="Pre-fill & Approve Account"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          <span>Convert</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteLead(lead.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
-                          title="Delete Lead"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </td>
-
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={6} className="py-6 text-center text-slate-500 font-medium">
-                    No new school demo requests yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+        );
+      })()}
 
 
       {/* 3. Partner Schools Roster Table */}
@@ -944,11 +1141,10 @@ export default function Schools() {
                       <button
                         type="button"
                         onClick={() => handleOpenQbModal(school)}
-                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-extrabold transition cursor-pointer ${
-                          school.questionBankAccess
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
-                            : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-400 dark:border-slate-700'
-                        }`}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-extrabold transition cursor-pointer ${school.questionBankAccess
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                          : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-400 dark:border-slate-700'
+                          }`}
                         title="Manage Question Bank Access for this Institute"
                       >
                         <BookOpen className="h-3 w-3" />
@@ -965,13 +1161,12 @@ export default function Schools() {
                       <select
                         value={school.paymentStatus || 'Paid'}
                         onChange={(e) => handlePaymentStatusChange(school.id, e.target.value)}
-                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-extrabold cursor-pointer focus:outline-none ${
-                          (school.paymentStatus || 'Paid') === 'Paid'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30'
-                            : (school.paymentStatus || 'Paid') === 'Pending'
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-extrabold cursor-pointer focus:outline-none ${(school.paymentStatus || 'Paid') === 'Paid'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30'
+                          : (school.paymentStatus || 'Paid') === 'Pending'
                             ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30'
                             : 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/30'
-                        }`}
+                          }`}
                       >
                         <option value="Paid">🟢 Paid</option>
                         <option value="Pending">🟡 Pending</option>
@@ -998,6 +1193,44 @@ export default function Schools() {
                           title="Edit Partner School & Package Configuration"
                         >
                           <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openOwnerRecoveryModal(school)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 transition cursor-pointer"
+                          title="Transfer / Recover Institution Owner"
+                        >
+                          <Key className="h-3 w-3" />
+                          <span>Owner</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openSupportModal(school)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 transition cursor-pointer"
+                          title="Ticketed Support Access & Audit Log"
+                        >
+                          <ShieldCheck className="h-3 w-3" />
+                          <span>Support</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openRestrictionModal(school)}
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${school.restrictionStatus === 'restricted'
+                            ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300'
+                            : school.restrictionStatus === 'scheduled'
+                              ? 'border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300'
+                              : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            }`}
+                          title="Schedule or Manage Institution Restriction"
+                        >
+                          <Clock className="h-3 w-3" />
+                          <span>
+                            {school.restrictionStatus === 'restricted'
+                              ? 'Restricted'
+                              : school.restrictionStatus === 'scheduled'
+                                ? 'Scheduled'
+                                : 'Restrict'}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -1314,7 +1547,7 @@ export default function Schools() {
             {/* Follow-up Notes Section */}
             <div className="space-y-3 pt-2">
               <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Follow-up Notes</h4>
-              
+
               <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                 {(leadNotes[selectedLead.id] || []).length > 0 ? (
                   (leadNotes[selectedLead.id] || []).map((note, i) => (
@@ -1357,16 +1590,29 @@ export default function Schools() {
               >
                 Close
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleApproveLead(selectedLead);
-                  setSelectedLead(null);
-                }}
-                className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-2 text-xs font-bold text-white shadow-md hover:scale-105 transition"
-              >
-                ⭐ Convert to Official Partner School
-              </button>
+              {isLeadConverted(selectedLead) ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    openConvertedSchool(selectedLead);
+                    setSelectedLead(null);
+                  }}
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2 text-xs font-bold text-white shadow-md transition"
+                >
+                  Open Partner School
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleApproveLead(selectedLead);
+                    setSelectedLead(null);
+                  }}
+                  className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-2 text-xs font-bold text-white shadow-md hover:scale-105 transition"
+                >
+                  ⭐ Convert to Official Partner School
+                </button>
+              )}
             </div>
           </div>
         </div>,
@@ -1881,11 +2127,10 @@ export default function Schools() {
                           key={exam}
                           type="button"
                           onClick={() => handleToggleQbExam(qbExamsDraft, exam, setQbExamsDraft)}
-                          className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
-                            active
-                              ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
-                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                          }`}
+                          className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-extrabold transition cursor-pointer ${active
+                            ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
+                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                            }`}
                         >
                           <span>{exam} Bank</span>
                           {active && <Check className="h-3.5 w-3.5" />}
@@ -1914,6 +2159,290 @@ export default function Schools() {
                 {qbSaving ? 'Saving...' : qbEnabledDraft ? 'Save & Grant Access' : 'Revoke Access'}
               </button>
             </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Owner Recovery Modal */}
+      {ownerModalSchool && createPortal(
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827] p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Institution Owner Recovery</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {ownerModalSchool.name} (Current: {ownerModalSchool.email})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOwnerModalSchool(null)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleRecoverOwner} className="space-y-4 text-xs">
+              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200 text-[11px] font-medium">
+                The former owner will immediately lose login &amp; API access. All teacher and learner IDs in this school remain unchanged.
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">New Owner Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={ownerForm.newOwnerName}
+                  onChange={(e) => setOwnerForm((f) => ({ ...f, newOwnerName: e.target.value }))}
+                  placeholder="Dr. Ananya Verma"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-bold text-slate-900 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">New Owner Email *</label>
+                <input
+                  type="email"
+                  required
+                  value={ownerForm.newOwnerEmail}
+                  onChange={(e) => setOwnerForm((f) => ({ ...f, newOwnerEmail: e.target.value }))}
+                  placeholder="newowner@school.edu"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-bold text-slate-900 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">New Owner Password (min 8 chars) *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={ownerForm.newOwnerPassword}
+                  onChange={(e) => setOwnerForm((f) => ({ ...f, newOwnerPassword: e.target.value }))}
+                  placeholder="Strong password"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-bold text-slate-900 dark:text-white"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setOwnerModalSchool(null)}
+                  className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 font-bold text-slate-700 dark:text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingOwner}
+                  className="rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 px-5 py-2 font-bold text-white shadow-md transition cursor-pointer"
+                >
+                  {savingOwner ? 'Transferring...' : 'Transfer Ownership'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Support Access & Audit Modal */}
+      {supportModalSchool && createPortal(
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827] p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Support Access & Audit</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{supportModalSchool.name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSupportModalSchool(null)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleStartSupportSession} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Support Ticket ID *</label>
+                <input
+                  type="text"
+                  required
+                  value={supportTicketId}
+                  onChange={(e) => setSupportTicketId(e.target.value)}
+                  placeholder="SUP-1042"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-bold text-slate-900 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Duration (minutes)</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={480}
+                  value={supportDuration}
+                  onChange={(e) => setSupportDuration(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-bold text-slate-900 dark:text-white"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={supportBusy}
+                className="rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-4 py-2 font-bold text-white shadow-xs transition cursor-pointer"
+              >
+                Start Support Session
+              </button>
+            </form>
+
+            <div className="space-y-2">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Support Sessions</h4>
+              <div className="space-y-2 max-h-44 overflow-y-auto">
+                {supportSessions.length > 0 ? (
+                  supportSessions.map((s) => (
+                    <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs">
+                      <div>
+                        <span className="font-extrabold text-slate-900 dark:text-white mr-2">Ticket: {s.ticket_id}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${s.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                          }`}>
+                          {s.status}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleTestSupportRead(s.id)}
+                          className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                        >
+                          Test Read
+                        </button>
+                        {s.status === 'active' && (
+                          <button
+                            type="button"
+                            disabled={supportBusy}
+                            onClick={() => handleExpireSupportSession(s.id)}
+                            className="rounded-lg bg-rose-600 hover:bg-rose-700 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                          >
+                            Expire Now
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-slate-400">No support sessions recorded for this school yet.</p>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Audit Log (Ticket Retained)</h4>
+              <div className="space-y-1.5 max-h-44 overflow-y-auto text-[11px]">
+                {supportAuditLogs.length > 0 ? (
+                  supportAuditLogs.map((log) => (
+                    <div key={log.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800">
+                      <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{log.ticket_id}</span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">{log.action}</span>
+                      <span className="text-slate-400">{new Date(log.created_at).toLocaleString()}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-slate-400">No audit entries yet.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Schedule Institution Restriction Modal */}
+      {restrictionModalSchool && createPortal(
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111827] p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Institution Lifecycle Restriction</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{restrictionModalSchool.name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRestrictionModalSchool(null)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveRestriction} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Restriction Mode</label>
+                <select
+                  value={restrictionForm.restrictionStatus}
+                  onChange={(e) => setRestrictionForm((f) => ({ ...f, restrictionStatus: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:outline-none"
+                >
+                  <option value="active">Active (Unrestricted)</option>
+                  <option value="scheduled">Schedule Restriction (Mid-Exam Safe)</option>
+                  <option value="restricted">Restrict Immediately</option>
+                </select>
+              </div>
+
+              {restrictionForm.restrictionStatus === 'scheduled' && (
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Restriction Effective Date & Time</label>
+                  <input
+                    type="datetime-local"
+                    required
+                    value={restrictionForm.restrictionScheduledAt}
+                    onChange={(e) => setRestrictionForm((f) => ({ ...f, restrictionScheduledAt: e.target.value }))}
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:outline-none"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Reason (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Pending invoice / Scheduled maintenance"
+                  value={restrictionForm.restrictionReason}
+                  onChange={(e) => setRestrictionForm((f) => ({ ...f, restrictionReason: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none"
+                />
+              </div>
+
+              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={restrictionForm.allowInProgressCompletion}
+                  onChange={(e) => setRestrictionForm((f) => ({ ...f, allowInProgressCompletion: e.target.checked }))}
+                  className="mt-0.5 rounded border-slate-300 text-blue-600"
+                />
+                <div>
+                  <span className="font-bold text-slate-900 dark:text-white block">Preserve answers & allow authorised completion</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Students already taking an exam keep their saved answers and can finish/submit; only new exam starts are blocked.
+                  </span>
+                </div>
+              </label>
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setRestrictionModalSchool(null)}
+                  className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingRestriction}
+                  className="rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 px-5 py-2 text-xs font-bold text-white shadow-md transition cursor-pointer"
+                >
+                  {savingRestriction ? 'Saving...' : 'Save Lifecycle Policy'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>,
         document.body
