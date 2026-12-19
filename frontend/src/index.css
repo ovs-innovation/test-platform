@@ -901,10 +901,16 @@
   }
 
   @media print {
-    body,
     .exam-surface {
       display: none !important;
       visibility: hidden !important;
+    }
+
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
   }
 }

@@ -412,7 +412,7 @@ export const startTest = asyncHandler(async (req, res) => {
   // Fetch questions, explicitly omitting correct_option_index, correct_index, explanation
   const questionsRes = await query(
     `SELECT 
-       id, assessment_id, question_text, options, position, marks,
+       id, assessment_id, question_text, question_type, options, position, marks,
        difficulty, topic, subtopic, subject
      FROM questions
      WHERE assessment_id = $1
@@ -425,12 +425,14 @@ export const startTest = asyncHandler(async (req, res) => {
     if (typeof opts === 'string') {
       try { opts = JSON.parse(opts); } catch (_) { opts = []; }
     }
+    const normalizedOpts = Array.isArray(opts) ? opts : [];
     return {
       id: q.id,
       question_id: q.id,
       assessment_id: q.assessment_id,
       question_text: q.question_text,
-      options: opts,
+      question_type: q.question_type || (normalizedOpts.length > 0 ? 'mcq' : 'numerical'),
+      options: normalizedOpts,
       difficulty: q.difficulty || 'medium',
       topic: q.topic || 'Weak Topic',
       subtopic: q.subtopic || 'General',
