@@ -21,17 +21,19 @@ export function useProctoring({ active, onViolation, onFocusChange }) {
   const onFocusChangeRef = useRef(onFocusChange);
   onFocusChangeRef.current = onFocusChange;
 
-  // A short debounce window so a single action (e.g. blur + visibilitychange
-  // firing together) is not double-counted.
-  const lastRef = useRef({ type: null, at: 0 });
+  // Cooldown across ALL violation types so a single user action (e.g. blur +
+  // visibilitychange + fullscreenchange firing together on one tab switch)
+  // is only counted as 1 violation.
+  const lastRef = useRef({ type: null, at: 0, anyAt: 0 });
 
   useEffect(() => {
     if (!active) return undefined;
 
     const report = (type) => {
       const now = Date.now();
-      if (lastRef.current.type === type && now - lastRef.current.at < 800) return;
-      lastRef.current = { type, at: now };
+      if (now - lastRef.current.anyAt < 2000) return;
+      if (lastRef.current.type === type && now - lastRef.current.at < 2500) return;
+      lastRef.current = { type, at: now, anyAt: now };
       onViolationRef.current?.(type);
     };
 
