@@ -249,7 +249,19 @@ export default function ExamScreen({ isSimulator = false }) {
 
           if (cancelled) return;
           setSections([]);
-          setQuestions(session.questions || []);
+          const normalizedAiQuestions = (session.questions || []).map((item) => {
+            let parsedOpts = item.options;
+            if (typeof parsedOpts === 'string') {
+              try { parsedOpts = JSON.parse(parsedOpts); } catch (_) { parsedOpts = []; }
+            }
+            const optsArr = Array.isArray(parsedOpts) ? parsedOpts : [];
+            return {
+              ...item,
+              options: optsArr,
+              question_type: item.question_type || (optsArr.length > 0 ? 'mcq' : 'numerical'),
+            };
+          });
+          setQuestions(normalizedAiQuestions);
           setMeta({
             title: session.test?.test_name || 'AI Weak Topic Improvement Test',
             duration_minutes: session.test?.duration_minutes || 45,
