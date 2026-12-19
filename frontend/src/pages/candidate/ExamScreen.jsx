@@ -591,7 +591,7 @@ export default function ExamScreen({ isSimulator = false }) {
 
   const activeQuestions = useMemo(() => {
     if (Array.isArray(questions) && questions.length > 0) {
-      const BOTANY_REGEX = /plant|botan|algae|riccia|bryophyte|pteridophyte|selaginella|salvinia|gymnosperm|angiosperm|homosporous|flower|stomata|guard cell|leaves|mesophyll|cambium|vascular bundle|stem|dicot|monocot|morphology|androecium|mustard|vexillary|aestivation|solanaceae|potato|cereal|china rose|family|apocarpous|biological classification|archaebacteria|eubacteria|fungus|fungi|deuteromycetes|virus|viroid|prion|lichen|dinoflagellate|protist|living world|taxonomic|taxonomy|binomial|chloroplast|cell wall|photosynthesis/i;
+      const BOTANY_REGEX = /plant|botan|algae|riccia|bryophyte|pteridophyte|selaginella|salvinia|gymnosperm|angiosperm|homosporous|flower|stomata|guard cell|leaf|leaves|mesophyll|cambium|vascular bundle|stem|root|seed|fruit|placentation|ovary|ovule|carpel|gynoecium|calyx|corolla|perianth|inflorescence|petiole|cotyledon|endosperm|radicle|plumule|berry|drupe|cymose|racemose|stamen|anther|pollen|xylem|phloem|meristem|parenchyma|collenchyma|sclerenchyma|dicot|monocot|morphology|androecium|mustard|vexillary|aestivation|solanaceae|potato|cereal|china rose|family|apocarpous|biological classification|archaebacteria|eubacteria|fungus|fungi|deuteromycetes|virus|viroid|prion|lichen|dinoflagellate|protist|living world|taxonomic|taxonomy|binomial|chloroplast|cell wall|photosynthesis/i;
 
       const getCanonicalSubj = (q) => {
         const raw = String(q.subject || q.bank_category || (q.section_id && sectionMap.get(q.section_id)?.name) || '').toLowerCase().trim();
