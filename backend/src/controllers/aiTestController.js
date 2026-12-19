@@ -1,4 +1,4 @@
-import { query } from '../config/db.js';
+import { query, withTransaction } from '../config/db.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import {
@@ -50,7 +50,7 @@ export const generateAiWeakTopicTest = asyncHandler(async (req, res) => {
     examType = 'NEET';
   }
 
-  const targetQuestionCount = Math.min(100, Math.max(10, Number(req.body.questionCount) || 50));
+  const targetQuestionCount = Math.min(100, Math.max(10, Number(req.body.questionCount) || 30));
 
   // 2. Identify all weak topics for this attempt specifically or student overall (threshold = 75%, limit = 30)
   let weakTopics = await getWeakTopics(studentId, 75, 30, attemptId);
@@ -142,71 +142,106 @@ export const generateAiWeakTopicTest = asyncHandler(async (req, res) => {
 
   const durationMinutes = Math.min(180, Math.max(30, Math.round(allQuestions.length * 1.5))); // 50 Qs -> 75 mins
 
-  const testInsertRes = await query(
-    `INSERT INTO tests (
-       test_name, test_type, type, status, test_date, start_time, end_time,
-       duration_minutes, max_marks, is_published, available_from, available_until,
-       unlock_at, expires_at, source_weak_topics, is_personal, created_by, created_at
-     )
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, TRUE, $16, NOW())
-     RETURNING id, test_name, type, status, unlock_at, expires_at`,
-    [
-      testTitle,
-      'AIETS',
-      'ai_weak_topic',
-      'available',
-      now.toISOString().split('T')[0],
-      '00:00:00',
-      '23:59:59',
-      durationMinutes,
-      allQuestions.length * 4,
-      true,
-      unlockAt,
-      expiresAt,
-      unlockAt,
-      expiresAt,
-      JSON.stringify(weakTopicsPayload),
-      studentId,
-    ]
-  );
-
-  const newTest = testInsertRes.rows[0];
-  const testId = newTest.id;
-
-  // Also create test_assignments for this specific student
-  await query(
-    `INSERT INTO test_assignments (test_id, assigned_to_type, assigned_to_id)
-     VALUES ($1, 'individual', $2)`,
-    [testId, studentId]
-  ).catch(() => {});
-
-  // 7. Save generated 50 questions in `questions` table
-  for (let i = 0; i < allQuestions.length; i++) {
-    const q = allQuestions[i];
-    await query(
-      `INSERT INTO questions (
-         assessment_id, question_text, options, correct_index, correct_option_index,
-         explanation, solution, difficulty, topic, subtopic, subject, source, marks, position, created_at
+  const { testId, newTest } = await withTransaction(async (client) => {
+    // Create matching assessment first so questions.assessment_id FK and CBT attemptEngine work cleanly
+    const assessInsertRes = await client.query(
+      `INSERT INTO assessments (
+         title, description, duration_minutes, passing_marks, is_published,
+         test_type, is_personal, available_from, available_until, created_by
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW())`,
+       VALUES ($1, $2, $3, 0, true, 'ai_weak_topic', TRUE, $4, $5, $6)
+       RETURNING id`,
       [
-        testId,
-        q.question,
-        JSON.stringify(q.options),
-        q.correctOptionIndex,
-        q.correctOptionIndex,
-        q.explanation,
-        q.explanation,
-        q.difficulty,
-        q.topic,
-        q.subtopic,
-        q.subject || 'Physics',
-        'ai_generated',
-        4,
-        i + 1,
+        testTitle,
+        `AI-generated Weak Topic Booster covering ${topicSummary}`,
+        durationMinutes,
+        unlockAt,
+        expiresAt,
+        studentId,
       ]
     );
-  }
+    const createdId = assessInsertRes.rows[0].id;
+
+    const testInsertRes = await client.query(
+      `INSERT INTO tests (
+         id, test_name, test_type, type, status, test_date, start_time, end_time,
+         duration_minutes, max_marks, is_published, available_from, available_until,
+         unlock_at, expires_at, source_weak_topics, is_personal, created_by, created_at
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, TRUE, $17, NOW())
+       ON CONFLICT (id) DO UPDATE SET
+         test_name = EXCLUDED.test_name,
+         status = EXCLUDED.status,
+         is_published = EXCLUDED.is_published,
+         available_from = EXCLUDED.available_from,
+         available_until = EXCLUDED.available_until,
+         unlock_at = EXCLUDED.unlock_at,
+         expires_at = EXCLUDED.expires_at,
+         source_weak_topics = EXCLUDED.source_weak_topics
+       RETURNING id, test_name, type, status, unlock_at, expires_at`,
+      [
+        createdId,
+        testTitle,
+        'AIETS',
+        'ai_weak_topic',
+        'available',
+        now.toISOString().split('T')[0],
+        '00:00:00',
+        '23:59:59',
+        durationMinutes,
+        allQuestions.length * 4,
+        true,
+        unlockAt,
+        expiresAt,
+        unlockAt,
+        expiresAt,
+        JSON.stringify(weakTopicsPayload),
+        studentId,
+      ]
+    );
+
+    // Create test_assignments for this specific student
+    await client.query(
+      `INSERT INTO test_assignments (test_id, assigned_to_type, assigned_to_id)
+       VALUES ($1, 'individual', $2)`,
+      [createdId, studentId]
+    ).catch(() => {});
+
+    // Save generated questions in `questions` table
+    for (let i = 0; i < allQuestions.length; i++) {
+      const q = allQuestions[i];
+      const opts = Array.isArray(q.options) && q.options.length > 0 ? q.options : ['Option A', 'Option B', 'Option C', 'Option D'];
+      const correctIdx = Math.max(0, Math.min(opts.length - 1, Number(q.correctOptionIndex ?? 0) || 0));
+      const diff = String(q.difficulty || 'medium').toLowerCase();
+      const normalizedDiff = ['easy', 'medium', 'hard'].includes(diff) ? diff : 'medium';
+
+      await client.query(
+        `INSERT INTO questions (
+           assessment_id, question_text, options, correct_index, correct_option_index,
+           explanation, solution, difficulty, topic, subtopic, subject, source, marks, position, created_at
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW())`,
+        [
+          createdId,
+          q.question || 'Practice Question',
+          JSON.stringify(opts),
+          correctIdx,
+          correctIdx,
+          q.explanation || '',
+          q.explanation || '',
+          normalizedDiff,
+          q.topic || 'General',
+          q.subtopic || 'Core Concept',
+          q.subject || 'Physics',
+          'ai_generated',
+          4,
+          i + 1,
+        ]
+      );
+    }
+
+    return { testId: createdId, newTest: testInsertRes.rows[0] };
+  });
 
   // Return confirmation to frontend with immediate start capability
   return res.json({
