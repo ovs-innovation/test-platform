@@ -1,0 +1,2000 @@
+[
+  {
+    "qNum": 1,
+    "question_type": "mcq",
+    "question_text": "Heat given to a body which raises its temperature by $1^{\\circ}\\text{C}$ is",
+    "options": [
+      "water equivalent",
+      "thermal capacity",
+      "specific heat",
+      "temperature gradient"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Heat required to raise the temperature of a body by $1^{\\circ}\\text{C}$ (or $1\\text{ K}$) is called its thermal capacity (heat capacity).",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 2,
+    "question_type": "mcq",
+    "question_text": "If $\\theta_i$ is the inversion temperature, $\\theta_n$ is the neutral temperature, and $\\theta_c$ is the temperature of the cold junction, then",
+    "options": [
+      "$\\theta_i + \\theta_c = \\theta_n$",
+      "$\\theta_i - \\theta_c = 2\\theta_n$",
+      "$\\frac{\\theta_i + \\theta_c}{2} = \\theta_n$",
+      "$\\theta_c - \\theta_i = 2\\theta_n$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "The neutral temperature is the arithmetic mean of the inversion temperature and the cold junction temperature: $\\theta_n = \\frac{\\theta_i + \\theta_c}{2}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 3,
+    "question_type": "mcq",
+    "question_text": "Two spheres of the same material have radii $1\\text{ m}$ and $4\\text{ m}$ and temperatures $4000\\text{ K}$ and $2000\\text{ K}$ respectively. The ratio of the energy radiated per second by the first sphere to that by the second is",
+    "options": [
+      "$1:1$",
+      "$16:1$",
+      "$4:1$",
+      "$5:3$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Energy radiated per second, $P \\propto R^2 T^4$. Therefore, $\\frac{P_1}{P_2} = \\left(\\frac{1}{4}\\right)^2 \\left(\\frac{4000}{2000}\\right)^4 = \\frac{1}{16} \\times 16 = 1:1$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 4,
+    "question_type": "mcq",
+    "question_text": "Which of the following is more close to a black body?",
+    "options": [
+      "black board paint",
+      "green leaves",
+      "black holes",
+      "red roses"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "A black body also emits radiation whereas nothing escapes a black hole.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 5,
+    "question_type": "mcq",
+    "question_text": "The earth radiates in the infra-red region of the spectrum. The spectrum is correctly given by",
+    "options": [
+      "Rayleigh-Jeans law",
+      "Planck's law of radiation",
+      "Stefan's law of radiation",
+      "Wien's law"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "No Solution Available",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 6,
+    "question_type": "mcq",
+    "question_text": "According to Newton's law of cooling, the rate of cooling of a body is proportional to $(\\Delta\\theta)^n$, where $\\Delta\\theta$ is the difference of the temperature of the body and the surroundings, and $n$ is equal to",
+    "options": [
+      "two",
+      "three",
+      "four",
+      "one"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$\\frac{dH}{dt} \\propto (\\theta_2 - \\theta_1) = (\\Delta\\theta)^n \\Rightarrow n = 1$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 7,
+    "question_type": "mcq",
+    "question_text": "Time taken by an $836\\text{ W}$ heater to heat one litre of water from $10^{\\circ}\\text{C}$ to $40^{\\circ}\\text{C}$ is",
+    "options": [
+      "$50\\text{ s}$",
+      "$100\\text{ s}$",
+      "$150\\text{ s}$",
+      "$200\\text{ s}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Let $t$ be the time taken. Using $Q = ms\\Delta T$: $\\frac{836 \\times t}{4.2} = 1000 \\times 1 \\times (40 - 10) \\Rightarrow t = 150\\text{ sec}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 8,
+    "question_type": "mcq",
+    "question_text": "The thermo emf of a thermocouple varies with the temperature $\\theta$ of the hot junction as $E = a\\theta + b\\theta^2$ in volts where the ratio $a/b$ is $700^{\\circ}\\text{C}$. If the cold junction is kept at $0^{\\circ}\\text{C}$, then the neutral temperature is",
+    "options": [
+      "$700^{\\circ}\\text{C}$",
+      "$350^{\\circ}\\text{C}$",
+      "$1400^{\\circ}\\text{C}$",
+      "no neutral temperature is possible for this thermocouple."
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$E = a\\theta + b\\theta^2$. At neutral temperature, $\\frac{dE}{d\\theta} = 0 \\Rightarrow a + 2b\\theta_n = 0 \\Rightarrow \\theta_n = -\\frac{a}{2b}$. Given $\\frac{a}{b} = 700^{\\circ}\\text{C}$, so $\\theta_n = -350^{\\circ}\\text{C}$. Since $\\theta_c = 0^{\\circ}\\text{C}$ and we require $\\theta_n > \\theta_c$, no neutral temperature is possible for this thermocouple.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 9,
+    "question_type": "mcq",
+    "question_text": "The temperature of two outer surfaces of a composite slab, consisting of two materials having coefficients of thermal conductivity $K$ and $2K$ and thickness $x$ and $4x$, respectively are $T_2$ and $T_1$ ($T_2 > T_1$). The rate of heat transfer through the slab, in a steady state is $\\left(\\frac{A(T_2 - T_1)K}{x}\\right)f$, with $f$ equal to",
+    "options": [
+      "$1$",
+      "$1/2$",
+      "$2/3$",
+      "$1/3$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$\\Delta q = \\frac{KA}{x}\\left[T_2 - \\frac{2T_2 + T_1}{3}\\right] = \\frac{KA}{3x}[T_2 - T_1] \\Rightarrow f = \\frac{1}{3}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764457/edvedum_thermal_pyq/thermal_acadxl_q9.png",
+    "marks": 4
+  },
+  {
+    "qNum": 10,
+    "question_type": "mcq",
+    "question_text": "If the temperature of the sun were to increase from $T$ to $2T$ and its radius from $R$ to $2R$, then the ratio of the radiant energy received on earth to what it was previously will be",
+    "options": [
+      "$4$",
+      "$16$",
+      "$32$",
+      "$64$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "According to Stefan's law, $P \\propto AT^4$ and $A \\propto R^2$, so $P \\propto R^2 T^4$. Thus, $\\frac{P_2}{P_1} = (2)^2 (2)^4 = 4 \\times 16 = 64$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 11,
+    "question_type": "mcq",
+    "question_text": "The figure shows a system of two concentric spheres of radii $r_1$ and $r_2$ and kept at temperatures $T_1$ and $T_2$ respectively. The radial rate of flow of heat in a substance between the two concentric spheres is proportional to",
+    "options": [
+      "$\\frac{r_2 - r_1}{r_1 r_2}$",
+      "$\\ln\\left(\\frac{r_2}{r_1}\\right)$",
+      "$\\frac{r_1 r_2}{r_2 - r_1}$",
+      "$\\ln(r_2 - r_1)$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$\\frac{dQ}{dt} = (T_1 - T_2)\\frac{4\\pi K r_1 r_2}{r_2 - r_1} \\propto \\frac{r_1 r_2}{r_2 - r_1}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764931/edvedum_thermal_pyq/thermal_acadxl_q11.png",
+    "marks": 4
+  },
+  {
+    "qNum": 12,
+    "question_type": "mcq",
+    "question_text": "Assuming the sun to be a spherical body of radius $R$ at a temperature of $T\\text{ K}$, evaluate the total radiant power incident on Earth (of radius $r_0$), at a distance $r$ from the Sun.",
+    "options": [
+      "$\\frac{R^2 \\sigma T^4}{r^2}$",
+      "$\\frac{4\\pi r_0^2 R^2 \\sigma T^4}{r^2}$",
+      "$\\frac{\\pi r_0^2 R^2 \\sigma T^4}{r^2}$",
+      "$\\frac{r_0^2 R^2 \\sigma T^4}{4\\pi r^2}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$P = \\frac{\\pi r_0^2}{4\\pi r^2}(\\sigma T^4 \\cdot 4\\pi R^2) = \\frac{\\sigma \\pi T^4 R^2 r_0^2}{r^2}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 13,
+    "question_type": "mcq",
+    "question_text": "One end of a thermally insulated rod is kept at a temperature $T_1$ and the other at $T_2$. The rod is composed of two sections of lengths $l_1$ and $l_2$ and thermal conductivities $k_1$ and $k_2$ respectively. The temperature at the interface of the two sections is",
+    "options": [
+      "$\\frac{k_2 l_2 T_1 + k_1 l_1 T_2}{k_1 l_1 + k_2 l_2}$",
+      "$\\frac{k_2 l_1 T_1 + k_1 l_2 T_2}{k_2 l_1 + k_1 l_2}$",
+      "$\\frac{k_1 l_2 T_1 + k_2 l_1 T_2}{k_1 l_2 + k_2 l_1}$",
+      "$\\frac{k_1 l_1 T_1 + k_2 l_2 T_2}{k_1 l_1 + k_2 l_2}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$\\frac{(T_1 - T)k_1}{l_1} = \\frac{(T - T_2)k_2}{l_2} \\Rightarrow T = \\frac{T_1 k_1 l_2 + T_2 k_2 l_1}{k_1 l_2 + k_2 l_1}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797765023/edvedum_thermal_pyq/thermal_acadxl_q13.png",
+    "marks": 4
+  },
+  {
+    "qNum": 14,
+    "question_type": "mcq",
+    "question_text": "A long metallic bar is carrying heat from one of its ends to the other end under steady-state. The variation of temperature $\\theta$ along the length $x$ of the bar from its hot end is best described by which of the following figures?",
+    "options": [
+      "Graph (A) — see diagram",
+      "Graph (B) — see diagram",
+      "Graph (C) — see diagram",
+      "Graph (D) — see diagram"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "In steady-state flow of heat, $\\frac{dQ}{dt} = -KA\\frac{d\\theta}{dx} \\Rightarrow d\\theta = -\\frac{dQ}{dt}\\cdot\\frac{1}{KA}dx$. Integrating gives $\\theta = \\theta_H - k'x$, which represents a straight line with a negative slope.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764933/edvedum_thermal_pyq/thermal_acadxl_q14.png",
+    "marks": 4
+  },
+  {
+    "qNum": 15,
+    "question_type": "mcq",
+    "question_text": "$100\\text{ g}$ of water is heated from $30^{\\circ}\\text{C}$ to $50^{\\circ}\\text{C}$. Ignoring the slight expansion of the water, the change in its internal energy is (specific heat of water is $4184\\text{ J kg}^{-1}\\text{K}^{-1}$):",
+    "options": [
+      "$8.4\\text{ kJ}$",
+      "$84\\text{ kJ}$",
+      "$2.1\\text{ kJ}$",
+      "$4.2\\text{ kJ}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$\\Delta Q = \\Delta U + \\Delta W$ (ignoring expansion, $\\Delta W = 0$). $\\Delta U = ms\\Delta T = 0.1 \\times 4.184 \\times 20 = 8.368\\text{ kJ} \\approx 8.4\\text{ kJ}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 16,
+    "question_type": "mcq",
+    "question_text": "A wooden wheel of radius $R$ is made of two semicircular parts (see figure). The two parts are held together by a ring made of a metal strip of cross-sectional area $S$ and length $L$. $L$ is slightly less than $2\\pi R$. To fit the ring on the wheel, it is heated so that its temperature rises by $\\Delta T$ and it just steps over the wheel. As it cools down to surrounding temperature, it presses the semicircular parts together. If the coefficient of linear expansion of the metal is $\\alpha$, and its Young's modulus is $Y$, the force that one part of the wheel applies on the other part is:",
+    "options": [
+      "$2\\pi SY\\alpha\\Delta T$",
+      "$SY\\alpha\\Delta T$",
+      "$\\pi SY\\alpha\\Delta T$",
+      "$2SY\\alpha\\Delta T$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "If temperature increases by $\\Delta T$, increase in length is $\\Delta L = L\\alpha\\Delta T \\Rightarrow \\frac{\\Delta L}{L} = \\alpha\\Delta T$. Let tension developed in the ring be $T$. Then $\\frac{T}{S} = Y\\frac{\\Delta L}{L} = Y\\alpha\\Delta T \\Rightarrow T = SY\\alpha\\Delta T$. From FBD of one semicircular part of the wheel, $F = 2T = 2SY\\alpha\\Delta T$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764934/edvedum_thermal_pyq/thermal_acadxl_q16.png",
+    "marks": 4
+  },
+  {
+    "qNum": 17,
+    "question_type": "mcq",
+    "question_text": "A liquid in a beaker has temperature $\\theta(t)$ at time $t$ and $\\theta_0$ is temperature of surroundings, then according to Newton's law of cooling the correct graph between $\\log_e(\\theta - \\theta_0)$ and $t$ is",
+    "options": [
+      "Graph (A) — see diagram",
+      "Graph (B) — see diagram",
+      "Graph (C) — see diagram",
+      "Graph (D) — see diagram"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "According to Newton's law of cooling, $\\frac{d\\theta}{dt} = -k(\\theta - \\theta_0) \\Rightarrow \\int \\frac{d\\theta}{\\theta - \\theta_0} = \\int -k\\,dt \\Rightarrow \\ln(\\theta - \\theta_0) = -kt + c$. Hence the plot of $\\ln(\\theta - \\theta_0)$ vs $t$ is a straight line with a negative slope.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764935/edvedum_thermal_pyq/thermal_acadxl_q17.png",
+    "marks": 4
+  },
+  {
+    "qNum": 18,
+    "question_type": "mcq",
+    "question_text": "The heat radiated per unit area in $1\\text{ hour}$ by a furnace whose temperature is $3000\\text{ K}$ is ($\\sigma = 5.7 \\times 10^{-8}\\text{ W m}^{-2}\\text{K}^{-4}$)",
+    "options": [
+      "$1.7 \\times 10^{10}\\text{ J}$",
+      "$1.1 \\times 10^{12}\\text{ J}$",
+      "$2.8 \\times 10^{8}\\text{ J}$",
+      "$4.6 \\times 10^{6}\\text{ J}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "According to Stefan's law, $E = \\sigma T^4$. Heat radiated per unit area in $1\\text{ hour}$ ($3600\\text{ s}$) is $5.7 \\times 10^{-8} \\times (3000)^4 \\times 3600 \\approx 1.7 \\times 10^{10}\\text{ J}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 19,
+    "question_type": "mcq",
+    "question_text": "A large cylindrical rod of length $L$ is made by joining two identical rods of copper and steel of length $\\left(\\frac{L}{2}\\right)$ each. The rods are completely insulated from the surroundings. If the free end of copper rod is maintained at $100^{\\circ}\\text{C}$ and that of steel at $0^{\\circ}\\text{C}$, then the temperature of junction is (Thermal conductivity of copper is $9$ times that of steel)",
+    "options": [
+      "$90^{\\circ}\\text{C}$",
+      "$50^{\\circ}\\text{C}$",
+      "$10^{\\circ}\\text{C}$",
+      "$67^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Let conductivity of steel $K_{\\text{steel}} = k$, then $K_{\\text{copper}} = 9k$. Here $l_{\\text{steel}} = l_{\\text{copper}} = \\frac{L}{2}$. From the junction temperature formula: $\\theta = \\frac{K_{\\text{copper}}\\theta_{\\text{copper}} l_{\\text{steel}} + K_{\\text{steel}}\\theta_{\\text{steel}} l_{\\text{copper}}}{K_{\\text{copper}} l_{\\text{steel}} + K_{\\text{steel}} l_{\\text{copper}}} = \\frac{9k \\times 100 \\times \\frac{L}{2} + k \\times 0 \\times \\frac{L}{2}}{9k \\times \\frac{L}{2} + k \\times \\frac{L}{2}} = \\frac{900kL/2}{10kL/2} = 90^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 20,
+    "question_type": "mcq",
+    "question_text": "If a piece of metal is heated to temperature $\\theta$ and then allowed to cool in a room which is at temperature $\\theta_0$, the graph between the temperature $T$ of the metal and time $t$ will be closest to:",
+    "options": [
+      "Graph (A) — see diagram",
+      "Graph (B) — see diagram",
+      "Graph (C) — see diagram",
+      "Graph (D) — see diagram"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "According to Newton's law of cooling, $\\frac{d\\theta}{dt} = -k(\\theta - \\theta_0) \\Rightarrow \\int \\frac{d\\theta}{\\theta - \\theta_0} = -k\\int dt \\Rightarrow \\ln(\\theta - \\theta_0) = -kt + c \\Rightarrow \\theta = \\theta_0 + (\\theta_i - \\theta_0)e^{-kt}$. Hence, the graph is an exponentially decaying curve approaching $\\theta_0$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764936/edvedum_thermal_pyq/thermal_acadxl_q20.png",
+    "marks": 4
+  },
+  {
+    "qNum": 21,
+    "question_type": "mcq",
+    "question_text": "On a linear temperature scale $Y$, water freezes at $-160^{\\circ}\\text{Y}$ and boils at $-50^{\\circ}\\text{Y}$. On this $Y$ scale, a temperature of $340\\text{ K}$ would be read as: (water freezes at $273\\text{ K}$ and boils at $373\\text{ K}$)",
+    "options": [
+      "$-73.7^{\\circ}\\text{Y}$",
+      "$-233.7^{\\circ}\\text{Y}$",
+      "$-86.3^{\\circ}\\text{Y}$",
+      "$-106.3^{\\circ}\\text{Y}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Since $\\frac{\\text{Reading} - \\text{LFP}}{\\text{UFP} - \\text{LFP}} = \\text{constant}$, we have $\\frac{340 - 273}{373 - 273} = \\frac{y - (-160)}{-50 - (-160)} \\Rightarrow \\frac{67}{100} = \\frac{y + 160}{110} \\Rightarrow y = -86.3^{\\circ}\\text{Y}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 22,
+    "question_type": "mcq",
+    "question_text": "The ratio of the coefficient of volume expansion of a glass container to that of a viscous liquid kept inside the container is $1:4$. What fraction of the inner volume of the container should the liquid occupy so that the volume of the remaining vacant space will be same at all temperatures?",
+    "options": [
+      "$2:5$",
+      "$1:4$",
+      "$1:64$",
+      "$1:8$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "For the vacant space to remain constant, $\\Delta V_{\\text{liquid}} = \\Delta V_{\\text{vessel}} \\Rightarrow V_{\\text{liquid}}\\gamma_{\\text{liquid}}\\Delta\\theta = V_{\\text{vessel}}\\gamma_{\\text{vessel}}\\Delta\\theta \\Rightarrow \\frac{V_{\\text{liquid}}}{V_{\\text{vessel}}} = \\frac{\\gamma_{\\text{vessel}}}{\\gamma_{\\text{liquid}}} = \\frac{1}{4}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 23,
+    "question_type": "mcq",
+    "question_text": "$500\\text{ g}$ of water and $100\\text{ g}$ of ice at $0^{\\circ}\\text{C}$ are in a calorimeter whose water equivalent is $40\\text{ g}$. $10\\text{ g}$ of steam at $100^{\\circ}\\text{C}$ is added to it. Then water in the calorimeter is: (Latent heat of ice $= 80\\text{ cal/g}$, Latent heat of steam $= 540\\text{ cal/g}$)",
+    "options": [
+      "$580\\text{ g}$",
+      "$590\\text{ g}$",
+      "$600\\text{ g}$",
+      "$610\\text{ g}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "As $1\\text{ g}$ of steam at $100^{\\circ}\\text{C}$ melts $8\\text{ g}$ of ice at $0^{\\circ}\\text{C}$, $10\\text{ g}$ of steam will melt $8 \\times 10 = 80\\text{ g}$ of ice at $0^{\\circ}\\text{C}$. Water in calorimeter $= 500 + 80 + 10 = 590\\text{ g}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 24,
+    "question_type": "mcq",
+    "question_text": "A mass of $50\\text{ g}$ of water in a closed vessel, with surroundings at a constant temperature takes $2\\text{ minutes}$ to cool from $30^{\\circ}\\text{C}$ to $25^{\\circ}\\text{C}$. A mass of $100\\text{ g}$ of another liquid in an identical vessel with identical surroundings takes the same time to cool from $30^{\\circ}\\text{C}$ to $25^{\\circ}\\text{C}$. The specific heat of the liquid is: (The water equivalent of the vessel is $30\\text{ g}$.)",
+    "options": [
+      "$2.0\\text{ kcal/kg}$",
+      "$7\\text{ kcal/kg}$",
+      "$3\\text{ kcal/kg}$",
+      "$0.5\\text{ kcal/kg}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Since the surroundings, vessel, temperature range, and time taken are identical, $\\left(\\frac{dQ}{dt}\\right)_{\\text{water}} = \\left(\\frac{dQ}{dt}\\right)_{\\text{liquid}} \\Rightarrow \\frac{(m_w c_w + W)\\Delta T}{t} = \\frac{(m_l c_l + W)\\Delta T}{t} \\Rightarrow m_w c_w = m_l c_l$. Thus, $c_l = \\frac{m_w c_w}{m_l} = \\frac{50 \\times 1}{100} = 0.5\\text{ kcal/kg}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 25,
+    "question_type": "mcq",
+    "question_text": "The pressure that has to be applied to the ends of a steel wire of length $10\\text{ cm}$ to keep its length constant when its temperature is raised by $100^{\\circ}\\text{C}$ is: (For steel, Young's modulus is $2 \\times 10^{11}\\text{ N m}^{-2}$ and coefficient of thermal expansion is $1.1 \\times 10^{-5}\\text{ K}^{-1}$)",
+    "options": [
+      "$2.2 \\times 10^8\\text{ Pa}$",
+      "$2.2 \\times 10^9\\text{ Pa}$",
+      "$2.2 \\times 10^7\\text{ Pa}$",
+      "$2.2 \\times 10^6\\text{ Pa}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Young's modulus, $Y = \\frac{F}{A}\\frac{L}{\\Delta L} \\Rightarrow P = \\frac{F}{A} = Y\\frac{\\Delta L}{L} = Y\\alpha\\Delta T = 2 \\times 10^{11} \\times 1.1 \\times 10^{-5} \\times 10^2 = 2.2 \\times 10^8\\text{ Pa}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 26,
+    "question_type": "mcq",
+    "question_text": "Three rods of Copper, Brass and Steel are welded together to form a Y-shaped structure. Area of cross-section of each rod is $4\\text{ cm}^2$. End of copper rod is maintained at $100^{\\circ}\\text{C}$, whereas ends of brass and steel are kept at $0^{\\circ}\\text{C}$. Lengths of the copper, brass and steel rods are $46$, $13$ and $12\\text{ cm}$ respectively. The rods are thermally insulated from surroundings except at ends. Thermal conductivities of copper, brass and steel are $0.92$, $0.26$ and $0.12$ CGS units respectively. Rate of heat flow through copper rod is:",
+    "options": [
+      "$1.2\\text{ cal/s}$",
+      "$2.4\\text{ cal/s}$",
+      "$4.8\\text{ cal/s}$",
+      "$6.0\\text{ cal/s}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Thermal resistance $R = \\frac{L}{KA}$. $R_{\\text{Cu}} = \\frac{46}{0.92 \\times 4} = 12.5$, $R_{\\text{B}} = \\frac{13}{0.26 \\times 4} = 12.5$, $R_{\\text{S}} = \\frac{12}{0.12 \\times 4} = 25$. If $T$ is the junction temperature: $\\frac{100 - T}{12.5} = \\frac{T}{12.5} + \\frac{T}{25} \\Rightarrow \\frac{100 - T}{12.5} = \\frac{3T}{25} \\Rightarrow 200 = 5T \\Rightarrow T = 40^{\\circ}\\text{C}$. Thus, $Q_{\\text{Cu}} = \\frac{100 - 40}{12.5} = 4.8\\text{ cal/s}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 27,
+    "question_type": "mcq",
+    "question_text": "Water of volume $2\\text{ L}$ in a closed container is heated with a coil of $1\\text{ kW}$. While water is heated, the container loses energy at a rate of $160\\text{ J/s}$. In how much time will the temperature of water rise from $27^{\\circ}\\text{C}$ to $77^{\\circ}\\text{C}$? (Specific heat of water is $4.2\\text{ kJ kg}^{-1}\\text{K}^{-1}$ and that of the container is negligible).",
+    "options": [
+      "$8\\text{ min } 20\\text{ s}$",
+      "$7\\text{ min}$",
+      "$14\\text{ min}$",
+      "$6\\text{ min } 2\\text{ s}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$P_{\\text{net}} = (1000 - 160)\\text{ J/s} = 840\\text{ J/s}$. Now $\\frac{dQ}{dt} = ms\\frac{dT}{dt} \\Rightarrow t = \\frac{ms}{840}\\int dT = \\frac{2 \\times 4.2 \\times 1000 \\times 50}{840} = 500\\text{ s} = 8\\text{ min } 20\\text{ s}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 28,
+    "question_type": "mcq",
+    "question_text": "A hot body, obeying Newton's law of cooling is cooling down from its peak value $80^{\\circ}\\text{C}$ to an ambient temperature of $30^{\\circ}\\text{C}$. It takes $5\\text{ minutes}$ in cooling down from $80^{\\circ}\\text{C}$ to $40^{\\circ}\\text{C}$. How much time will it take to cool down from $62^{\\circ}\\text{C}$ to $32^{\\circ}\\text{C}$? (Given $\\ln 2 = 0.693$, $\\ln 5 = 1.609$)",
+    "options": [
+      "$3.75\\text{ minutes}$",
+      "$8.6\\text{ minutes}$",
+      "$9.6\\text{ minutes}$",
+      "$6.5\\text{ minutes}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "From Newton's law of cooling, $t = \\frac{1}{k}\\log_e\\left(\\frac{\\theta_1 - \\theta_0}{\\theta_2 - \\theta_0}\\right)$. For the first case, $5 = \\frac{1}{k}\\log_e\\left(\\frac{80 - 30}{40 - 30}\\right) = \\frac{1}{k}\\ln 5$. For the second case, $t = \\frac{1}{k}\\log_e\\left(\\frac{62 - 30}{32 - 30}\\right) = \\frac{1}{k}\\ln 16 = \\frac{4}{k}\\ln 2$. Dividing the two equations: $\\frac{t}{5} = \\frac{4\\ln 2}{\\ln 5} = \\frac{4 \\times 0.693}{1.609} \\Rightarrow t \\approx 8.6\\text{ minutes}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 29,
+    "question_type": "mcq",
+    "question_text": "Hot water cools from $60^{\\circ}\\text{C}$ to $50^{\\circ}\\text{C}$ in the first $10\\text{ minutes}$ and to $42^{\\circ}\\text{C}$ in the next $10\\text{ minutes}$. The temperature of the surroundings is:",
+    "options": [
+      "$25^{\\circ}\\text{C}$",
+      "$10^{\\circ}\\text{C}$",
+      "$15^{\\circ}\\text{C}$",
+      "$20^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "By Newton's law of cooling, $\\frac{\\theta_1 - \\theta_2}{t} = K\\left[\\frac{\\theta_1 + \\theta_2}{2} - \\theta_0\\right]$. So $\\frac{60 - 50}{10} = K(55 - \\theta_0)$ and $\\frac{50 - 42}{10} = K(46 - \\theta_0)$. Dividing gives $\\frac{10}{8} = \\frac{55 - \\theta_0}{46 - \\theta_0} \\Rightarrow 460 - 10\\theta_0 = 440 - 8\\theta_0 \\Rightarrow 2\\theta_0 = 20 \\Rightarrow \\theta_0 = 10^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 30,
+    "question_type": "mcq",
+    "question_text": "A black coloured solid sphere of radius $R$ and mass $M$ is inside a cavity with a vacuum inside. The walls of the cavity are maintained at temperature $T_0$. The initial temperature of the sphere is $3T_0$. If the specific heat of the material of the sphere varies as $\\alpha T^3$ per unit mass with the temperature $T$ of the sphere, where $\\alpha$ is a constant, then the time taken for the sphere to cool down to temperature $2T_0$ will be ($\\sigma$ is Stefan-Boltzmann constant):",
+    "options": [
+      "$\\frac{M\\alpha}{16\\pi R^2 \\sigma}\\ln\\left(\\frac{3}{2}\\right)$",
+      "$\\frac{M\\alpha}{16\\pi R^2 \\sigma}\\ln\\left(\\frac{16}{3}\\right)$",
+      "$\\frac{M\\alpha}{4\\pi R^2 \\sigma}\\ln\\left(\\frac{3}{2}\\right)$",
+      "$\\frac{M\\alpha}{4\\pi R^2 \\sigma}\\ln\\left(\\frac{16}{3}\\right)$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$\\frac{d\\theta}{dt} = -\\frac{\\sigma A e}{Ms}(\\theta^4 - T_0^4) = -\\frac{\\sigma A e}{M\\alpha\\theta^3}(\\theta^4 - T_0^4)$. Integrating from $3T_0$ to $2T_0$: $\\frac{1}{4}\\ln\\left(\\frac{(2T_0)^4 - T_0^4}{(3T_0)^4 - T_0^4}\\right) = -\\frac{\\sigma A e}{M\\alpha}t$. With $e = 1$ and $A = 4\\pi R^2$: $t = \\frac{\\alpha M}{16\\pi R^2 \\sigma}\\ln\\left(\\frac{80}{15}\\right) = \\frac{M\\alpha}{16\\pi R^2 \\sigma}\\ln\\left(\\frac{16}{3}\\right)$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 31,
+    "question_type": "mcq",
+    "question_text": "An experiment takes $10\\text{ min}$ to raise the temperature of water in a container from $0^{\\circ}\\text{C}$ to $100^{\\circ}\\text{C}$ and another $55\\text{ min}$ to convert it totally into steam by a heater supplying heat at a uniform rate. Neglecting the specific heat of the container and taking specific heat of the water to be $1\\text{ cal (g }^{\\circ}\\text{C)}^{-1}$, the heat of vaporization according to this experiment will come out to be:",
+    "options": [
+      "$530\\text{ cal g}^{-1}$",
+      "$550\\text{ cal g}^{-1}$",
+      "$540\\text{ cal g}^{-1}$",
+      "$560\\text{ cal g}^{-1}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Let the constant rate of supply of heat per unit time be $\\lambda$. Then $\\lambda t_1 = mc \\times 100 \\Rightarrow \\frac{\\lambda}{m} = \\frac{100c}{t_1}$, and $\\lambda t_2 = mL_v \\Rightarrow \\frac{\\lambda}{m} = \\frac{L_v}{t_2}$. Equating: $\\frac{1 \\times 100}{10} = \\frac{L_v}{55} \\Rightarrow L_v = 550\\text{ cal g}^{-1}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 32,
+    "question_type": "mcq",
+    "question_text": "A pendulum clock loses $12\\text{ s}$ a day if the temperature is $40^{\\circ}\\text{C}$ and gains $4\\text{ s}$ a day if the temperature is $20^{\\circ}\\text{C}$. The temperature at which the clock will show correct time, and the coefficient of linear expansion ($\\alpha$) of the metal of the pendulum shaft are respectively:",
+    "options": [
+      "$30^{\\circ}\\text{C}$; $\\alpha = 1.85 \\times 10^{-3}/^{\\circ}\\text{C}$",
+      "$55^{\\circ}\\text{C}$; $\\alpha = 1.85 \\times 10^{-2}/^{\\circ}\\text{C}$",
+      "$25^{\\circ}\\text{C}$; $\\alpha = 1.85 \\times 10^{-5}/^{\\circ}\\text{C}$",
+      "$60^{\\circ}\\text{C}$; $\\alpha = 1.85 \\times 10^{-4}/^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$\\frac{\\Delta T}{T} = \\frac{1}{2}\\alpha\\Delta\\theta$. Thus, $\\frac{12}{4} = \\frac{40 - \\theta}{\\theta - 20} \\Rightarrow 3\\theta - 60 = 40 - \\theta \\Rightarrow 4\\theta = 100 \\Rightarrow \\theta = 25^{\\circ}\\text{C}$. Also, $4 = \\frac{1}{2}\\alpha(5) \\times 86400 \\Rightarrow \\alpha = \\frac{8}{5 \\times 86400} = 1.85 \\times 10^{-5}/^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 33,
+    "question_type": "mcq",
+    "question_text": "A simple pendulum made of a bob of mass $m$ and a metallic wire of negligible mass has a time period of $2\\text{ s}$ at $T = 0^{\\circ}\\text{C}$. If the temperature of the wire is increased, and the corresponding change in its time period is plotted against its temperature, the resulting graph is a line of slope $S$. If the coefficient of linear expansion of metal is $\\alpha$, then the value of $S$ is:",
+    "options": [
+      "$\\frac{\\alpha}{2}$",
+      "$2\\alpha$",
+      "$\\alpha$",
+      "$\\frac{1}{\\alpha}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$\\frac{\\Delta T}{T} = \\frac{1}{2}\\frac{\\Delta l}{l} = \\frac{1}{2}\\alpha\\Delta\\theta \\Rightarrow \\frac{\\Delta T}{\\Delta\\theta} = \\frac{T}{2}\\alpha$. Since $T = 2\\text{ s}$, the slope is $S = \\frac{\\Delta T}{\\Delta\\theta} = \\alpha$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 34,
+    "question_type": "mcq",
+    "question_text": "An external pressure $P$ is applied on a cube at $0^{\\circ}\\text{C}$ so that it is equally compressed from all sides. $K$ is the bulk modulus of the material of the cube and $\\alpha$ is its coefficient of linear expansion. Suppose we want to bring the cube to its original size by heating. The temperature should be raised by:",
+    "options": [
+      "$3PK\\alpha$",
+      "$\\frac{P}{3\\alpha K}$",
+      "$\\frac{P}{\\alpha K}$",
+      "$\\frac{3\\alpha}{PK}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Bulk modulus $K = \\frac{P}{\\Delta V / V}$. For thermal expansion, $\\frac{\\Delta V}{V} = \\gamma\\Delta T = 3\\alpha\\Delta T$. Therefore, $K = \\frac{P}{3\\alpha\\Delta T} \\Rightarrow \\Delta T = \\frac{P}{3\\alpha K}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 35,
+    "question_type": "mcq",
+    "question_text": "A copper ball of mass $100\\text{ g}$ is at a temperature $T$. It is dropped in a copper calorimeter of mass $100\\text{ g}$, filled with $170\\text{ g}$ of water at room temperature. Subsequently, the temperature of the system is found to be $75^{\\circ}\\text{C}$. $T$ is given by: (Given: room temperature $= 30^{\\circ}\\text{C}$, specific heat of copper $= 0.1\\text{ cal g}^{-1}\\,^{\\circ}\\text{C}^{-1}$)",
+    "options": [
+      "$825^{\\circ}\\text{C}$",
+      "$800^{\\circ}\\text{C}$",
+      "$885^{\\circ}\\text{C}$",
+      "$1250^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Net heat loss = Net heat gain $\\Rightarrow 100 \\times 0.1 \\times (T - 75) = 100 \\times 0.1 \\times (75 - 30) + 170 \\times 1 \\times (75 - 30) \\Rightarrow T - 75 = 45 + 17 \\times 45 \\Rightarrow T = 885^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 36,
+    "question_type": "mcq",
+    "question_text": "A compressive force $F$ is applied at the two ends of a long thin steel rod. It is heated simultaneously such that its temperature increases by $\\Delta T$. The net change in its length is zero. Let $l$ be the length of the rod, $A$ its area of cross-section, $Y$ its Young's modulus, and $\\alpha$ its coefficient of linear expansion. Then, $F$ is equal to:",
+    "options": [
+      "$lAY\\alpha\\Delta T$",
+      "$AY\\alpha\\Delta T$",
+      "$\\frac{AY}{\\alpha\\Delta T}$",
+      "$l^2 Y\\alpha\\Delta T$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Net change in length $= 0$. Thermal expansion $\\Delta l = l\\alpha\\Delta T$. From $Y = \\frac{F/A}{\\Delta l / l}$, we get $\\Delta l = \\frac{Fl}{AY}$. Equating: $\\frac{Fl}{AY} = l\\alpha\\Delta T \\Rightarrow F = AY\\alpha\\Delta T$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 37,
+    "question_type": "mcq",
+    "question_text": "In an experiment, a sphere of aluminium of mass $0.20\\text{ kg}$ is heated up to $150^{\\circ}\\text{C}$. Immediately, it is put into water of volume $150\\text{ cc}$ at $27^{\\circ}\\text{C}$ kept in a calorimeter of water equivalent $0.025\\text{ kg}$. The final temperature of the system is $40^{\\circ}\\text{C}$. The specific heat of the aluminium is (take $4.2\\text{ Joule} = 1\\text{ calorie}$):",
+    "options": [
+      "$434\\text{ J kg}^{-1}\\,^{\\circ}\\text{C}^{-1}$",
+      "$378\\text{ J kg}^{-1}\\,^{\\circ}\\text{C}^{-1}$",
+      "$315\\text{ J kg}^{-1}\\,^{\\circ}\\text{C}^{-1}$",
+      "$476\\text{ J kg}^{-1}\\,^{\\circ}\\text{C}^{-1}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Let $S$ be the specific heat of aluminium. Heat given = Heat used: $200 \\times S \\times (150 - 40) = (150 + 25) \\times 1 \\times (40 - 27) \\Rightarrow S = \\frac{13 \\times 175}{200 \\times 110} = 0.1034\\text{ cal g}^{-1}\\,^{\\circ}\\text{C}^{-1} = 103.4 \\times 4.2 = 434\\text{ J kg}^{-1}\\,^{\\circ}\\text{C}^{-1}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 38,
+    "question_type": "mcq",
+    "question_text": "A steel rail of length $5\\text{ m}$ and area of cross-section $40\\text{ cm}^2$ is prevented from expanding along its length while the temperature rises by $10^{\\circ}\\text{C}$. If coefficient of linear expansion and Young's modulus of steel are $1.2 \\times 10^{-5}\\text{ K}^{-1}$ and $2 \\times 10^{11}\\text{ N m}^{-2}$ respectively, the force developed in the rail is approximately:",
+    "options": [
+      "$2 \\times 10^7\\text{ N}$",
+      "$2 \\times 10^9\\text{ N}$",
+      "$3 \\times 10^{-5}\\text{ N}$",
+      "$1 \\times 10^5\\text{ N}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$F = YA\\alpha\\Delta T = 2 \\times 10^{11} \\times 40 \\times 10^{-4} \\times 1.2 \\times 10^{-5} \\times 10 = 9.6 \\times 10^4\\text{ N} \\approx 1 \\times 10^5\\text{ N}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 39,
+    "question_type": "mcq",
+    "question_text": "A body takes $10\\text{ minutes}$ to cool from $60^{\\circ}\\text{C}$ to $50^{\\circ}\\text{C}$. The temperature of surroundings is constant at $25^{\\circ}\\text{C}$. Then, the temperature of the body after next $10\\text{ minutes}$ will be approximately:",
+    "options": [
+      "$43^{\\circ}\\text{C}$",
+      "$47^{\\circ}\\text{C}$",
+      "$41^{\\circ}\\text{C}$",
+      "$45^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "According to Newton's law of cooling, $\\frac{\\theta_1 - \\theta_2}{t} = K\\left(\\frac{\\theta_1 + \\theta_2}{2} - \\theta_0\\right)$. So $\\frac{60 - 50}{10} = K(55 - 25)$ and $\\frac{50 - \\theta}{10} = K\\left(\\frac{50 + \\theta}{2} - 25\\right)$. Dividing gives $\\frac{10}{50 - \\theta} = \\frac{60}{\\theta} \\Rightarrow \\theta = 42.85^{\\circ}\\text{C} \\approx 43^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 40,
+    "question_type": "mcq",
+    "question_text": "Temperature difference of $120^{\\circ}\\text{C}$ is maintained between two ends of a uniform rod $AB$ of length $2L$. Another bent rod $PQ$, of same cross-section as $AB$ and length $\\frac{3L}{2}$ is connected across $AB$ (see figure). In steady state, temperature difference between $P$ and $Q$ will be close to:",
+    "options": [
+      "$45^{\\circ}\\text{C}$",
+      "$35^{\\circ}\\text{C}$",
+      "$60^{\\circ}\\text{C}$",
+      "$75^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Let thermal resistance $R = \\frac{L}{KA}$. The equivalent resistance of the circuit is $R_{\\text{eq}} = \\frac{8R}{5}$. Thermal current $i = \\frac{T_1 - T_2}{8R/5}$. The parallel section $PQ$ has equivalent resistance $\\frac{3R}{5}$, so $T_P - T_Q = i \\cdot \\frac{3R}{5} = \\frac{3}{8} \\times 120 = 45^{\\circ}\\text{C}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764460/edvedum_thermal_pyq/thermal_acadxl_q40.png",
+    "marks": 4
+  },
+  {
+    "qNum": 41,
+    "question_type": "mcq",
+    "question_text": "A heat source at $T = 10^3\\text{ K}$ is connected to another heat reservoir at $T = 10^2\\text{ K}$ by a copper slab which is $1\\text{ m}$ thick. Given that the thermal conductivity of copper is $0.1\\text{ W K}^{-1}\\text{m}^{-1}$, the energy flux through it in the steady-state is:",
+    "options": [
+      "$65\\text{ W m}^{-2}$",
+      "$120\\text{ W m}^{-2}$",
+      "$90\\text{ W m}^{-2}$",
+      "$200\\text{ W m}^{-2}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Heat energy flux $= \\frac{1}{A}\\left(\\frac{dQ}{dt}\\right) = K\\frac{\\Delta T}{L} = 0.1 \\times \\frac{1000 - 100}{1} = 90\\text{ W m}^{-2}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 42,
+    "question_type": "mcq",
+    "question_text": "An unknown metal of mass $192\\text{ g}$ heated to a temperature of $100^{\\circ}\\text{C}$ was immersed into a brass calorimeter of mass $128\\text{ g}$ containing $240\\text{ g}$ of water at a temperature of $8.4^{\\circ}\\text{C}$. Calculate the specific heat of the unknown metal if water temperature stabilizes at $21.5^{\\circ}\\text{C}$. (Specific heat of brass is $394\\text{ J kg}^{-1}\\text{K}^{-1}$)",
+    "options": [
+      "$916\\text{ J kg}^{-1}\\text{K}^{-1}$",
+      "$458\\text{ J kg}^{-1}\\text{K}^{-1}$",
+      "$654\\text{ J kg}^{-1}\\text{K}^{-1}$",
+      "$1232\\text{ J kg}^{-1}\\text{K}^{-1}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By conservation of energy: $ms\\Delta T = (m_b s_b + m_w s_w)\\Delta T_w \\Rightarrow 192 \\times 10^{-3} s (100 - 21.5) = (128 \\times 394 + 240 \\times 4182) \\times 10^{-3} \\times (21.5 - 8.4) \\Rightarrow s = \\frac{(50432 + 1003680)(13.1)}{15072} = 916.19 \\approx 916\\text{ J kg}^{-1}\\text{K}^{-1}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 43,
+    "question_type": "mcq",
+    "question_text": "Ice at $-20^{\\circ}\\text{C}$ is added to $50\\text{ g}$ of water at $40^{\\circ}\\text{C}$. When the temperature of the mixture reaches $0^{\\circ}\\text{C}$, it is found that $20\\text{ g}$ of ice is still unmelted. The amount of ice added to the water was close to (Specific heat of water $= 4.2\\text{ J/g/}^{\\circ}\\text{C}$, Specific heat of ice $= 2.1\\text{ J/g/}^{\\circ}\\text{C}$, Heat of fusion of water at $0^{\\circ}\\text{C} = 334\\text{ J/g}$):",
+    "options": [
+      "$50\\text{ g}$",
+      "$100\\text{ g}$",
+      "$60\\text{ g}$",
+      "$40\\text{ g}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Let $m$ grams of ice be added. By principle of calorimetry, heat gained by ice = heat lost by water: $20 \\times 2.1 \\times m + (m - 20) \\times 334 = 50 \\times 4.2 \\times 40 \\Rightarrow 376m = 8400 + 6680 \\Rightarrow m = 40.1\\text{ g} \\approx 40\\text{ g}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 44,
+    "question_type": "mcq",
+    "question_text": "A thermometer graduated according to a linear scale reads a value $x_0$ when in contact with boiling water, and $x_0/3$ when in contact with ice. What is the temperature of an object in $^{\\circ}\\text{C}$, if this thermometer in contact with the object reads $x_0/2$?",
+    "options": [
+      "$25$",
+      "$60$",
+      "$40$",
+      "$35$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$\\frac{T - 0}{100 - 0} = \\frac{x_0/2 - x_0/3}{x_0 - x_0/3} = \\frac{x_0/6}{2x_0/3} = \\frac{1}{4} \\Rightarrow T = 25^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 45,
+    "question_type": "mcq",
+    "question_text": "Two rods $A$ and $B$ of identical dimensions are at temperature $30^{\\circ}\\text{C}$. If $A$ is heated upto $180^{\\circ}\\text{C}$ and $B$ upto $T^{\\circ}\\text{C}$, then the new lengths are the same. If the ratio of the coefficients of linear expansion of $A$ and $B$ is $4:3$, then the value of $T$ is:",
+    "options": [
+      "$230^{\\circ}\\text{C}$",
+      "$270^{\\circ}\\text{C}$",
+      "$200^{\\circ}\\text{C}$",
+      "$250^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Change in length in both rods is the same: $l\\alpha_1\\Delta\\theta_1 = l\\alpha_2\\Delta\\theta_2 \\Rightarrow \\frac{4}{3} = \\frac{T - 30}{180 - 30} \\Rightarrow T - 30 = 200 \\Rightarrow T = 230^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 46,
+    "question_type": "mcq",
+    "question_text": "When $100\\text{ g}$ of a liquid $A$ at $100^{\\circ}\\text{C}$ is added to $50\\text{ g}$ of a liquid $B$ at temperature $75^{\\circ}\\text{C}$, the temperature of the mixture becomes $90^{\\circ}\\text{C}$. The temperature of the mixture, if $100\\text{ g}$ of liquid $A$ at $100^{\\circ}\\text{C}$ is added to $50\\text{ g}$ of liquid $B$ at $50^{\\circ}\\text{C}$, will be:",
+    "options": [
+      "$85^{\\circ}\\text{C}$",
+      "$60^{\\circ}\\text{C}$",
+      "$80^{\\circ}\\text{C}$",
+      "$70^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Heat loss = Heat gain: $100 \\times S_A \\times (100 - 90) = 50 \\times S_B \\times (90 - 75) \\Rightarrow 2S_A = 1.5S_B \\Rightarrow S_A = \\frac{3}{4}S_B$. Now, $100 \\times S_A \\times (100 - \\theta) = 50 \\times S_B \\times (\\theta - 50) \\Rightarrow 2\\left(\\frac{3}{4}\\right)(100 - \\theta) = \\theta - 50 \\Rightarrow 150 - 1.5\\theta = \\theta - 50 \\Rightarrow 2.5\\theta = 200 \\Rightarrow \\theta = 80^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 47,
+    "question_type": "mcq",
+    "question_text": "A metal ball of mass $0.1\\text{ kg}$ is heated upto $500^{\\circ}\\text{C}$ and dropped into a vessel of heat capacity $800\\text{ J K}^{-1}$ and containing $0.5\\text{ kg}$ water. The initial temperature of water and vessel is $30^{\\circ}\\text{C}$. What is the approximate percentage increment in the temperature of the water? [Specific Heat Capacities of water and metal are, respectively, $4200\\text{ J kg}^{-1}\\text{K}^{-1}$ and $400\\text{ J kg}^{-1}\\text{K}^{-1}$]",
+    "options": [
+      "$15\\%$",
+      "$30\\%$",
+      "$25\\%$",
+      "$20\\%$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Assume final temperature is $T^{\\circ}\\text{C}$. Heat lost = Heat gained: $0.1 \\times 400 \\times (500 - T) = 0.5 \\times 4200 \\times (T - 30) + 800(T - 30) \\Rightarrow 40(500 - T) = 2900(T - 30) \\Rightarrow T \\approx 36.4^{\\circ}\\text{C}$. Percentage increment $= \\frac{6.4}{30} \\times 100 \\approx 21\\%$, so the closest answer is $20\\%$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 48,
+    "question_type": "mcq",
+    "question_text": "A cylinder of radius $R$ is surrounded by a cylindrical shell of inner radius $R$ and outer radius $2R$. The thermal conductivity of the material of the inner cylinder is $K_1$ and that of the outer cylinder is $K_2$. Assuming no loss of heat, the effective thermal conductivity of the system for heat flowing along the length of the cylinder is:",
+    "options": [
+      "$\\frac{2K_1 + 3K_2}{5}$",
+      "$\\frac{K_1 + K_2}{2}$",
+      "$K_1 + K_2$",
+      "$\\frac{K_1 + 3K_2}{4}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "The two cylinders are in parallel: $q = q_1 + q_2 = \\frac{K_1 \\pi R^2}{l}\\Delta T + \\frac{K_2 \\pi[(2R)^2 - R^2]}{l}\\Delta T = \\frac{\\pi R^2 (K_1 + 3K_2)}{l}\\Delta T$. Equating with $\\frac{K_{\\text{eff}} \\pi (2R)^2}{l}\\Delta T$ gives $K_{\\text{eff}} = \\frac{K_1 + 3K_2}{4}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 49,
+    "question_type": "mcq",
+    "question_text": "Two identical beakers $A$ and $B$ contain equal volumes of two different liquids at $60^{\\circ}\\text{C}$ each and are left to cool down. Liquid in $A$ has density of $8 \\times 10^2\\text{ kg m}^{-3}$ and specific heat of $2000\\text{ J kg}^{-1}\\text{K}^{-1}$ while the liquid in $B$ has density $10^3\\text{ kg m}^{-3}$ and specific heat of $4000\\text{ J kg}^{-1}\\text{K}^{-1}$. Which of the following best describes their temperature versus time graph schematically? (assume the emissivity of both the beakers to be the same)",
+    "options": [
+      "Graph (A) — see diagram",
+      "Graph (B) — see diagram",
+      "Graph (C) — see diagram",
+      "Graph (D) — see diagram"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "From Newton's law of cooling, rate of cooling $\\left(-\\frac{dT}{dt}\\right) = \\frac{4\\sigma e A T_0^3 (T - T_0)}{ms} \\propto \\frac{1}{ms}$. Since $\\rho_A < \\rho_B \\Rightarrow m_A < m_B$ and $s_A < s_B$, we have $m_A s_A < m_B s_B$. At $t = 0$, $\\left(-\\frac{dT}{dt}\\right)_A > \\left(-\\frac{dT}{dt}\\right)_B$, so $A$ cools faster than $B$ initially and the $T$ vs $t$ graph is a curve.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764937/edvedum_thermal_pyq/thermal_acadxl_q49.png",
+    "marks": 4
+  },
+  {
+    "qNum": 50,
+    "question_type": "mcq",
+    "question_text": "A thermally insulated vessel contains $150\\text{ g}$ of water at $0^{\\circ}\\text{C}$. Then the air from the vessel is pumped out adiabatically. A fraction of water turns into ice and the rest evaporates at $0^{\\circ}\\text{C}$ itself. The mass of evaporated water will be closest to: (Latent heat of vaporization of water $= 2.10 \\times 10^6\\text{ J kg}^{-1}$ and Latent heat of fusion of water $= 3.36 \\times 10^5\\text{ J kg}^{-1}$)",
+    "options": [
+      "$35\\text{ g}$",
+      "$20\\text{ g}$",
+      "$130\\text{ g}$",
+      "$150\\text{ g}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Suppose $m$ grams of water evaporate. Then $\\Delta Q_{\\text{req}} = mL_v$. Mass that converts into ice $= (150 - m)$, releasing $\\Delta Q_{\\text{rel}} = (150 - m)L_f$. Equating: $(150 - m)L_f = mL_v \\Rightarrow m = \\frac{150 L_f}{L_f + L_v} \\approx 20\\text{ g}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 51,
+    "question_type": "mcq",
+    "question_text": "Two materials having coefficients of thermal conductivity $3K$ and $K$ and thickness $d$ and $3d$ respectively, are joined to form a slab as shown in the figure. The temperatures of the outer surfaces are $\\theta_2$ and $\\theta_1$ respectively, ($\\theta_2 > \\theta_1$). The temperature at the interface is:",
+    "options": [
+      "$\\frac{\\theta_2 + \\theta_1}{2}$",
+      "$\\frac{\\theta_1}{6} + \\frac{5\\theta_2}{6}$",
+      "$\\frac{\\theta_1}{3} + \\frac{2\\theta_2}{3}$",
+      "$\\frac{\\theta_1}{10} + \\frac{9\\theta_2}{10}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Let the temperature of the junction be $T$. At steady state, rate of heat flow in Rod 1 = rate of heat flow in Rod 2: $\\frac{3KA}{d}(\\theta_2 - T) = \\frac{KA}{3d}(T - \\theta_1) \\Rightarrow 9(\\theta_2 - T) = T - \\theta_1 \\Rightarrow 10T = 9\\theta_2 + \\theta_1 \\Rightarrow T = \\frac{\\theta_1}{10} + \\frac{9\\theta_2}{10}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764938/edvedum_thermal_pyq/thermal_acadxl_q51.png",
+    "marks": 4
+  },
+  {
+    "qNum": 52,
+    "question_type": "mcq",
+    "question_text": "A massless spring ($k = 800\\text{ N/m}$), attached with a mass ($500\\text{ g}$) is completely immersed in $1\\text{ kg}$ of water. The spring is stretched by $2\\text{ cm}$ and released so that it starts vibrating. What would be the order of magnitude of the change in the temperature of water when the vibrations stop completely? (Assume that the water container and spring receive negligible heat and specific heat of mass $= 400\\text{ J/kg}\\cdot\\text{K}$, specific heat of water $= 4184\\text{ J/kg}\\cdot\\text{K}$)",
+    "options": [
+      "$10^{-5}\\text{ K}$",
+      "$10^{-1}\\text{ K}$",
+      "$10^{-3}\\text{ K}$",
+      "$10^{-4}\\text{ K}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By conservation of energy, $\\frac{1}{2}kx^2 = (m_1 s_1 + m_2 s_2)\\Delta T \\Rightarrow \\Delta T = \\frac{\\frac{1}{2} \\times 800 \\times (2 \\times 10^{-2})^2}{0.5 \\times 400 + 1 \\times 4184} = \\frac{16 \\times 10^{-2}}{4384} \\approx 3.65 \\times 10^{-5}\\text{ K}$, which is of the order of $10^{-5}\\text{ K}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 53,
+    "question_type": "mcq",
+    "question_text": "At $40^{\\circ}\\text{C}$, a brass wire of $1\\text{ mm}$ radius is hung from the ceiling. A small mass $M$ is hung from the free end of the wire. When the wire is cooled down from $40^{\\circ}\\text{C}$ to $20^{\\circ}\\text{C}$ it regains its original length of $0.2\\text{ m}$. The value of $M$ is close to: (Coefficient of linear expansion and Young's modulus of brass are $10^{-5}/^{\\circ}\\text{C}$ and $10^{11}\\text{ N/m}^2$, respectively; $g = 10\\text{ m s}^{-2}$)",
+    "options": [
+      "$0.9\\text{ kg}$",
+      "$0.5\\text{ kg}$",
+      "$1.5\\text{ kg}$",
+      "$9\\text{ kg}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$Mg = \\left(\\frac{AY}{l}\\right)\\Delta l = AY\\alpha\\Delta T \\Rightarrow M = \\frac{\\pi \\times (0.001)^2 \\times 10^{11} \\times 10^{-5} \\times 20}{10} = 2\\pi \\approx 6.28\\text{ kg}$. Closest option is $9\\text{ kg}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 54,
+    "question_type": "mcq",
+    "question_text": "When $M_1$ gram of ice at $-10^{\\circ}\\text{C}$ (specific heat $= 0.5\\text{ cal g}^{-1}\\,^{\\circ}\\text{C}^{-1}$) is added to $M_2$ gram of water at $50^{\\circ}\\text{C}$, finally no ice is left and the water is at $0^{\\circ}\\text{C}$. The value of latent heat of ice, in $\\text{cal g}^{-1}$, is:",
+    "options": [
+      "$\\frac{50M_2}{M_1}$",
+      "$\\frac{5M_1}{M_2} - 50$",
+      "$\\frac{5M_2}{M_1} - 5$",
+      "$\\frac{50M_2}{M_1} - 5$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "By principle of calorimetry: $M_1 S_{\\text{ice}}(0 - (-10)) + M_1 L_f = M_2 S_{\\text{water}}(50 - 0) \\Rightarrow M_1(0.5)(10) + M_1 L_f = 50M_2 \\Rightarrow L_f = \\frac{50M_2}{M_1} - 5$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 55,
+    "question_type": "mcq",
+    "question_text": "A uniform cylindrical rod of length $L$ and radius $r$ is made from a material whose Young's modulus of elasticity equals $Y$. When this rod is heated by temperature $T$ and simultaneously subjected to a net longitudinal compressional force $F$, its length remains unchanged. The coefficient of volume expansion of the material of the rod is (nearly) equal to:",
+    "options": [
+      "$\\frac{F}{3\\pi r^2 YT}$",
+      "$\\frac{9F}{\\pi r^2 YT}$",
+      "$\\frac{6F}{\\pi r^2 YT}$",
+      "$\\frac{3F}{\\pi r^2 YT}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Stress $= \\frac{F}{A} = Y\\alpha T \\Rightarrow \\alpha = \\frac{F}{AYT}$. Coefficient of volume expansion $\\gamma = 3\\alpha = \\frac{3F}{AYT} = \\frac{3F}{\\pi r^2 YT}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 56,
+    "question_type": "mcq",
+    "question_text": "$1\\text{ kg}$ of water at $20^{\\circ}\\text{C}$ is heated in an electric kettle whose heating element has a mean (temperature averaged) resistance of $20\\,\\Omega$. The rms voltage in the mains is $200\\text{ V}$. Ignoring heat loss from the kettle, time taken for water to evaporate fully is close to: [Specific heat of water $= 4200\\text{ J kg}^{-1}\\,^{\\circ}\\text{C}^{-1}$, Latent heat of water $= 2260\\text{ kJ kg}^{-1}$]",
+    "options": [
+      "$3\\text{ min}$",
+      "$16\\text{ min}$",
+      "$22\\text{ min}$",
+      "$10\\text{ min}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$P \\times t = mc\\Delta T + mL \\Rightarrow \\frac{V_{\\text{rms}}^2}{R}t = 1 \\times 4200 \\times 80 + 1 \\times 2260 \\times 10^3 \\Rightarrow \\frac{200^2}{20}t = 336000 + 2260000 \\Rightarrow 2000t = 2596000 \\Rightarrow t = 1298\\text{ s} \\approx 22\\text{ min}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 57,
+    "question_type": "numerical",
+    "question_text": "A non-isotropic solid metal cube has coefficients of linear expansion as: $5 \\times 10^{-5}/^{\\circ}\\text{C}$ along the $x$-axis and $5 \\times 10^{-6}/^{\\circ}\\text{C}$ along the $y$ and the $z$-axis. If the coefficient of volume expansion of the solid is $C \\times 10^{-6}/^{\\circ}\\text{C}$, then the value of $C$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 60,
+    "solution": "$\\gamma = \\alpha_x + \\alpha_y + \\alpha_z = 5 \\times 10^{-5} + 5 \\times 10^{-6} + 5 \\times 10^{-6} = 60 \\times 10^{-6}/^{\\circ}\\text{C} \\Rightarrow C = 60$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 58,
+    "question_type": "numerical",
+    "question_text": "$M$ grams of steam at $100^{\\circ}\\text{C}$ is mixed with $200\\text{ g}$ of ice at its melting point in a thermally insulated container. If it produces liquid water at $40^{\\circ}\\text{C}$ (heat of vaporization of water is $540\\text{ cal/g}$ and heat of fusion of ice is $80\\text{ cal/g}$), the value of $M$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 40,
+    "solution": "$M_{\\text{ice}}L_f + M_{\\text{ice}}(40 - 0)C_w = M_{\\text{steam}}L_v + M_{\\text{steam}}(100 - 40)C_w \\Rightarrow 200[80 + 40] = M[540 + 60] \\Rightarrow 200(120) = M(600) \\Rightarrow M = 40\\text{ g}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 59,
+    "question_type": "numerical",
+    "question_text": "Three containers $C_1$, $C_2$ and $C_3$ have water at different temperatures. When $1\\text{ L}$ from $C_1$ and $2\\text{ L}$ from $C_2$ are mixed, final temperature is $60^{\\circ}\\text{C}$. When $1\\text{ L}$ from $C_2$ and $2\\text{ L}$ from $C_3$ are mixed, final temperature is $30^{\\circ}\\text{C}$. When $2\\text{ L}$ from $C_1$ and $1\\text{ L}$ from $C_3$ are mixed, final temperature is $60^{\\circ}\\text{C}$. When $1\\text{ L}$ from each container is mixed, the final temperature is $\\theta$ (in $^{\\circ}\\text{C}$ to the nearest integer). The value of $\\theta$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 50,
+    "solution": "Let $\\theta_1, \\theta_2, \\theta_3$ be the temperatures. Then $\\theta_1 + 2\\theta_2 = 180$, $\\theta_2 + 2\\theta_3 = 90$, $2\\theta_1 + \\theta_3 = 180$. Adding all three: $3(\\theta_1 + \\theta_2 + \\theta_3) = 450 \\Rightarrow \\theta_1 + \\theta_2 + \\theta_3 = 150$. For equal volumes, $\\theta = \\frac{\\theta_1 + \\theta_2 + \\theta_3}{3} = 50^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 60,
+    "question_type": "numerical",
+    "question_text": "Three containers $C_1$, $C_2$ and $C_3$ have water at different temperatures. The table shows the final temperature $T$ when different amounts of water (given in litres) are taken from each container and mixed (assume no loss of heat during the process). The value of $\\theta$ (in $^{\\circ}\\text{C}$ to the nearest integer) is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 50,
+    "solution": "$\\theta_1 + 2\\theta_2 = 180$, $\\theta_2 + 2\\theta_3 = 90$, $2\\theta_1 + \\theta_3 = 180$, and $\\theta_1 + \\theta_2 + \\theta_3 = 3\\theta$. Adding the first three equations gives $3(\\theta_1 + \\theta_2 + \\theta_3) = 450 \\Rightarrow \\theta_1 + \\theta_2 + \\theta_3 = 150 \\Rightarrow 3\\theta = 150 \\Rightarrow \\theta = 50^{\\circ}\\text{C}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764258/edvedum_thermal_pyq/thermal_acadxl_q60.png",
+    "marks": 4
+  },
+  {
+    "qNum": 61,
+    "question_type": "mcq",
+    "question_text": "When the temperature of a metal wire is increased from $0^{\\circ}\\text{C}$ to $10^{\\circ}\\text{C}$, its length increases by $0.02\\%$. The percentage change in its mass density will be close to:",
+    "options": [
+      "$0.06$",
+      "$2.3$",
+      "$0.008$",
+      "$0.8$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$\\frac{\\Delta l}{l} = \\alpha\\Delta T = 0.02\\%$. Since $\\gamma = 3\\alpha$, the percentage increase in volume is $\\frac{\\Delta V}{V} \\times 100 = 3 \\times 0.02\\% = 0.06\\%$. Therefore, the density decreases by $0.06\\%$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 62,
+    "question_type": "numerical",
+    "question_text": "A bakelite beaker has volume capacity of $500\\text{ cc}$ at $30^{\\circ}\\text{C}$. When it is partially filled with $V_m$ volume (at $30^{\\circ}\\text{C}$) of mercury, it is found that the unfilled volume of the beaker remains constant as temperature is varied. If $\\gamma_{\\text{beaker}} = 6 \\times 10^{-6}\\,^{\\circ}\\text{C}^{-1}$ and $\\gamma_{\\text{mercury}} = 1.5 \\times 10^{-4}\\,^{\\circ}\\text{C}^{-1}$, then $V_m$ (in $\\text{cc}$) is close to:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 20,
+    "solution": "$\\Delta V_m = \\Delta V_c \\Rightarrow V_m \\gamma_m \\Delta T = V_c \\gamma_c \\Delta T \\Rightarrow V_m = \\frac{V_c \\gamma_c}{\\gamma_m} = \\frac{500 \\times 6 \\times 10^{-6}}{1.5 \\times 10^{-4}} = 20\\text{ cc}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 63,
+    "question_type": "mcq",
+    "question_text": "A calorimeter of water equivalent $20\\text{ g}$ contains $180\\text{ g}$ of water at $25^{\\circ}\\text{C}$. '$m$' grams of steam at $100^{\\circ}\\text{C}$ is mixed in it till the temperature of the mixture is $31^{\\circ}\\text{C}$. The value of '$m$' is close to: (Latent heat of water $= 540\\text{ cal g}^{-1}$, specific heat of water $= 1\\text{ cal g}^{-1}\\,^{\\circ}\\text{C}^{-1}$)",
+    "options": [
+      "$2$",
+      "$4$",
+      "$3.2$",
+      "$2.6$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Heat gained = Heat lost: $(20 + 180)(31 - 25) = m \\times 540 + m(1)(100 - 31) \\Rightarrow 1200 = m(609) \\Rightarrow m \\approx 2\\text{ g}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 64,
+    "question_type": "mcq",
+    "question_text": "A metallic sphere cools from $50^{\\circ}\\text{C}$ to $40^{\\circ}\\text{C}$ in $300\\text{ s}$. If atmospheric temperature around is $20^{\\circ}\\text{C}$, then the sphere's temperature after the next $5\\text{ minutes}$ will be close to:",
+    "options": [
+      "$31^{\\circ}\\text{C}$",
+      "$33^{\\circ}\\text{C}$",
+      "$28^{\\circ}\\text{C}$",
+      "$35^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Using Newton's law of cooling: $\\frac{50 - 40}{5} = K\\left(\\frac{50 + 40}{2} - 20\\right)$ and $\\frac{40 - \\theta}{5} = K\\left(\\frac{40 + \\theta}{2} - 20\\right)$. Dividing gives $\\frac{40 - \\theta}{10} = \\frac{\\theta}{50} \\Rightarrow 200 - 5\\theta = \\theta \\Rightarrow \\theta = \\frac{200}{6} \\approx 33.3^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 65,
+    "question_type": "mcq",
+    "question_text": "The specific heat of water $= 4200\\text{ J kg}^{-1}\\text{K}^{-1}$ and the latent heat of ice $= 3.4 \\times 10^5\\text{ J kg}^{-1}$. $100\\text{ grams}$ of ice at $0^{\\circ}\\text{C}$ is placed in $200\\text{ g}$ of water at $25^{\\circ}\\text{C}$. The amount of ice that will melt as the temperature of water reaches $0^{\\circ}\\text{C}$ is close to (in grams):",
+    "options": [
+      "$61.7$",
+      "$63.8$",
+      "$69.3$",
+      "$64.6$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$ms\\Delta T = m_{\\text{ice}}L \\Rightarrow \\frac{200}{1000} \\times 4200 \\times 25 = m_{\\text{ice}} \\times 340 \\times 10^3 \\Rightarrow m_{\\text{ice}} = 61.7\\text{ g}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 66,
+    "question_type": "mcq",
+    "question_text": "A bullet of mass $5\\text{ gram}$, travelling with a speed of $210\\text{ m s}^{-1}$ strikes a fixed wooden target. One half of its kinetic energy is converted into heat in the wood. The rise of temperature of the bullet if the specific heat of its material is $0.030\\text{ cal (g }\\,^{\\circ}\\text{C)}^{-1}$ ($1\\text{ calorie} = 4.2 \\times 10^7\\text{ ergs}$) is close to:",
+    "options": [
+      "$87.5^{\\circ}\\text{C}$",
+      "$83.3^{\\circ}\\text{C}$",
+      "$119.2^{\\circ}\\text{C}$",
+      "$38.4^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Half of kinetic energy raises the temperature of the bullet: $\\frac{1}{2} \\times \\frac{1}{2}mv^2 = ms\\Delta T \\Rightarrow \\Delta T = \\frac{v^2}{4s} = \\frac{210 \\times 210}{4 \\times 4.2 \\times 0.03 \\times 1000} = 87.5^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 67,
+    "question_type": "mcq",
+    "question_text": "Two different wires having lengths $L_1$ and $L_2$, and respective temperature coefficients of linear expansion $\\alpha_1$ and $\\alpha_2$, are joined end-to-end. Then the effective temperature coefficient of linear expansion is:",
+    "options": [
+      "$\\frac{\\alpha_1 L_1 + \\alpha_2 L_2}{L_1 + L_2}$",
+      "$2\\sqrt{\\alpha_1 \\alpha_2}$",
+      "$\\frac{\\alpha_1 + \\alpha_2}{2}$",
+      "$4\\frac{\\alpha_1 \\alpha_2}{\\alpha_1 + \\alpha_2}\\frac{L_2 L_1}{(L_2 + L_1)^2}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "In series combination, total final length is $L' = L_1' + L_2' \\Rightarrow (L_1 + L_2)(1 + \\alpha_{\\text{eff}}\\Delta\\theta) = L_1(1 + \\alpha_1\\Delta\\theta) + L_2(1 + \\alpha_2\\Delta\\theta) \\Rightarrow \\alpha_{\\text{eff}} = \\frac{\\alpha_1 L_1 + \\alpha_2 L_2}{L_1 + L_2}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 68,
+    "question_type": "mcq",
+    "question_text": "Three rods of identical cross-section and length are made of three different materials of thermal conductivity $K_1$, $K_2$ and $K_3$ respectively. They are joined together at their ends to make a long rod (see figure). One end of the long rod is maintained at $100^{\\circ}\\text{C}$ and the other at $0^{\\circ}\\text{C}$. If the joints of the rod are at $70^{\\circ}\\text{C}$ and $20^{\\circ}\\text{C}$ in steady state and there is no loss of energy from the surface of the rod, the correct relationship between $K_1$, $K_2$ and $K_3$ is:",
+    "options": [
+      "$K_1:K_3 = 2:3$, $K_2:K_3 = 2:5$",
+      "$K_1 < K_2 < K_3$",
+      "$K_1:K_2 = 5:2$, $K_1:K_3 = 3:5$",
+      "$K_1 > K_2 > K_3$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "In steady state, heat current is the same through all rods: $K_1(100 - 70) = K_2(70 - 20) = K_3(20 - 0) \\Rightarrow 30K_1 = 50K_2 = 20K_3 \\Rightarrow K_1:K_2:K_3 = 10:6:15$. Thus $K_1:K_3 = 2:3$ and $K_2:K_3 = 2:5$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764462/edvedum_thermal_pyq/thermal_acadxl_q68.png",
+    "marks": 4
+  },
+  {
+    "qNum": 69,
+    "question_type": "mcq",
+    "question_text": "Each side of a box made of metal sheet in cubic shape is $a$ at room temperature $T$, the coefficient of linear expansion of the metal sheet is $\\alpha$. The metal sheet is heated uniformly, by a small temperature $\\Delta T$, so that its new temperature is $T + \\Delta T$. Calculate the increase in the volume of the metal box.",
+    "options": [
+      "$4a^3\\alpha\\Delta T$",
+      "$3a^3\\alpha\\Delta T$",
+      "$4\\pi a^3\\alpha\\Delta T$",
+      "$\\frac{4}{3}\\pi a^3\\alpha\\Delta T$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$\\Delta V = V\\gamma\\Delta T = a^3(3\\alpha)\\Delta T = 3a^3\\alpha\\Delta T$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 70,
+    "question_type": "mcq",
+    "question_text": "Given below are two statements: one is labelled as Assertion A and the other is labelled as Reason R.\nAssertion A: When a rod lying freely is heated, no thermal stress is developed in it.\nReason R: On heating, the length of the rod increases.\nIn the light of the above statements, choose the correct answer from the options given below:",
+    "options": [
+      "Both A and R are true and R is the correct explanation of A",
+      "A is false but R is true",
+      "Both A and R are true but R is NOT the correct explanation of A",
+      "A is true but R is false"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Thermal stress is generated only when a body is constrained from expanding or contracting. If a rod lies freely, no thermal stress develops even though its length increases ($\\Delta L = L\\alpha\\Delta T$). Hence both A and R are true, but R is not the correct explanation of A.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 71,
+    "question_type": "mcq",
+    "question_text": "The temperature $\\theta$ at the junction of two insulating sheets, having thermal resistances $R_1$ and $R_2$ as well as top and bottom temperatures $\\theta_1$ and $\\theta_2$ (as shown in figure) is given by:",
+    "options": [
+      "$\\frac{\\theta_1 R_2 - \\theta_2 R_1}{R_2 - R_1}$",
+      "$\\frac{\\theta_2 R_2 - \\theta_1 R_1}{R_2 - R_1}$",
+      "$\\frac{\\theta_1 R_2 + \\theta_2 R_1}{R_1 + R_2}$",
+      "$\\frac{\\theta_1 R_1 + \\theta_2 R_2}{R_1 + R_2}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Heat flow rate is the same through both sheets: $\\frac{\\theta_1 - \\theta}{R_1} = \\frac{\\theta - \\theta_2}{R_2} \\Rightarrow \\theta_1 R_2 - \\theta R_2 = \\theta R_1 - \\theta_2 R_1 \\Rightarrow \\theta = \\frac{\\theta_1 R_2 + \\theta_2 R_1}{R_1 + R_2}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764259/edvedum_thermal_pyq/thermal_acadxl_q71.png",
+    "marks": 4
+  },
+  {
+    "qNum": 72,
+    "question_type": "mcq",
+    "question_text": "A bimetallic strip consists of metals $A$ and $B$. It is mounted rigidly as shown. The metal $A$ has higher coefficient of expansion compared to that of metal $B$. When the bimetallic strip is placed in a cold bath, it will:",
+    "options": [
+      "Bend towards the right",
+      "Not bend but shrink",
+      "Neither bend nor shrink",
+      "Bend towards the left"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Since $\\alpha_A > \\alpha_B$, when cooled, the length of both strips decreases, with $\\Delta L_A > \\Delta L_B$. Therefore, the strip bends towards metal $A$ (to the left).",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764260/edvedum_thermal_pyq/thermal_acadxl_q72.png",
+    "marks": 4
+  },
+  {
+    "qNum": 73,
+    "question_type": "mcq",
+    "question_text": "Two identical metal wires of thermal conductivities $K_1$ and $K_2$ respectively are connected in series. The effective thermal conductivity of the combination is:",
+    "options": [
+      "$\\frac{2K_1 K_2}{K_1 + K_2}$",
+      "$\\frac{K_1 + K_2}{2K_1 K_2}$",
+      "$\\frac{K_1 + K_2}{K_1 K_2}$",
+      "$\\frac{K_1 K_2}{K_1 + K_2}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$R_{\\text{eff}} = \\frac{l}{K_1 A} + \\frac{l}{K_2 A} = \\frac{2l}{K_{\\text{eq}}A} \\Rightarrow K_{\\text{eq}} = \\frac{2K_1 K_2}{K_1 + K_2}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 74,
+    "question_type": "numerical",
+    "question_text": "In $5\\text{ minutes}$, a body cools from $75^{\\circ}\\text{C}$ to $65^{\\circ}\\text{C}$ at room temperature of $25^{\\circ}\\text{C}$. The temperature of the body at the end of next $5\\text{ minutes}$ is ____ $^{\\circ}\\text{C}$.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 57,
+    "solution": "By Newton's law of cooling (with approximation): $\\frac{-10}{5} = -C(70 - 25) \\Rightarrow C = \\frac{2}{45}\\text{ min}^{-1}$. Next, $\\frac{T - 65}{5} = -\\frac{2}{45}\\left(\\frac{T + 65}{2} - 25\\right) \\Rightarrow 9(T - 65) = -(T + 15) \\Rightarrow 10T = 570 \\Rightarrow T = 57^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 75,
+    "question_type": "mcq",
+    "question_text": "Two different metal bodies $A$ and $B$ of equal mass are heated at a uniform rate under similar conditions. The variation of temperature of the bodies is graphically represented as shown in the figure. The ratio of specific heat capacities $\\frac{S_A}{S_B}$ is:",
+    "options": [
+      "$\\frac{8}{3}$",
+      "$\\frac{3}{8}$",
+      "$\\frac{3}{4}$",
+      "$\\frac{4}{3}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$\\left(\\frac{\\Delta Q}{\\Delta t}\\right)_A = \\left(\\frac{\\Delta Q}{\\Delta t}\\right)_B \\Rightarrow mS_A\\left(\\frac{\\Delta T}{\\Delta t}\\right)_A = mS_B\\left(\\frac{\\Delta T}{\\Delta t}\\right)_B \\Rightarrow \\frac{S_A}{S_B} = \\frac{(\\Delta T / \\Delta t)_B}{(\\Delta T / \\Delta t)_A} = \\frac{90/6}{120/3} = \\frac{15}{40} = \\frac{3}{8}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764943/edvedum_thermal_pyq/thermal_acadxl_q75.png",
+    "marks": 4
+  },
+  {
+    "qNum": 76,
+    "question_type": "mcq",
+    "question_text": "A body takes $4\\text{ min}$ to cool from $61^{\\circ}\\text{C}$ to $59^{\\circ}\\text{C}$. If the temperature of the surroundings is $30^{\\circ}\\text{C}$, the time taken by the body to cool from $51^{\\circ}\\text{C}$ to $49^{\\circ}\\text{C}$ is:",
+    "options": [
+      "$4\\text{ min}$",
+      "$3\\text{ min}$",
+      "$8\\text{ min}$",
+      "$6\\text{ min}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$\\frac{61 - 59}{4} = K(60 - 30)$ and $\\frac{51 - 49}{t} = K(50 - 30)$. Dividing gives $\\frac{t}{4} = \\frac{30}{20} \\Rightarrow t = 6\\text{ min}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 77,
+    "question_type": "mcq",
+    "question_text": "The temperatures of equal masses of three different liquids $x$, $y$ and $z$ are $10^{\\circ}\\text{C}$, $20^{\\circ}\\text{C}$ and $30^{\\circ}\\text{C}$ respectively. The temperature of mixture when $x$ is mixed with $y$ is $16^{\\circ}\\text{C}$ and that when $y$ is mixed with $z$ is $26^{\\circ}\\text{C}$. The temperature of mixture when $x$ and $z$ are mixed will be:",
+    "options": [
+      "$25.62^{\\circ}\\text{C}$",
+      "$20.28^{\\circ}\\text{C}$",
+      "$28.32^{\\circ}\\text{C}$",
+      "$23.84^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "When $x$ and $y$ are mixed: $S_x(16 - 10) = S_y(20 - 16) \\Rightarrow 6S_x = 4S_y$. When $y$ and $z$ are mixed: $S_y(26 - 20) = S_z(30 - 26) \\Rightarrow 6S_y = 4S_z$. Thus $S_z = \\frac{9}{4}S_x$. When $x$ and $z$ are mixed: $T = \\frac{30S_z + 10S_x}{S_z + S_x} = \\frac{67.5 + 10}{2.25 + 1} = \\frac{77.5}{3.25} \\approx 23.84^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 78,
+    "question_type": "mcq",
+    "question_text": "An ideal gas is expanding such that $PT^3 = \\text{constant}$. The coefficient of volume expansion of the gas is:",
+    "options": [
+      "$\\frac{2}{T}$",
+      "$\\frac{3}{T}$",
+      "$\\frac{1}{T}$",
+      "$\\frac{4}{T}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Since $P \\propto \\frac{T}{V}$, $PT^3 = \\text{constant} \\Rightarrow T^4 V^{-1} = C$. Differentiating: $V^{-1}(4T^3\\,dT) - T^4 V^{-2}\\,dV = 0 \\Rightarrow \\frac{dV}{dT} = \\frac{4V}{T}$. Thus, $\\gamma = \\frac{1}{V}\\frac{dV}{dT} = \\frac{4}{T}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 79,
+    "question_type": "numerical",
+    "question_text": "A rod $CD$ of thermal resistance $10.0\\text{ K W}^{-1}$ is joined at the middle of an identical rod $AB$ as shown in figure. The ends $A$, $B$ and $D$ are maintained at $200^{\\circ}\\text{C}$, $100^{\\circ}\\text{C}$ and $125^{\\circ}\\text{C}$ respectively. The heat current in $CD$ is $P\\text{ W}$. The value of $P$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 2,
+    "solution": "Let temperature at junction $C$ be $t$. $Q_{AC} + Q_{DC} = Q_{CB} \\Rightarrow \\frac{200 - t}{R/2} + \\frac{125 - t}{R} = \\frac{t - 100}{R/2} \\Rightarrow 400 - 2t + 125 - t = 2t - 200 \\Rightarrow 5t = 725 \\Rightarrow t = 145^{\\circ}\\text{C}$. Heat current in $CD$ is $Q_{CD} = \\frac{145 - 125}{10} = 2\\text{ W}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764465/edvedum_thermal_pyq/thermal_acadxl_q79.png",
+    "marks": 4
+  },
+  {
+    "qNum": 80,
+    "question_type": "mcq",
+    "question_text": "The height of Victoria's falls is $63\\text{ m}$. What is the difference in the temperature of water at the top and at the bottom of the fall? [Given $1\\text{ cal} = 4.2\\text{ J}$ and specific heat of water $= 1\\text{ cal g}^{-1}\\,^{\\circ}\\text{C}^{-1}$]",
+    "options": [
+      "$14.76^{\\circ}\\text{C}$",
+      "$1.476^{\\circ}\\text{C}$",
+      "$0.147^{\\circ}\\text{C}$",
+      "$0.014^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "By conservation of energy, $mgh = ms\\Delta\\theta \\Rightarrow 9.8 \\times 63 = \\Delta\\theta \\times 4.2 \\times 10^3 \\Rightarrow \\Delta\\theta = 0.147^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 81,
+    "question_type": "mcq",
+    "question_text": "Two thin metallic spherical shells of radii $r_1$ and $r_2$ ($r_1 < r_2$) are placed with their centres coinciding. A material of thermal conductivity $K$ is filled in the space between the shells. The inner shell is maintained at temperature $\\theta_1$ and the outer shell at temperature $\\theta_2$ ($\\theta_1 < \\theta_2$). The rate at which heat flows radially through the material is:",
+    "options": [
+      "$\\frac{K(\\theta_2 - \\theta_1)}{r_2 - r_1}$",
+      "$\\frac{K(\\theta_2 - \\theta_1)(r_2 - r_1)}{4\\pi r_1 r_2}$",
+      "$\\frac{\\pi K r_1 r_2 (\\theta_2 - \\theta_1)}{r_2 - r_1}$",
+      "$\\frac{4\\pi K r_1 r_2 (\\theta_2 - \\theta_1)}{r_2 - r_1}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Equivalent thermal resistance $R = \\frac{r_2 - r_1}{4\\pi K r_1 r_2}$. Thus, heat flow rate $= \\frac{\\theta_2 - \\theta_1}{R} = \\frac{4\\pi K r_1 r_2 (\\theta_2 - \\theta_1)}{r_2 - r_1}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 82,
+    "question_type": "mcq",
+    "question_text": "Due to cold weather, a $1\\text{ m}$ water pipe of cross-sectional area $1\\text{ cm}^2$ is filled with ice at $-10^{\\circ}\\text{C}$. Resistive heating is used to melt the ice. Current of $0.5\\text{ A}$ is passed through $4\\text{ k}\\Omega$ resistance. Assuming that all the heat produced is used for melting, what is the minimum time required? (Given latent heat of fusion for water/ice $= 3.33 \\times 10^5\\text{ J kg}^{-1}$, specific heat of ice $= 2 \\times 10^3\\text{ J kg}^{-1}\\,^{\\circ}\\text{C}^{-1}$ and density of ice $= 10^3\\text{ kg m}^{-3}$)",
+    "options": [
+      "$3.53\\text{ s}$",
+      "$0.353\\text{ s}$",
+      "$35.3\\text{ s}$",
+      "$70.6\\text{ s}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Mass of ice $m = \\rho AL = 10^3 \\times 10^{-4} \\times 1 = 0.1\\text{ kg}$. Energy required $= mS\\Delta T + mL = (0.1 \\times 2000 \\times 10) + (0.1 \\times 3.33 \\times 10^5) = 3.53 \\times 10^4\\text{ J}$. Power $P = I^2 R = (0.5)^2 \\times 4000 = 1000\\text{ W}$. Time $t = \\frac{3.53 \\times 10^4}{1000} = 35.3\\text{ s}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 83,
+    "question_type": "numerical",
+    "question_text": "A steel rod with $Y = 2.0 \\times 10^{11}\\text{ N m}^{-2}$ and $\\alpha = 10^{-5}\\,^{\\circ}\\text{C}^{-1}$ of length $4\\text{ m}$ and area of cross-section $10\\text{ cm}^2$ is heated from $0^{\\circ}\\text{C}$ to $400^{\\circ}\\text{C}$ without being allowed to extend. The tension produced in the rod is $x \\times 10^5\\text{ N}$ where the value of $x$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 8,
+    "solution": "Thermal force $F = AY\\alpha\\Delta T = (10 \\times 10^{-4}) \\times (2 \\times 10^{11}) \\times 10^{-5} \\times 400 = 8 \\times 10^5\\text{ N} \\Rightarrow x = 8$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 84,
+    "question_type": "mcq",
+    "question_text": "Two metallic blocks $M_1$ and $M_2$ of same area of cross-section are connected to each other (as shown in figure). If the thermal conductivity of $M_2$ is $K$ then the thermal conductivity of $M_1$ will be: [Assume steady state heat conduction]",
+    "options": [
+      "$10K$",
+      "$8K$",
+      "$12.5K$",
+      "$2K$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Let thermal conductivity of $M_1$ be $K'$. For steady-state conduction: $\\frac{K'A(100 - 80)}{16} = \\frac{KA(80 - 0)}{8} \\Rightarrow \\frac{20K'}{16} = 10K \\Rightarrow K' = 8K$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764944/edvedum_thermal_pyq/thermal_acadxl_q84.png",
+    "marks": 4
+  },
+  {
+    "qNum": 85,
+    "question_type": "mcq",
+    "question_text": "A $100\\text{ g}$ iron nail is hit by a $1.5\\text{ kg}$ hammer striking at a velocity of $60\\text{ m s}^{-1}$. What will be the rise in the temperature of the nail if one-fourth of the energy of the hammer goes into heating the nail? [Specific heat capacity of iron $= 0.42\\text{ J g}^{-1}\\,^{\\circ}\\text{C}^{-1}$]",
+    "options": [
+      "$16.07^{\\circ}\\text{C}$",
+      "$6.75^{\\circ}\\text{C}$",
+      "$1600^{\\circ}\\text{C}$",
+      "$675^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Kinetic energy of hammer $= \\frac{1}{2}mv^2 = \\frac{1}{2}(1.5)(60)^2 = 2700\\text{ J}$. Heat energy $= \\frac{1}{4}(2700) = 675\\text{ J}$. Using $Q = mS\\Delta T$: $675 = 100 \\times 0.42 \\times \\Delta T \\Rightarrow \\Delta T = 16.07^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 86,
+    "question_type": "numerical",
+    "question_text": "In an experiment to verify Newton's law of cooling, a graph is plotted between the temperature difference ($\\Delta T$) of the water and surroundings and time as shown in figure. The initial temperature of water is taken as $80^{\\circ}\\text{C}$. The value of $t_2$ as mentioned in the graph will be ____ (in minutes):",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 16,
+    "solution": "Using Newton's law of cooling: $-\\frac{\\Delta T}{\\Delta t} = K\\left(\\frac{T_1 + T_2}{2} - T_0\\right)$. For the first $6\\text{ min}$, $T_1 = 80^{\\circ}\\text{C}, T_2 = 60^{\\circ}\\text{C}, T_0 = 20^{\\circ}\\text{C} \\Rightarrow \\frac{20}{6} = K(70 - 20) \\Rightarrow K = \\frac{1}{15}$. For $6$ to $t_2$, $T_1 = 60^{\\circ}\\text{C}, T_2 = 40^{\\circ}\\text{C}, T_0 = 20^{\\circ}\\text{C} \\Rightarrow \\frac{20}{t_2 - 6} = \\frac{1}{15}(50 - 20) \\Rightarrow t_2 - 6 = 10 \\Rightarrow t_2 = 16\\text{ min}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764945/edvedum_thermal_pyq/thermal_acadxl_q86.png",
+    "marks": 4
+  },
+  {
+    "qNum": 87,
+    "question_type": "numerical",
+    "question_text": "A steam engine intakes $50\\text{ g}$ of steam at $100^{\\circ}\\text{C}$ per minute and cools it down to $20^{\\circ}\\text{C}$. If latent heat of vaporization of steam is $540\\text{ cal g}^{-1}$, then the heat rejected by the steam engine per minute is ____ $\\times 10^3\\text{ cal}$. (Given: specific heat capacity of water $= 1\\text{ cal g}^{-1}\\,^{\\circ}\\text{C}^{-1}$)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 31,
+    "solution": "$\\frac{\\Delta H}{\\Delta t} = \\frac{\\Delta m}{\\Delta t}L + \\frac{\\Delta m}{\\Delta t}s\\Delta T = 50 \\times 540 + 50 \\times 1 \\times (100 - 20) = 27000 + 4000 = 31000\\text{ cal min}^{-1} = 31 \\times 10^3\\text{ cal min}^{-1}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 88,
+    "question_type": "mcq",
+    "question_text": "A solid metallic cube having total surface area $24\\text{ m}^2$ is uniformly heated. If its temperature is increased by $10^{\\circ}\\text{C}$, calculate the increase in volume of the cube. (Given $\\alpha = 5.0 \\times 10^{-4}\\,^{\\circ}\\text{C}^{-1}$)",
+    "options": [
+      "$2.4 \\times 10^6\\text{ cm}^3$",
+      "$1.2 \\times 10^5\\text{ cm}^3$",
+      "$6 \\times 10^4\\text{ cm}^3$",
+      "$4.8 \\times 10^5\\text{ cm}^3$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Total surface area $6a^2 = 24\\text{ m}^2 \\Rightarrow a = 2\\text{ m} \\Rightarrow V = a^3 = 8\\text{ m}^3$. $\\Delta V = V(3\\alpha)\\Delta T = 8 \\times (1.5 \\times 10^{-3}) \\times 10 = 1.2 \\times 10^{-1}\\text{ m}^3 = 1.2 \\times 10^5\\text{ cm}^3$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 89,
+    "question_type": "mcq",
+    "question_text": "A copper block of mass $5.0\\text{ kg}$ is heated to a temperature of $500^{\\circ}\\text{C}$ and is placed on a large ice block. What is the maximum amount of ice that can melt? [Specific heat of copper: $0.39\\text{ J g}^{-1}\\,^{\\circ}\\text{C}^{-1}$ and latent heat of fusion of water: $335\\text{ J g}^{-1}$]",
+    "options": [
+      "$1.5\\text{ kg}$",
+      "$5.8\\text{ kg}$",
+      "$2.9\\text{ kg}$",
+      "$3.8\\text{ kg}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$ms\\Delta t = m'L \\Rightarrow m' = \\frac{5 \\times 0.39 \\times 500}{335} = 2.9\\text{ kg}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 90,
+    "question_type": "numerical",
+    "question_text": "A geyser heats water flowing at a rate of $2.0\\text{ kg}$ per minute from $30^{\\circ}\\text{C}$ to $70^{\\circ}\\text{C}$. If geyser operates on a gas burner, the rate of combustion of fuel will be ____ $\\text{g min}^{-1}$. [Heat of combustion $= 8 \\times 10^3\\text{ J g}^{-1}$, Specific heat of water $= 4.2\\text{ J g}^{-1}\\,^{\\circ}\\text{C}^{-1}$]",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 42,
+    "solution": "$\\frac{\\Delta Q}{\\Delta t} = \\frac{dm}{dt}s\\Delta\\theta = \\frac{m}{t}L \\Rightarrow \\frac{2}{60} \\times 4.2 \\times 10^3 \\times 40 = \\frac{m}{t} \\times 8 \\times 10^3 \\Rightarrow \\frac{m}{t} = 0.7\\text{ g s}^{-1} = 42\\text{ g min}^{-1}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 91,
+    "question_type": "mcq",
+    "question_text": "A lead bullet penetrates into a solid object and melts. Assuming that $40\\%$ of its kinetic energy is used to heat it, the initial speed of bullet is: (Given, initial temperature of the bullet $= 127^{\\circ}\\text{C}$, Melting point of the bullet $= 327^{\\circ}\\text{C}$, Latent heat of fusion of lead $= 2.5 \\times 10^4\\text{ J kg}^{-1}$, Specific heat capacity of lead $= 125\\text{ J kg}^{-1}\\text{K}^{-1}$)",
+    "options": [
+      "$125\\text{ m s}^{-1}$",
+      "$500\\text{ m s}^{-1}$",
+      "$250\\text{ m s}^{-1}$",
+      "$600\\text{ m s}^{-1}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$0.4\\left(\\frac{1}{2}mv^2\\right) = m[S_{\\text{Pb}}(T_2 - T_1) + L_{\\text{Pb}}] \\Rightarrow 0.2v^2 = 125(327 - 127) + 2.5 \\times 10^4 = 50000 \\Rightarrow v^2 = 250000 \\Rightarrow v = 500\\text{ m s}^{-1}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 92,
+    "question_type": "numerical",
+    "question_text": "As per the given figure, two plates $A$ and $B$ of thermal conductivity $K$ and $2K$ are joined together to form a compound plate. The thickness of plates are $4.0\\text{ cm}$ and $2.5\\text{ cm}$ respectively and the area of cross-section is $120\\text{ cm}^2$ for each plate. The equivalent thermal conductivity of the compound plate is $\\left(1 + \\frac{5}{\\alpha}\\right)K$, then the value of $\\alpha$ will be:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 21,
+    "solution": "$R_{\\text{eq}} = R_1 + R_2 = \\frac{4}{KA} + \\frac{2.5}{2KA} = \\frac{10.5}{2KA}$. Also $R_{\\text{eq}} = \\frac{4 + 2.5}{K_{\\text{eq}}A} = \\frac{6.5}{K_{\\text{eq}}A}$. Equating gives $K_{\\text{eq}} = \\frac{13}{10.5}K = \\frac{26}{21}K = \\left(1 + \\frac{5}{21}\\right)K \\Rightarrow \\alpha = 21$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764946/edvedum_thermal_pyq/thermal_acadxl_q92.png",
+    "marks": 4
+  },
+  {
+    "qNum": 93,
+    "question_type": "mcq",
+    "question_text": "At what temperature should a gold ring of diameter $6.230\\text{ cm}$ be heated so that it can be fitted on a wooden bangle of diameter $6.241\\text{ cm}$? Both the diameters have been measured at room temperature ($27^{\\circ}\\text{C}$). (Given: coefficient of linear thermal expansion of gold $\\alpha_L = 1.4 \\times 10^{-5}\\text{ K}^{-1}$)",
+    "options": [
+      "$125.7^{\\circ}\\text{C}$",
+      "$91.7^{\\circ}\\text{C}$",
+      "$425.7^{\\circ}\\text{C}$",
+      "$152.7^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$l = l_0[1 + \\alpha\\Delta T] \\Rightarrow 6.241 = 6.230[1 + 1.4 \\times 10^{-5}(T - 27)] \\Rightarrow T - 27 = \\frac{0.011}{6.230 \\times 1.4 \\times 10^{-5}} \\approx 125.7 \\Rightarrow T = 152.7^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 94,
+    "question_type": "numerical",
+    "question_text": "A unit scale is to be prepared whose length does not change with temperature and remains $20\\text{ cm}$, using a bimetallic strip made of brass and iron each of different length. The length of both components would change in such a way that difference between their lengths remains constant. If length of brass is $40\\text{ cm}$, then length of iron will be ____ $\\text{cm}$. ($\\alpha_{\\text{iron}} = 1.2 \\times 10^{-5}\\text{ K}^{-1}$ and $\\alpha_{\\text{brass}} = 1.8 \\times 10^{-5}\\text{ K}^{-1}$)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 60,
+    "solution": "$\\alpha_B l_B = \\alpha_i l_i \\Rightarrow 1.8 \\times 10^{-5} \\times 40 = 1.2 \\times 10^{-5} \\times l_i \\Rightarrow l_i = 60\\text{ cm}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 95,
+    "question_type": "numerical",
+    "question_text": "A block of ice of mass $120\\text{ g}$ at temperature $0^{\\circ}\\text{C}$ is put in $300\\text{ g}$ of water at $25^{\\circ}\\text{C}$. The $x\\text{ g}$ of ice melts as the temperature of the water reaches $0^{\\circ}\\text{C}$. The value of $x$ is: [Use: Specific heat capacity of water $= 4200\\text{ J kg}^{-1}\\text{K}^{-1}$, Latent heat of ice $= 3.5 \\times 10^5\\text{ J kg}^{-1}$]",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 90,
+    "solution": "Heat released by water: $\\Delta Q = 0.3 \\times 4200 \\times 25 = 31500\\text{ J}$. Mass of ice melted: $m = \\frac{\\Delta Q}{L} = \\frac{31500}{3.5 \\times 10^5} = 0.09\\text{ kg} = 90\\text{ g} \\Rightarrow x = 90$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 96,
+    "question_type": "mcq",
+    "question_text": "An ice cube of dimensions $60\\text{ cm} \\times 50\\text{ cm} \\times 20\\text{ cm}$ is placed in an insulation box of wall thickness $1\\text{ cm}$. The box keeping the ice cube at $0^{\\circ}\\text{C}$ is brought to a room of temperature $40^{\\circ}\\text{C}$. The rate of melting of ice is approximately: (Latent heat of fusion of ice is $3.4 \\times 10^5\\text{ J kg}^{-1}$ and thermal conductivity of insulation wall is $0.05\\text{ W m}^{-1}\\,^{\\circ}\\text{C}^{-1}$)",
+    "options": [
+      "$61 \\times 10^{-1}\\text{ kg s}^{-1}$",
+      "$61 \\times 10^{-5}\\text{ kg s}^{-1}$",
+      "$208\\text{ kg s}^{-1}$",
+      "$30 \\times 10^{-5}\\text{ kg s}^{-1}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Total area $A = 2(0.6 \\times 0.5 + 0.5 \\times 0.2 + 0.2 \\times 0.6) = 1.04\\text{ m}^2$. $\\frac{dQ}{dt} = \\frac{KA\\Delta T}{l} = \\frac{0.05 \\times 1.04 \\times 40}{0.01} = 208\\text{ J s}^{-1}$. Rate of melting $\\frac{dm}{dt} = \\frac{208}{3.4 \\times 10^5} \\approx 61 \\times 10^{-5}\\text{ kg s}^{-1}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 97,
+    "question_type": "mcq",
+    "question_text": "If $K_1$ and $K_2$ are the thermal conductivities, $L_1$ and $L_2$ are the lengths, and $A_1$ and $A_2$ are the cross-sectional areas of steel and copper rods respectively such that $\\frac{K_2}{K_1} = 9$, $\\frac{A_1}{A_2} = 2$, and $\\frac{L_1}{L_2} = 2$, then for the arrangement as shown in the figure, the value of temperature $T$ of the steel-copper junction in the steady state will be:",
+    "options": [
+      "$18^{\\circ}\\text{C}$",
+      "$14^{\\circ}\\text{C}$",
+      "$45^{\\circ}\\text{C}$",
+      "$150^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "At steady state: $\\frac{K_1 A_1}{L_1}(450 - T) = \\frac{K_2 A_2}{L_2}(T - 0) \\Rightarrow \\frac{450 - T}{T} = \\frac{K_2}{K_1}\\frac{A_2}{A_1}\\frac{L_1}{L_2} = 9 \\times \\frac{1}{2} \\times 2 = 9 \\Rightarrow 450 - T = 9T \\Rightarrow T = 45^{\\circ}\\text{C}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764466/edvedum_thermal_pyq/thermal_acadxl_q97.png",
+    "marks": 4
+  },
+  {
+    "qNum": 98,
+    "question_type": "numerical",
+    "question_text": "Nearly $10\\%$ of the power of a $110\\text{ W}$ light bulb is converted to visible radiation. The change in average intensities of visible radiation, at a distance of $1\\text{ m}$ from the bulb to a distance of $5\\text{ m}$ is $a \\times 10^{-2}\\text{ W m}^{-2}$. The value of '$a$' will be:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 84,
+    "solution": "Power of visible radiation $P' = \\frac{10}{100} \\times 110 = 11\\text{ W}$. $I_1 - I_2 = \\frac{P'}{4\\pi}\\left(\\frac{1}{1^2} - \\frac{1}{5^2}\\right) = \\frac{11}{4\\pi} \\times \\frac{24}{25} = \\frac{264}{\\pi} \\times 10^{-2} \\approx 84 \\times 10^{-2}\\text{ W m}^{-2} \\Rightarrow a = 84$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 99,
+    "question_type": "numerical",
+    "question_text": "A hole is drilled in a metal sheet. At $27^{\\circ}\\text{C}$, the diameter of hole is $5\\text{ cm}$. When the sheet is heated to $177^{\\circ}\\text{C}$, the change in the diameter of hole is $d \\times 10^{-3}\\text{ cm}$. The value of $d$ will be ____ (if coefficient of linear expansion of the metal is $1.6 \\times 10^{-5}/^{\\circ}\\text{C}$).",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 12,
+    "solution": "$\\Delta d = d_0\\alpha\\Delta T = 5 \\times (1.6 \\times 10^{-5}) \\times (177 - 27) = 12 \\times 10^{-3}\\text{ cm} \\Rightarrow d = 12$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 100,
+    "question_type": "mcq",
+    "question_text": "A bowl filled with very hot soup cools from $98^{\\circ}\\text{C}$ to $86^{\\circ}\\text{C}$ in $2\\text{ minutes}$ when the room temperature is $22^{\\circ}\\text{C}$. How long will it take to cool from $75^{\\circ}\\text{C}$ to $69^{\\circ}\\text{C}$?",
+    "options": [
+      "$2\\text{ minute}$",
+      "$1.4\\text{ minute}$",
+      "$0.5\\text{ minute}$",
+      "$1\\text{ minute}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "From Newton's law of cooling: $\\frac{98 - 86}{2} = \\frac{K}{ms}\\left(\\frac{98 + 86}{2} - 22\\right) \\Rightarrow 6 = \\frac{K}{ms}(70)$. For the second case: $\\frac{75 - 69}{\\Delta t} = \\frac{K}{ms}\\left(\\frac{75 + 69}{2} - 22\\right) \\Rightarrow \\frac{6}{\\Delta t} = \\frac{K}{ms}(50)$. Dividing gives $\\Delta t = \\frac{70}{50} = 1.4\\text{ min}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 101,
+    "question_type": "mcq",
+    "question_text": "The graph between two temperature scales $P$ and $Q$ is shown in the figure. Between upper fixed point and lower fixed point there are $150$ equal divisions of scale $P$ and $100$ divisions on scale $Q$. The relationship for conversion between the two scales is given by:",
+    "options": [
+      "$\\frac{t_Q}{150} = \\frac{t_P - 180}{100}$",
+      "$\\frac{t_Q}{100} = \\frac{t_P - 30}{150}$",
+      "$\\frac{t_P}{180} = \\frac{t_Q - 40}{100}$",
+      "$\\frac{t_Q}{100} = \\frac{t_P - 180}{150}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "From the graph, for scale $P$, lower fixed point $= 180 - 150 = 30^{\\circ}\\text{P}$ and upper fixed point $= 180^{\\circ}\\text{P}$. For scale $Q$, lower fixed point $= 0^{\\circ}\\text{Q}$ and upper fixed point $= 100^{\\circ}\\text{Q}$. Therefore, $\\frac{t_P - 30}{180 - 30} = \\frac{t_Q - 0}{100 - 0} \\Rightarrow \\frac{t_P - 30}{150} = \\frac{t_Q}{100}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764948/edvedum_thermal_pyq/thermal_acadxl_q101.png",
+    "marks": 4
+  },
+  {
+    "qNum": 102,
+    "question_type": "mcq",
+    "question_text": "Heat energy of $184\\text{ kJ}$ is given to ice of mass $600\\text{ g}$ at $-12^{\\circ}\\text{C}$. Specific heat of ice is $2222.3\\text{ J kg}^{-1}\\,^{\\circ}\\text{C}^{-1}$ and latent heat of ice is $336\\text{ kJ kg}^{-1}$.\n(A) Final temperature of system will be $0^{\\circ}\\text{C}$\n(B) Final temperature of the system will be greater than $0^{\\circ}\\text{C}$\n(C) The final system will have a mixture of ice and water in the ratio of $5:1$\n(D) The final system will have a mixture of ice and water in the ratio of $1:5$\n(E) The final system will have water only\nChoose the correct answer from the options given below:",
+    "options": [
+      "A and D only",
+      "B and D only",
+      "A and E only",
+      "A and C only"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Heat required to raise the temperature of ice from $-12^{\\circ}\\text{C}$ to $0^{\\circ}\\text{C}$: $Q_1 = 0.600 \\times 2222.3 \\times 12 = 16000.56\\text{ J}$. Remaining heat $Q = 184000 - 16000.56 = 167999.44\\text{ J}$. Heat required to melt all ice at $0^{\\circ}\\text{C}$: $Q_2 = 0.600 \\times 336000 = 201600\\text{ J}$, which is greater than $Q$. Thus, the final temperature is $0^{\\circ}\\text{C}$ and mass of ice melted is $m = \\frac{167999.44}{336000} \\approx 0.4999\\text{ kg}$. Mass of ice remaining $= 0.1001\\text{ kg}$. Ratio of ice to water $= \\frac{0.1001}{0.4999} \\approx 1:5$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 103,
+    "question_type": "numerical",
+    "question_text": "A faulty thermometer reads $5^{\\circ}\\text{C}$ in melting ice and $95^{\\circ}\\text{C}$ in steam. The correct temperature on absolute scale will be ____ $\\text{K}$ when the faulty thermometer reads $41^{\\circ}\\text{C}$.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 313,
+    "solution": "As per working of thermometers, $\\frac{X - \\text{LFP}}{\\text{UFP} - \\text{LFP}} = \\text{constant}$. Therefore, $\\frac{41 - 5}{95 - 5} = \\frac{C - 0}{100 - 0} \\Rightarrow C = \\frac{36}{90} \\times 100 = 40^{\\circ}\\text{C} = 40 + 273 = 313\\text{ K}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 104,
+    "question_type": "numerical",
+    "question_text": "A thin rod having a length of $1\\text{ m}$ and area of cross-section $3 \\times 10^{-6}\\text{ m}^2$ is suspended vertically from one end. The rod is cooled from $210^{\\circ}\\text{C}$ to $160^{\\circ}\\text{C}$. After cooling, a mass $M$ is attached at the lower end of the rod such that the length of rod again becomes $1\\text{ m}$. Young's modulus and coefficient of linear expansion of the rod are $2 \\times 10^{11}\\text{ N m}^{-2}$ and $2 \\times 10^{-5}\\text{ K}^{-1}$ respectively. The value of $M$ is ____ $\\text{kg}$. (Take $g = 10\\text{ m s}^{-2}$)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 60,
+    "solution": "Decrease in length due to cooling: $\\Delta l = l\\alpha\\Delta T = 1 \\times 2 \\times 10^{-5} \\times (210 - 160) = 10^{-3}\\text{ m}$. From Young's modulus $Y = \\frac{Mg/A}{\\Delta l/l}$, we get $2 \\times 10^{11} = \\frac{Mg \\times 1}{3 \\times 10^{-6} \\times 10^{-3}} \\Rightarrow Mg = 6 \\times 10^2\\text{ N} \\Rightarrow M = 60\\text{ kg}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 105,
+    "question_type": "numerical",
+    "question_text": "A water heater of power $2000\\text{ W}$ is used to heat water. The specific heat capacity of water is $4200\\text{ J kg}^{-1}\\text{K}^{-1}$. The efficiency of heater is $70\\%$. Time required to heat $2\\text{ kg}$ of water from $10^{\\circ}\\text{C}$ to $60^{\\circ}\\text{C}$ is ____ $\\text{s}$. (Assume that the specific heat capacity of water remains constant over the temperature range of the water).",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 300,
+    "solution": "$\\eta \\times P \\times t = Ms\\Delta T \\Rightarrow 0.7 \\times 2000 \\times t = 2 \\times 4200 \\times (60 - 10) \\Rightarrow t = \\frac{2 \\times 4200 \\times 50}{1400} = 300\\text{ s}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 106,
+    "question_type": "mcq",
+    "question_text": "A body cools in $7\\text{ minutes}$ from $60^{\\circ}\\text{C}$ to $40^{\\circ}\\text{C}$. The temperature of the surrounding is $10^{\\circ}\\text{C}$. The temperature of the body after the next $7\\text{ minutes}$ will be:",
+    "options": [
+      "$30^{\\circ}\\text{C}$",
+      "$32^{\\circ}\\text{C}$",
+      "$34^{\\circ}\\text{C}$",
+      "$28^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "From Newton's law of cooling: $\\frac{T_1 - T_2}{t} = K\\left(\\frac{T_1 + T_2}{2} - T_0\\right)$. For the first $7\\text{ min}$: $\\frac{60 - 40}{7} = K(50 - 10) \\Rightarrow K = \\frac{1}{14}\\text{ min}^{-1}$. For the next $7\\text{ min}$: $\\frac{40 - x}{7} = \\frac{1}{14}\\left(\\frac{40 + x}{2} - 10\\right) \\Rightarrow 160 - 4x = 20 + x \\Rightarrow 5x = 140 \\Rightarrow x = 28^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 107,
+    "question_type": "numerical",
+    "question_text": "A steel rod of length $1\\text{ m}$ and cross-sectional area $10^{-4}\\text{ m}^2$ is heated from $0^{\\circ}\\text{C}$ to $200^{\\circ}\\text{C}$ without being allowed to extend or bend. The compressive tension produced in the rod is ____ $\\times 10^4\\text{ N}$. (Given Young's modulus of steel $= 2 \\times 10^{11}\\text{ N m}^{-2}$, coefficient of linear expansion $= 10^{-5}\\text{ K}^{-1}$)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 4,
+    "solution": "Thermal force $F = A\\alpha Y(T_2 - T_1) = 10^{-4} \\times 10^{-5} \\times 2 \\times 10^{11} \\times (200 - 0) = 4 \\times 10^4\\text{ N}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 108,
+    "question_type": "mcq",
+    "question_text": "On a temperature scale 'X', the boiling point of water is $65^{\\circ}\\text{X}$ and the freezing point is $-15^{\\circ}\\text{X}$. Assuming that the X scale is linear, the equivalent temperature corresponding to $-95^{\\circ}\\text{X}$ on the Fahrenheit scale would be:",
+    "options": [
+      "$-112^{\\circ}\\text{F}$",
+      "$-48^{\\circ}\\text{F}$",
+      "$-148^{\\circ}\\text{F}$",
+      "$-63^{\\circ}\\text{F}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$\\frac{65 - X}{65 - (-15)} = \\frac{212 - F}{180} \\Rightarrow \\frac{65 - (-95)}{80} = \\frac{212 - F}{180} \\Rightarrow 2 \\times 180 = 212 - F \\Rightarrow F = 212 - 360 = -148^{\\circ}\\text{F}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 109,
+    "question_type": "mcq",
+    "question_text": "A body cools from $80^{\\circ}\\text{C}$ to $60^{\\circ}\\text{C}$ in $5\\text{ minutes}$. The temperature of the surrounding is $20^{\\circ}\\text{C}$. The time it takes to cool from $60^{\\circ}\\text{C}$ to $40^{\\circ}\\text{C}$ is:",
+    "options": [
+      "$450\\text{ s}$",
+      "$420\\text{ s}$",
+      "$500\\text{ s}$",
+      "$\\frac{25}{3}\\text{ s}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "From Newton's law of cooling: $\\frac{80 - 60}{5} = K(70 - 20) \\Rightarrow 4 = 50K$. For the second case: $\\frac{60 - 40}{t} = K(50 - 20) \\Rightarrow \\frac{20}{t} = 30K$. Dividing gives $\\frac{4}{20/t} = \\frac{5}{3} \\Rightarrow t = \\frac{25}{3}\\text{ min} = 500\\text{ s}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 110,
+    "question_type": "numerical",
+    "question_text": "Two plates $A$ and $B$ have thermal conductivities $84\\text{ W m}^{-1}\\text{K}^{-1}$ and $126\\text{ W m}^{-1}\\text{K}^{-1}$ respectively. They have same surface area and same thickness. They are placed in contact along their surfaces. If the temperatures of the outer surfaces of $A$ and $B$ are kept at $100^{\\circ}\\text{C}$ and $0^{\\circ}\\text{C}$ respectively, then the temperature of the surface of contact in steady state is ____ $^{\\circ}\\text{C}$.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 40,
+    "solution": "In steady state, $H_A = H_B \\Rightarrow \\frac{K_A A(T_A - T)}{L} = \\frac{K_B A(T - T_B)}{L} \\Rightarrow 84(100 - T) = 126(T - 0) \\Rightarrow 2(100 - T) = 3T \\Rightarrow 5T = 200 \\Rightarrow T = 40^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 111,
+    "question_type": "mcq",
+    "question_text": "A block of ice at $-10^{\\circ}\\text{C}$ is slowly heated and converted to steam at $100^{\\circ}\\text{C}$. Which of the following curves represents the phenomenon qualitatively?",
+    "options": [
+      "Graph (A) — see diagram",
+      "Graph (B) — see diagram",
+      "Graph (C) — see diagram",
+      "Graph (D) — see diagram"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Temperature of ice first increases linearly from $-10^{\\circ}\\text{C}$ to $0^{\\circ}\\text{C}$, then remains constant at $0^{\\circ}\\text{C}$ while melting. Then temperature of water increases from $0^{\\circ}\\text{C}$ to $100^{\\circ}\\text{C}$, and finally remains constant at $100^{\\circ}\\text{C}$ while converting into steam.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764949/edvedum_thermal_pyq/thermal_acadxl_q111.png",
+    "marks": 4
+  },
+  {
+    "qNum": 112,
+    "question_type": "mcq",
+    "question_text": "On Celsius scale the temperature of a body increases by $40^{\\circ}\\text{C}$. The increase in temperature on Fahrenheit scale is:",
+    "options": [
+      "$68^{\\circ}\\text{F}$",
+      "$75^{\\circ}\\text{F}$",
+      "$72^{\\circ}\\text{F}$",
+      "$70^{\\circ}\\text{F}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$\\Delta F = \\frac{9}{5}\\Delta C = 1.8 \\times 40 = 72^{\\circ}\\text{F}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 113,
+    "question_type": "mcq",
+    "question_text": "The resistances of the platinum wire of a platinum resistance thermometer at the ice point and steam point are $8\\,\\Omega$ and $10\\,\\Omega$ respectively. After inserting in a hot bath of temperature $400^{\\circ}\\text{C}$, the resistance of platinum wire is:",
+    "options": [
+      "$10\\,\\Omega$",
+      "$8\\,\\Omega$",
+      "$16\\,\\Omega$",
+      "$2\\,\\Omega$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Given $R_0 = 8\\,\\Omega$ and $R_{100} = 10\\,\\Omega$. From $R_{100} = R_0(1 + 100\\alpha) \\Rightarrow 10 = 8(1 + 100\\alpha) \\Rightarrow 100\\alpha = \\frac{1}{4}$. Thus, $R_{400} = R_0(1 + 400\\alpha) = 8(1 + 1) = 16\\,\\Omega$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 114,
+    "question_type": "numerical",
+    "question_text": "At room temperature ($27^{\\circ}\\text{C}$), the resistance of a heating element is $50\\,\\Omega$. The temperature coefficient of the material is $2.4 \\times 10^{-4}\\,^{\\circ}\\text{C}^{-1}$. The temperature of the element, when its resistance is $62\\,\\Omega$, is ____ $^{\\circ}\\text{C}$.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 1027,
+    "solution": "$R = R_0(1 + \\alpha\\Delta T) \\Rightarrow 62 = 50[1 + 2.4 \\times 10^{-4}\\Delta T] \\Rightarrow 0.24 = 2.4 \\times 10^{-4}\\Delta T \\Rightarrow \\Delta T = 1000^{\\circ}\\text{C}$. Therefore, $T = 27 + 1000 = 1027^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 115,
+    "question_type": "mcq",
+    "question_text": "An amount of ice of mass $10^{-3}\\text{ kg}$ and temperature $-10^{\\circ}\\text{C}$ is transformed to vapour of temperature $110^{\\circ}\\text{C}$ by applying heat. The total amount of heat required for this conversion is: (Take specific heat of ice $= 2100\\text{ J kg}^{-1}\\text{K}^{-1}$, specific heat of water $= 4180\\text{ J kg}^{-1}\\text{K}^{-1}$, specific heat of steam $= 1920\\text{ J kg}^{-1}\\text{K}^{-1}$, latent heat of ice $= 3.35 \\times 10^5\\text{ J kg}^{-1}$ and latent heat of steam $= 2.25 \\times 10^6\\text{ J kg}^{-1}$)",
+    "options": [
+      "$3043\\text{ J}$",
+      "$3024\\text{ J}$",
+      "$3003\\text{ J}$",
+      "$3022\\text{ J}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$\\Delta Q_1 = 10^{-3} \\times 2100 \\times 10 = 21\\text{ J}$; $\\Delta Q_2 = 10^{-3} \\times 3.35 \\times 10^5 = 335\\text{ J}$; $\\Delta Q_3 = 10^{-3} \\times 4180 \\times 100 = 418\\text{ J}$; $\\Delta Q_4 = 10^{-3} \\times 2.25 \\times 10^6 = 2250\\text{ J}$; $\\Delta Q_5 = 10^{-3} \\times 1920 \\times 10 = 19.2\\text{ J}$. Total heat $= 21 + 335 + 418 + 2250 + 19.2 = 3043.2\\text{ J} \\approx 3043\\text{ J}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 116,
+    "question_type": "numerical",
+    "question_text": "Three conductors of same length having thermal conductivity $k_1$, $k_2$ and $k_3$ are connected as shown in figure. Area of cross sections of $1^{\\text{st}}$ and $2^{\\text{nd}}$ conductor are same and for $3^{\\text{rd}}$ conductor it is double of the $1^{\\text{st}}$ conductor. The temperatures are given in the figure. In steady state condition, the value of $\\theta$ is ____ $^{\\circ}\\text{C}$. (Given: $k_1 = 60\\text{ J s}^{-1}\\text{m}^{-1}\\text{K}^{-1}$, $k_2 = 120\\text{ J s}^{-1}\\text{m}^{-1}\\text{K}^{-1}$, $k_3 = 135\\text{ J s}^{-1}\\text{m}^{-1}\\text{K}^{-1}$)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 40,
+    "solution": "Let $R_1 = \\frac{2L}{k_1 A}$, $R_2 = \\frac{2L}{k_2 A}$, and $R_3 = \\frac{L}{k_3 A}$. At steady state: $\\frac{\\theta - 100}{\\frac{R_1 R_2}{R_1 + R_2}} + \\frac{\\theta - 0}{R_3} = 0 \\Rightarrow (k_1 + k_2)(100 - \\theta) = 2k_3\\theta \\Rightarrow 180(100 - \\theta) = 270\\theta \\Rightarrow 2(100 - \\theta) = 3\\theta \\Rightarrow \\theta = 40^{\\circ}\\text{C}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764468/edvedum_thermal_pyq/thermal_acadxl_q116.png",
+    "marks": 4
+  },
+  {
+    "qNum": 117,
+    "question_type": "mcq",
+    "question_text": "Two spherical bodies of same materials having radii $0.2\\text{ m}$ and $0.8\\text{ m}$ are placed in same atmosphere. The temperature of the smaller body is $800\\text{ K}$ and temperature of the bigger body is $400\\text{ K}$. If the energy radiated from the smaller body is $E$, the energy radiated from the bigger body is (assume effect of the surrounding temperature to be negligible):",
+    "options": [
+      "$16E$",
+      "$E$",
+      "$64E$",
+      "$256E$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$P = \\sigma e A T^4 \\propto R^2 T^4$. Therefore, $\\frac{P_{\\text{smaller}}}{P_{\\text{bigger}}} = \\frac{(0.2)^2 \\times 800^4}{(0.8)^2 \\times 400^4} = \\frac{1}{16} \\times 16 = 1 \\Rightarrow P_{\\text{bigger}} = P_{\\text{smaller}} = E$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 118,
+    "question_type": "mcq",
+    "question_text": "A gun fires a lead bullet of temperature $300\\text{ K}$ into a wooden block. The bullet having melting temperature of $600\\text{ K}$ penetrates into the block and melts down. If the total heat required for the process is $625\\text{ J}$, then the mass of the bullet is ____ grams. (Latent heat of fusion of lead $= 2.5 \\times 10^4\\text{ J kg}^{-1}$ and specific heat capacity of lead $= 125\\text{ J kg}^{-1}\\text{K}^{-1}$)",
+    "options": [
+      "$10$",
+      "$20$",
+      "$5$",
+      "$15$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$625 = ms\\Delta T + mL = m[125 \\times (600 - 300) + 2.5 \\times 10^4] = m[37500 + 25000] = 62500m \\Rightarrow m = \\frac{1}{100}\\text{ kg} = 10\\text{ grams}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 119,
+    "question_type": "mcq",
+    "question_text": "The temperature of a body in air falls from $40^{\\circ}\\text{C}$ to $24^{\\circ}\\text{C}$ in $4\\text{ minutes}$. The temperature of the air is $16^{\\circ}\\text{C}$. The temperature of the body in the next $4\\text{ minutes}$ will be:",
+    "options": [
+      "$\\frac{14}{3}\\,^{\\circ}\\text{C}$",
+      "$\\frac{42}{3}\\,^{\\circ}\\text{C}$",
+      "$\\frac{28}{3}\\,^{\\circ}\\text{C}$",
+      "$\\frac{56}{3}\\,^{\\circ}\\text{C}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "From Newton's law of cooling: $\\frac{40 - 24}{4} = k(32 - 16) \\Rightarrow \\frac{16}{4} = 16k$. Next: $\\frac{24 - T_3}{4} = k\\left(\\frac{24 + T_3}{2} - 16\\right)$. Dividing gives $\\frac{16}{24 - T_3} = \\frac{16}{T_3/2 - 4} \\Rightarrow \\frac{T_3}{2} - 4 = 24 - T_3 \\Rightarrow \\frac{3T_3}{2} = 28 \\Rightarrow T_3 = \\frac{56}{3}\\,^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 120,
+    "question_type": "mcq",
+    "question_text": "Which of the following figures represents the relation between Celsius and Fahrenheit temperatures?",
+    "options": [
+      "Graph (A) — see diagram",
+      "Graph (B) — see diagram",
+      "Graph (C) — see diagram",
+      "Graph (D) — see diagram"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$\\frac{C}{5} = \\frac{F - 32}{9} \\Rightarrow C = \\frac{5}{9}F - \\frac{160}{9}$. This is a straight line with a positive slope and a negative $C$-intercept.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764950/edvedum_thermal_pyq/thermal_acadxl_q120.png",
+    "marks": 4
+  },
+  {
+    "qNum": 121,
+    "question_type": "mcq",
+    "question_text": "A cup of coffee cools from $90^{\\circ}\\text{C}$ to $80^{\\circ}\\text{C}$ in $t$ minutes when the room temperature is $20^{\\circ}\\text{C}$. The time taken by the similar cup of coffee to cool from $80^{\\circ}\\text{C}$ to $60^{\\circ}\\text{C}$ at the same room temperature is:",
+    "options": [
+      "$\\frac{13}{10}t$",
+      "$\\frac{10}{13}t$",
+      "$\\frac{5}{13}t$",
+      "$\\frac{13}{5}t$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Using average form of Newton's law of cooling: $\\frac{90 - 80}{t} = k\\left(\\frac{90 + 80}{2} - 20\\right) \\Rightarrow \\frac{10}{t} = 65k$, and $\\frac{80 - 60}{t'} = k\\left(\\frac{80 + 60}{2} - 20\\right) \\Rightarrow \\frac{20}{t'} = 50k$. Dividing gives $\\frac{t'}{2t} = \\frac{65}{50} \\Rightarrow t' = \\frac{13}{5}t$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 122,
+    "question_type": "mcq",
+    "question_text": "Consider a rectangular sheet of solid material of length $l = 9\\text{ cm}$ and width $d = 4\\text{ cm}$. The coefficient of linear expansion is $\\alpha = 3.1 \\times 10^{-5}\\text{ K}^{-1}$ at room temperature and one atmospheric pressure. The mass of sheet $m = 0.1\\text{ kg}$ and the specific heat capacity $C_v = 900\\text{ J kg}^{-1}\\text{K}^{-1}$. If the amount of heat supplied to the material is $8.1 \\times 10^2\\text{ J}$, then change in area of the rectangular sheet is:",
+    "options": [
+      "$2.0 \\times 10^{-6}\\text{ m}^2$",
+      "$3.0 \\times 10^{-7}\\text{ m}^2$",
+      "$6.0 \\times 10^{-7}\\text{ m}^2$",
+      "$4.0 \\times 10^{-7}\\text{ m}^2$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$\\Delta Q = ms\\Delta T \\Rightarrow 8.1 \\times 10^2 = 0.1 \\times 900 \\times \\Delta T \\Rightarrow \\Delta T = 9\\text{ K}$. Then $\\Delta A = A_0(2\\alpha)\\Delta T = (36 \\times 10^{-4}) \\times (2 \\times 3.1 \\times 10^{-5}) \\times 9 \\approx 2.0 \\times 10^{-6}\\text{ m}^2$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 123,
+    "question_type": "numerical",
+    "question_text": "A wire of length $10\\text{ cm}$ and diameter $0.5\\text{ mm}$ is used in a bulb. The temperature of the wire is $1727^{\\circ}\\text{C}$ and power radiated by the wire is $94.2\\text{ W}$. Its emissivity is $\\frac{x}{8}$ where $x = $ ____. (Given $\\sigma = 6.0 \\times 10^{-8}\\text{ W m}^{-2}\\text{K}^{-4}$, $\\pi = 3.14$ and assume that the emissivity of wire material is same at all wavelengths.)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 5,
+    "solution": "$L = 10\\text{ cm}$, $d = 0.5\\text{ mm}$, $T = 1727 + 273 = 2000\\text{ K}$. $P = \\epsilon\\sigma A T^4 \\Rightarrow 94.2 = \\epsilon \\times (6 \\times 10^{-8})(\\pi dL)(2000)^4 \\Rightarrow \\epsilon = \\frac{5}{8} \\Rightarrow x = 5$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 124,
+    "question_type": "numerical",
+    "question_text": "Two cylindrical rods $A$ and $B$ made of different materials are joined in a straight line. The ratios of lengths, radii and thermal conductivities of these rods are: $\\frac{L_A}{L_B} = \\frac{1}{2}$, $\\frac{r_A}{r_B} = 2$ and $\\frac{K_A}{K_B} = \\frac{1}{2}$. The free ends of rods $A$ and $B$ are maintained at $400\\text{ K}$ and $200\\text{ K}$ respectively. The temperature of the rods' interface is ____ $\\text{K}$, when equilibrium is established.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 360,
+    "solution": "$\\frac{R_1}{R_2} = \\left(\\frac{L_A}{L_B}\\right)\\left(\\frac{r_B}{r_A}\\right)^2\\left(\\frac{K_B}{K_A}\\right) = \\frac{1}{2} \\times \\left(\\frac{1}{2}\\right)^2 \\times 2 = \\frac{1}{4}$. At steady state: $\\frac{400 - T}{T - 200} = \\frac{R_1}{R_2} = \\frac{1}{4} \\Rightarrow 1600 - 4T = T - 200 \\Rightarrow 5T = 1800 \\Rightarrow T = 360\\text{ K}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 125,
+    "question_type": "mcq",
+    "question_text": "Water falls from a height of $200\\text{ m}$ into a pool. Calculate the rise in temperature of the water assuming no heat dissipation from the water in the pool. (Take $g = 10\\text{ m/s}^2$, specific heat of water $= 4200\\text{ J/(kg}\\cdot\\text{K)}$)",
+    "options": [
+      "$0.23\\text{ K}$",
+      "$0.36\\text{ K}$",
+      "$0.14\\text{ K}$",
+      "$0.48\\text{ K}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$mgh = ms\\Delta T \\Rightarrow \\Delta T = \\frac{gh}{s} = \\frac{10 \\times 200}{4200} = \\frac{10}{21}\\text{ K} \\approx 0.48\\text{ K}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 126,
+    "question_type": "mcq",
+    "question_text": "An aluminium and a steel rod having same lengths and cross-sections are joined to make a total length of $120\\text{ cm}$ at $30^{\\circ}\\text{C}$. The coefficients of linear expansion of aluminium and steel are $24 \\times 10^{-6}/^{\\circ}\\text{C}$ and $1.2 \\times 10^{-5}/^{\\circ}\\text{C}$, respectively. The length of this composite rod when its temperature is raised to $100^{\\circ}\\text{C}$ is ____ $\\text{cm}$.",
+    "options": [
+      "$120.20$",
+      "$120.15$",
+      "$120.06$",
+      "$120.03$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Each rod has length $60\\text{ cm}$, $\\Delta T = 100 - 30 = 70^{\\circ}\\text{C}$. $\\Delta L_{\\text{Al}} = 60 \\times 24 \\times 10^{-6} \\times 70 = 0.1008\\text{ cm}$; $\\Delta L_{\\text{steel}} = 60 \\times 1.2 \\times 10^{-5} \\times 70 = 0.0504\\text{ cm}$. Total expansion $= 0.1512\\text{ cm}$. Final length $= 120 + 0.1512 \\approx 120.15\\text{ cm}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 127,
+    "question_type": "mcq",
+    "question_text": "A gas based geyser heats water flowing at the rate of $5.0\\text{ litres per minute}$ from $27^{\\circ}\\text{C}$ to $87^{\\circ}\\text{C}$. The rate of consumption of the gas is ____ $\\text{g/s}$. (Take heat of combustion of gas $= 5.0 \\times 10^4\\text{ J/g}$, specific heat capacity of water $= 4200\\text{ J/kg}\\cdot^{\\circ}\\text{C}$)",
+    "options": [
+      "$0.42$",
+      "$2.1$",
+      "$0.21$",
+      "$4.2$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Flow rate $= 5.0\\text{ kg/min}$, $\\Delta T = 87 - 27 = 60^{\\circ}\\text{C}$. Heat required per minute $= mc\\Delta T = 5.0 \\times 4200 \\times 60 = 1.26 \\times 10^6\\text{ J/min}$. Gas consumed per minute $m = \\frac{1.26 \\times 10^6}{5.0 \\times 10^4} = 25.2\\text{ g/min}$. Rate $= \\frac{25.2}{60} = 0.42\\text{ g/s}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 128,
+    "question_type": "mcq",
+    "question_text": "Rods $x$ and $y$ of equal dimensions but of different materials are joined as shown in figure. Temperatures of end points $A$ and $F$ are maintained at $100^{\\circ}\\text{C}$ and $40^{\\circ}\\text{C}$ respectively. Given the thermal conductivity of rod $x$ is three times that of rod $y$, the temperatures at junction points $B$ and $E$ are (close to):",
+    "options": [
+      "$80^{\\circ}\\text{C}$ and $70^{\\circ}\\text{C}$ respectively",
+      "$80^{\\circ}\\text{C}$ and $60^{\\circ}\\text{C}$ respectively",
+      "$60^{\\circ}\\text{C}$ and $45^{\\circ}\\text{C}$ respectively",
+      "$89^{\\circ}\\text{C}$ and $73^{\\circ}\\text{C}$ respectively"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Let thermal resistance of rod $x$ be $R$; then resistance of rod $y$ is $3R$. Equivalent resistance of the bridge between $B$ and $E$ is $\\frac{6R \\times 2R}{6R + 2R} = \\frac{3R}{2}$. Total resistance $R_{\\text{eq}} = R + \\frac{3R}{2} + 3R = \\frac{11R}{2}$. Heat current $H = \\frac{100 - 40}{11R/2} = \\frac{120}{11R}$. Thus, $T_B = 100 - HR = 100 - \\frac{120}{11} \\approx 89^{\\circ}\\text{C}$, and $T_E = 40 + 3HR = 40 + \\frac{360}{11} \\approx 73^{\\circ}\\text{C}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797765043/edvedum_thermal_pyq/thermal_acadxl_q128.png",
+    "marks": 4
+  },
+  {
+    "qNum": 129,
+    "question_type": "mcq",
+    "question_text": "A brass wire of length $2\\text{ m}$ and radius $1\\text{ mm}$ at $27^{\\circ}\\text{C}$ is held taut between two rigid supports. Initially it was cooled to a temperature of $-43^{\\circ}\\text{C}$ creating a tension $T$ in the wire. The temperature to which the wire has to be cooled in order to increase the tension in it to $1.4T$ is ____ $^{\\circ}\\text{C}$.",
+    "options": [
+      "$-86$",
+      "$-65$",
+      "$-71$",
+      "$-80$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Tension $T = YA\\alpha\\Delta T_1$, where $\\Delta T_1 = 27 - (-43) = 70^{\\circ}\\text{C}$. For tension to increase to $1.4T$, the new temperature drop must be $\\Delta T_2 = 1.4 \\times 70 = 98^{\\circ}\\text{C}$. Required temperature $= 27 - 98 = -71^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 130,
+    "question_type": "mcq",
+    "question_text": "$10\\text{ kg}$ of ice at $-10^{\\circ}\\text{C}$ is added to $100\\text{ kg}$ of water to lower its temperature from $25^{\\circ}\\text{C}$. Consider no heat exchange to surroundings. The decrement in the temperature of water is ____ $^{\\circ}\\text{C}$. (specific heat of ice $= 2100\\text{ J/kg}\\cdot^{\\circ}\\text{C}$, specific heat of water $= 4200\\text{ J/kg}\\cdot^{\\circ}\\text{C}$, latent heat of fusion of ice $= 3.36 \\times 10^5\\text{ J/kg}$)",
+    "options": [
+      "$6.67$",
+      "$11.6$",
+      "$15$",
+      "$10$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Heat available from water cooling from $25^{\\circ}\\text{C}$ to $0^{\\circ}\\text{C}$: $100 \\times 4200 \\times 25 = 10.5 \\times 10^6\\text{ J}$. Heat required to warm ice to $0^{\\circ}\\text{C}$ and melt it: $(10 \\times 2100 \\times 10) + (10 \\times 3.36 \\times 10^5) = 3.57 \\times 10^6\\text{ J}$. Remaining heat $= 6.93 \\times 10^6\\text{ J}$, which warms $110\\text{ kg}$ of water: $\\Delta T = \\frac{6.93 \\times 10^6}{110 \\times 4200} = 15^{\\circ}\\text{C}$. Decrement in water temperature $= 25 - 15 = 10^{\\circ}\\text{C}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 131,
+    "question_type": "mcq",
+    "question_text": "Which of the following best represents the temperature versus heat supplied graph for water, in the range of $-20^{\\circ}\\text{C}$ to $120^{\\circ}\\text{C}$?",
+    "options": [
+      "Graph (A) — see diagram",
+      "Graph (B) — see diagram",
+      "Graph (C) — see diagram",
+      "Graph (D) — see diagram"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "The temperature rises from $-20^{\\circ}\\text{C}$ to $0^{\\circ}\\text{C}$ (ice), stays constant at $0^{\\circ}\\text{C}$ during melting, rises from $0^{\\circ}\\text{C}$ to $100^{\\circ}\\text{C}$ (water), stays constant at $100^{\\circ}\\text{C}$ during boiling, and then rises from $100^{\\circ}\\text{C}$ to $120^{\\circ}\\text{C}$ (steam). This matches Graph (D).",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797764952/edvedum_thermal_pyq/thermal_acadxl_q131.png",
+    "marks": 4
+  },
+  {
+    "qNum": 132,
+    "question_type": "mcq",
+    "question_text": "The temperature of a metal strip having coefficient of linear expansion $\\alpha$ is increased from $T_1$ to $T_2$ resulting in an increase of its length by $\\Delta L_1$. The temperature is further increased from $T_2$ to $T_3$ such that the increase in its length is $\\Delta L_2$. Given $T_3 + T_1 = 2T_2$ and $T_2 - T_1 = \\Delta T$, the value of $\\Delta L_2$ is:",
+    "options": [
+      "$\\Delta L_1[1 + 2\\alpha^2(\\Delta T)^2]$",
+      "$\\Delta L_1[1 + \\alpha^2(\\Delta T)^2]$",
+      "$\\Delta L_1[1 + 2\\alpha\\Delta T]$",
+      "$\\Delta L_1[1 + \\alpha\\Delta T]$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Let initial length at $T_1$ be $L_1$. Then $L_2 = L_1(1 + \\alpha\\Delta T)$ and $\\Delta L_1 = L_1\\alpha\\Delta T$. Since $T_3 + T_1 = 2T_2$, we have $T_3 - T_2 = T_2 - T_1 = \\Delta T$. Therefore, $\\Delta L_2 = L_2\\alpha\\Delta T = L_1(1 + \\alpha\\Delta T)\\alpha\\Delta T = \\Delta L_1[1 + \\alpha\\Delta T]$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 133,
+    "question_type": "numerical",
+    "question_text": "The heat extracted out of $x$ gram of water initially at $50^{\\circ}\\text{C}$ to cool it down to $0^{\\circ}\\text{C}$ is sufficient to evaporate $(1000 - x)$ gram of water also initially at $50^{\\circ}\\text{C}$. The value of $x$ (closest integer) is ____. (Take latent heat of water $= 2256\\text{ kJ/kg}\\cdot\\text{K}$, specific heat capacity of water $= 4200\\text{ J/kg}\\cdot\\text{K}$)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 922,
+    "solution": "Heat extracted: $Q_1 = x \\times 4.2 \\times (50 - 0) = 210x\\text{ J}$. Heat required to heat and evaporate $(1000 - x)$ g: $Q_2 = (1000 - x)[4.2 \\times (100 - 50) + 2256] = 2466(1000 - x)\\text{ J}$. Equating $Q_1 = Q_2$: $210x = 2466(1000 - x) \\Rightarrow 2676x = 2466000 \\Rightarrow x \\approx 921.52 \\approx 922$.",
+    "image_url": null,
+    "marks": 4
+  }
+]
