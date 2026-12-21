@@ -852,10 +852,7 @@ export default function AdminQuestionBank() {
       ) return 'Center of Mass and Collision';
 
       if (
-        /rotational/i.test(raw) ||
-        chId === 62 ||
-        chId === 189 ||
-        chId === 197
+        /rotational/i.test(raw)
       ) return 'Rotational Motion';
 
       if (
