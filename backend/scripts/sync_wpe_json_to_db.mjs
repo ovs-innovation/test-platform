@@ -51,13 +51,66 @@ async function run() {
     [subjectId, chapterId]
   );
 
+  // Also load any remaining In-Test rows so we update their LaTeX/content in-place instead of duplicating
+  const normKey = (txt = '') =>
+    String(txt)
+      .replace(/\$|\\[a-z]+|[^a-z0-9]/gi, '')
+      .toLowerCase()
+      .slice(0, 35);
+  const inTestRes = await pool.query(
+    `SELECT id, question_text FROM question_bank
+     WHERE UPPER(COALESCE(exam_type, 'NEET')) = 'JEE'
+       AND subject_id = $1
+       AND chapter_id = $2`,
+    [subjectId, chapterId]
+  );
+  const inTestMap = new Map();
+  for (const row of inTestRes.rows) {
+    const k = normKey(row.question_text);
+    if (k && !inTestMap.has(k)) inTestMap.set(k, row.id);
+  }
+
   let inserted = 0;
+  let updated = 0;
   for (const q of questions) {
     if (!q?.question_text) continue;
     const opts = Array.isArray(q.options) ? q.options : [];
     const qType = q.question_type || (opts.length >= 2 ? 'mcq' : 'numerical');
     const correctIndex = qType === 'mcq' ? (q.correct_index ?? 0) : null;
     const numericAnswer = qType === 'numerical' || qType === 'integer' ? (q.numeric_answer ?? 0) : null;
+
+    const matchId = inTestMap.get(normKey(q.question_text));
+    if (matchId) {
+      inTestMap.delete(normKey(q.question_text));
+      await pool.query(
+        `UPDATE question_bank
+         SET question_type = $1::question_type,
+             question_text = $2,
+             options = $3::jsonb,
+             correct_index = $4,
+             numeric_answer = $5,
+             marks = $6,
+             difficulty = $7,
+             solution = $8,
+             image_url = COALESCE($9, image_url),
+             updated_at = NOW()
+         WHERE id = $10`,
+        [
+          qType,
+          q.question_text,
+          JSON.stringify(opts),
+          correctIndex,
+          numericAnswer,
+          Math.max(1, Number(q.marks || 4)),
+          q.difficulty || 'medium',
+          q.solution || null,
+          q.image_url || null,
+          matchId,
+        ]
+      );
+      updated++;
+      continue;
+    }
 
     await pool.query(
       `INSERT INTO question_bank (
@@ -89,7 +142,7 @@ async function run() {
 
   await invalidateAllQuestionCaches().catch(() => {});
   await pool.end();
-  console.log(`Synced ${inserted} questions to Neon DB (Physics / JEE / ${chapterName}, chapter_id=${chapterId}).`);
+  console.log(`Synced WPE to DB: ${updated} updated (In-Test), ${inserted} inserted (Physics / JEE / ${chapterName}, chapter_id=${chapterId}).`);
 }
 
 run()

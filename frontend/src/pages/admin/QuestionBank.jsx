@@ -816,8 +816,7 @@ export default function AdminQuestionBank() {
 
       if (
         /work\s*,?\s*(?:energy|power)\s*(?:and|&)?\s*(?:power|energy)/i.test(raw) ||
-        chId === 26 ||
-        chId === 62
+        chId === 26
       ) return 'Work, Energy and Power';
 
       if (
@@ -855,7 +854,8 @@ export default function AdminQuestionBank() {
       if (
         /rotational/i.test(raw) ||
         chId === 62 ||
-        chId === 189
+        chId === 189 ||
+        chId === 197
       ) return 'Rotational Motion';
 
       if (
