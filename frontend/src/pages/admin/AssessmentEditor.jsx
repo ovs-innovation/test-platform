@@ -963,10 +963,6 @@ function QuestionsTab({
   };
 
   const handleInsertQuestionAt = (q, mode) => {
-    if (isLocked) {
-      toast.error('Question structure is locked because students have attempted this test. Duplicate to a draft to edit.');
-      return;
-    }
     const meta = partitionHelper.questionMetaMap.get(q.id);
     if (!meta) return;
     setEditing(null);
@@ -1055,13 +1051,12 @@ function QuestionsTab({
   };
 
   const handleDeleteQuestion = async (q) => {
-    if (isLocked) {
-      toast.error('Question structure is locked because students have attempted this test. Duplicate to a draft to edit.');
-      return;
-    }
     const meta = partitionHelper.questionMetaMap.get(q.id);
     const qNum = meta?.displayNumber || q.position;
-    if (!window.confirm(`Delete Question Q${qNum}? All subsequent questions will shift back automatically.`)) return;
+    const historyWarning = attemptCount > 0
+      ? '\n\nThis test has previous attempts. Deleting this question will also remove its saved answers from those attempts.'
+      : '';
+    if (!window.confirm(`Delete Question Q${qNum}? All subsequent questions will shift back automatically.${historyWarning}`)) return;
     try {
       await questionService.remove(q.id);
       toast.success(`Question Q${qNum} deleted. Subsequent questions renumbered.`);
@@ -1382,12 +1377,13 @@ function QuestionsTab({
         {isLocked && (
           <div className="mb-4 rounded-2xl border border-amber-300 dark:border-amber-700/70 bg-amber-50/90 dark:bg-amber-950/40 p-4 text-amber-900 dark:text-amber-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="text-xl">🔒</span>
+              <span className="text-xl">⚠️</span>
               <div>
-                <h4 className="font-extrabold text-sm">Question Structure & Ordering Locked</h4>
+                <h4 className="font-extrabold text-sm">This assessment has previous attempts</h4>
                 <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
                   This test has {attemptCount} student attempt{attemptCount > 1 ? 's' : ''}.
-                  Reordering, inserting, or deleting questions is locked to preserve student results, answers, and analytics integrity.
+                  Adding or deleting questions can change historical results; deleting a question also removes its saved answers.
+                  Reordering remains locked. Duplicate as a draft to preserve this test's attempt history.
                 </p>
               </div>
             </div>
@@ -2389,7 +2385,7 @@ function QuestionCard({
               </button>
               <button
                 type="button"
-                disabled={isLocked || disabled}
+                disabled={disabled}
                 onClick={onInsertBefore}
                 className="btn-secondary py-1 px-2 text-xs flex items-center gap-1 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 title={`Insert new question before Q${displayNumber}`}
@@ -2399,7 +2395,7 @@ function QuestionCard({
               </button>
               <button
                 type="button"
-                disabled={isLocked || disabled}
+                disabled={disabled}
                 onClick={onInsertAfter}
                 className="btn-secondary py-1 px-2 text-xs flex items-center gap-1 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 title={`Insert new question after Q${displayNumber}`}
@@ -2420,8 +2416,9 @@ function QuestionCard({
                 <button
                   type="button"
                   className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline px-1.5 py-1 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                  disabled={isLocked || disabled}
+                  disabled={disabled}
                   onClick={onDelete}
+                  title="Delete question from this assessment"
                 >
                   Delete
                 </button>

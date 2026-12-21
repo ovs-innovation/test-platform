@@ -34,7 +34,7 @@ export const checkAssessmentModifiable = async (assessmentId, actionName = 'modi
   const count = Number(result.rows[0]?.attempt_count || 0);
   if (count > 0) {
     throw ApiError.conflict(
-      `Cannot ${actionName}: ${count} student attempt(s) have already been recorded for this assessment. Structural modifications (reordering, insertion, deletion) are locked to protect student results and answer mapping integrity. Please duplicate this assessment into a new editable draft to make changes.`
+      `Cannot ${actionName}: ${count} student attempt(s) have already been recorded for this assessment. Reordering is locked to protect student answer mapping.`
     );
   }
 };
@@ -128,7 +128,6 @@ export const listQuestions = asyncHandler(async (req, res) => {
 export const createQuestion = asyncHandler(async (req, res) => {
   const { assessmentId } = req.params;
   await ensureAssessment(assessmentId);
-  await checkAssessmentModifiable(assessmentId, 'insert questions');
 
   const {
     section_id,
@@ -287,10 +286,20 @@ export const createQuestion = asyncHandler(async (req, res) => {
       [assessmentId]
     );
 
-    // 6. Update assessment updated_at timestamp
+    // Keep the test's total marks in sync with its current question set.
+    const marksRes = await client.query(
+      'SELECT COALESCE(SUM(marks), 0) AS total_marks FROM questions WHERE assessment_id = $1',
+      [assessmentId]
+    );
+    await client.query(
+      'UPDATE tests SET max_marks = $1, updated_at = NOW() WHERE id = $2',
+      [marksRes.rows[0].total_marks, assessmentId]
+    );
+
+    // 7. Update assessment updated_at timestamp
     await client.query('UPDATE assessments SET updated_at = NOW() WHERE id = $1', [assessmentId]);
 
-    // 7. Return the final refreshed question
+    // 8. Return the final refreshed question
     const finalQRes = await client.query('SELECT * FROM questions WHERE id = $1', [newQuestion.id]);
     return finalQRes.rows[0];
   });
@@ -664,8 +673,6 @@ export const deleteQuestion = asyncHandler(async (req, res) => {
   if (existing.rowCount === 0) throw ApiError.notFound('Question not found');
   const q = existing.rows[0];
 
-  await checkAssessmentModifiable(q.assessment_id, 'delete questions');
-
   await withTransaction(async (client) => {
     await client.query('DELETE FROM questions WHERE id = $1', [id]);
 
@@ -681,6 +688,15 @@ export const deleteQuestion = asyncHandler(async (req, res) => {
        FROM renumbered r
        WHERE q.id = r.id AND q.assessment_id = $1`,
       [q.assessment_id]
+    );
+
+    const marksRes = await client.query(
+      'SELECT COALESCE(SUM(marks), 0) AS total_marks FROM questions WHERE assessment_id = $1',
+      [q.assessment_id]
+    );
+    await client.query(
+      'UPDATE tests SET max_marks = $1, updated_at = NOW() WHERE id = $2',
+      [marksRes.rows[0].total_marks, q.assessment_id]
     );
 
     await client.query('UPDATE assessments SET updated_at = NOW() WHERE id = $1', [q.assessment_id]);
