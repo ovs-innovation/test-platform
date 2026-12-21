@@ -27,11 +27,17 @@ async function main() {
     if (!subjRes.rows.length) throw new Error('Physics subject not found');
     const subjectId = subjRes.rows[0].id;
 
-    const chRes = await pool.query(
+    let chRes = await pool.query(
       "SELECT id, name FROM chapters WHERE subject_id = $1 AND LOWER(name) = 'rotational motion' ORDER BY id ASC LIMIT 1",
       [subjectId]
     );
-    if (!chRes.rows.length) throw new Error('Rotational Motion chapter not found');
+    if (!chRes.rows.length) {
+      chRes = await pool.query(
+        "INSERT INTO chapters (subject_id, name) VALUES ($1, 'Rotational Motion') RETURNING id, name",
+        [subjectId]
+      );
+      console.log(`Created missing chapter: Rotational Motion (id=${chRes.rows[0].id})`);
+    }
     const chapterId = chRes.rows[0].id;
     const chapterName = chRes.rows[0].name;
 
@@ -48,10 +54,11 @@ async function main() {
     }
 
     const delRes = await pool.query(
-      `DELETE FROM question_bank
-       WHERE subject_id = $1
-         AND chapter_id = $2
-         AND UPPER(COALESCE(exam_type, 'NEET')) = 'JEE'`,
+      `DELETE FROM question_bank qb
+       WHERE qb.subject_id = $1
+         AND qb.chapter_id = $2
+         AND UPPER(COALESCE(qb.exam_type, 'NEET')) = 'JEE'
+         AND NOT EXISTS (SELECT 1 FROM questions q WHERE q.bank_question_id = qb.id)`,
       [subjectId, chapterId]
     );
     console.log(`Deleted ${delRes.rowCount} existing Rotational Motion JEE rows.`);
@@ -83,7 +90,7 @@ async function main() {
           'medium',
           q.solution || '',
           q.image_url || null,
-          'published',
+          'normal',
           'JEE',
           `AcadXL Rotational Motion PYQ #${q.qNum}`,
         ]
