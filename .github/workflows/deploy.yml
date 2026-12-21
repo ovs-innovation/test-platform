@@ -555,6 +555,7 @@ jobs:
             docker compose exec -T backend node src/db/migrate.js || true
             docker compose exec -T backend node scripts/sync_wpe_json_to_db.mjs --if-empty || true
             docker compose exec -T backend node scripts/sync_thermal_json_to_db.mjs --if-empty || true
+            docker compose exec -T backend node scripts/sync_rotational_json_to_db.mjs --if-empty || true
             docker compose exec -T redis redis-cli flushall || true
             log "Verifying persistence storage, Gemini AI & Cloudinary configuration inside running backend container..."
             docker compose exec -T backend node -e "const fs = require('fs'); const hasCloud = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET); const hasGemini = Boolean(process.env.GEMINI_API_KEY); fs.mkdirSync('/app/uploads/question_images', { recursive: true }); console.log('Persistence check: cloudinary=' + hasCloud + ', gemini=' + hasGemini + ', uploads_dir_writable=' + fs.existsSync('/app/uploads/question_images'));" || true
