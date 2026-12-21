@@ -1,0 +1,2265 @@
+[
+  {
+    "qNum": 1,
+    "question_type": "mcq",
+    "question_text": "Moment of inertia of a circular wire of mass $M$ and radius $R$ about its diameter is",
+    "options": [
+      "$\\frac{MR^2}{2}$",
+      "$MR^2$",
+      "$2MR^2$",
+      "$\\frac{MR^2}{4}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "No Solution Available",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 2,
+    "question_type": "mcq",
+    "question_text": "A particle of mass $m$ moves along line $PC$ with velocity $v$ as shown. What is the angular momentum of the particle about $P$?",
+    "options": [
+      "$mvL$",
+      "$mvl$",
+      "$mvr$",
+      "zero"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Zero, because the line of motion passes through the point $P$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797769990/edvedum_rotational_pyq/rotational_acadxl_q2.png",
+    "marks": 4
+  },
+  {
+    "qNum": 3,
+    "question_type": "mcq",
+    "question_text": "Initial angular velocity of a circular disc of mass $M$ is $\\omega_1$. Then two small spheres of mass $m$ are attached gently to diametrically opposite points on the edge of the disc. What is the final angular velocity of the disc?",
+    "options": [
+      "$\\left(\\frac{M+m}{M}\\right)\\omega_1$",
+      "$\\left(\\frac{M+m}{m}\\right)\\omega_1$",
+      "$\\left(\\frac{M}{M+4m}\\right)\\omega_1$",
+      "$\\left(\\frac{M}{M+2m}\\right)\\omega_1$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum:\n$$\\frac{1}{2}MR^2\\omega_1 = 2mR^2\\omega + \\frac{1}{2}MR^2\\omega \\Rightarrow \\omega = \\left(\\frac{M}{M+4m}\\right)\\omega_1$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 4,
+    "question_type": "mcq",
+    "question_text": "A circular disc $X$ of radius $R$ is made from an iron plate of thickness $t$, and another disc $Y$ of radius $4R$ is made from an iron plate of thickness $\\frac{t}{4}$. Then the relation between the moment of inertia $I_X$ and $I_Y$ is",
+    "options": [
+      "$I_Y = 32I_X$",
+      "$I_Y = 16I_X$",
+      "$I_Y = I_X$",
+      "$I_Y = 64I_X$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$$I = \\frac{1}{2}MR^2, \\quad M \\propto t R^2$$\nFor disc $X$: $I_X = \\frac{1}{2}(\\rho \\pi R^2 t)R^2$\nFor disc $Y$: $I_Y = \\frac{1}{2}\\left[\\rho \\pi (4R)^2 \\frac{t}{4}\\right](4R)^2$\n$$\\Rightarrow \\frac{I_X}{I_Y} = \\frac{1}{4^3} \\Rightarrow I_Y = 64I_X$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 5,
+    "question_type": "mcq",
+    "question_text": "Let $\\vec{F}$ be the force acting on a particle having position vector $\\vec{r}$ and $\\vec{T}$ be the torque of this force about the origin. Then",
+    "options": [
+      "$\\vec{r}\\cdot\\vec{T} = 0$ and $\\vec{F}\\cdot\\vec{T} \\neq 0$",
+      "$\\vec{r}\\cdot\\vec{T} \\neq 0$ and $\\vec{F}\\cdot\\vec{T} = 0$",
+      "$\\vec{r}\\cdot\\vec{T} \\neq 0$ and $\\vec{F}\\cdot\\vec{T} \\neq 0$",
+      "$\\vec{r}\\cdot\\vec{T} = 0$ and $\\vec{F}\\cdot\\vec{T} = 0$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Since $\\vec{T} = \\vec{r} \\times \\vec{F}$, the torque vector $\\vec{T}$ is perpendicular to both $\\vec{r}$ and $\\vec{F}$. Therefore, $\\vec{r}\\cdot\\vec{T} = 0$ and $\\vec{F}\\cdot\\vec{T} = 0$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 6,
+    "question_type": "mcq",
+    "question_text": "A particle performing uniform circular motion has angular frequency doubled and its kinetic energy halved, then the new angular momentum is",
+    "options": [
+      "$\\frac{L}{4}$",
+      "$2L$",
+      "$4L$",
+      "$\\frac{L}{2}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Angular momentum $L = \\frac{2\\text{K.E.}}{\\omega} \\propto \\frac{\\text{K.E.}}{\\omega}$.\n$$\\frac{L_1}{L_2} = \\left(\\frac{\\text{K.E.}_1}{\\omega_1}\\right)\\left(\\frac{\\omega_2}{\\text{K.E.}_2}\\right) = 4 \\Rightarrow L_2 = \\frac{L}{4}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 7,
+    "question_type": "mcq",
+    "question_text": "One solid sphere $A$ and another hollow sphere $B$ are of same mass and same outer radii. Their moments of inertia about their diameters are respectively $I_A$ and $I_B$ such that",
+    "options": [
+      "$I_A = I_B$",
+      "$I_A > I_B$",
+      "$I_A < I_B$",
+      "$I_A / I_B = d_A / d_B$ (where $d_A$ and $d_B$ are their densities)"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Moment of inertia of a uniform solid sphere is $I_A = \\frac{2}{5}MR^2$ and for a hollow sphere is $I_B = \\frac{2}{3}MR^2$. Since $M$ and $R$ are the same, $I_A < I_B$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 8,
+    "question_type": "mcq",
+    "question_text": "A solid sphere is rotating in free space. If the radius of the sphere is increased keeping mass same, which one of the following will not be affected?",
+    "options": [
+      "moment of inertia",
+      "angular momentum",
+      "angular velocity",
+      "rotational kinetic energy"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "In free space, there is no external torque acting on the sphere. If the radius increases due to internal changes, angular momentum remains conserved.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 9,
+    "question_type": "mcq",
+    "question_text": "The moment of inertia of a uniform semicircular disc of mass $M$ and radius $r$ about a line perpendicular to the plane of the disc through the centre is",
+    "options": [
+      "$\\frac{1}{4}Mr^2$",
+      "$\\frac{2}{5}Mr^2$",
+      "$Mr^2$",
+      "$\\frac{1}{2}Mr^2$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "For two identical semicircular discs forming a full disc of mass $2M$:\n$$2I = \\frac{(2M)r^2}{2} \\Rightarrow I = \\frac{1}{2}Mr^2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 10,
+    "question_type": "mcq",
+    "question_text": "$A$ and $B$ are two like parallel forces. A couple of moment $H$ lies in the plane of $A$ and $B$ and is contained with them. The resultant of $A$ and $B$ after combining is displaced through a distance",
+    "options": [
+      "$\\frac{2H}{A-B}$",
+      "$\\frac{H}{A+B}$",
+      "$\\frac{H}{2(A+B)}$",
+      "$\\frac{H}{A-B}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$(A+B)d = H \\Rightarrow d = \\frac{H}{A+B}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 11,
+    "question_type": "mcq",
+    "question_text": "Four point masses, each of value $m$, are placed at the corners of a square $ABCD$ of side $l$. The moment of inertia through $A$ and parallel to $BD$ is",
+    "options": [
+      "$ml^2$",
+      "$2ml^2$",
+      "$3ml^2$",
+      "$3ml^2$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$I = m(0)^2 + 2m\\left(\\frac{l}{\\sqrt{2}}\\right)^2 + m(\\sqrt{2}l)^2 = ml^2 + 2ml^2 = 3ml^2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 12,
+    "question_type": "mcq",
+    "question_text": "A force of $-F\\hat{k}$ acts on $O$, the origin of the coordinate system. The torque about the point $(1, -1)$ is",
+    "options": [
+      "$-F(\\hat{i}-\\hat{j})$",
+      "$F(\\hat{i}-\\hat{j})$",
+      "$-F(\\hat{i}+\\hat{j})$",
+      "$F(\\hat{i}+\\hat{j})$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$\\vec{\\tau} = \\vec{r} \\times \\vec{F} = (-\\hat{i}+\\hat{j}) \\times (-F\\hat{k}) = -F(\\hat{i}+\\hat{j})$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 13,
+    "question_type": "mcq",
+    "question_text": "A thin circular ring of mass $m$ and radius $R$ is rotating about its axis with a constant angular velocity $\\omega$. Two objects each of mass $M$ are attached gently to the opposite ends of a diameter of the ring. The ring now rotates with an angular velocity $\\omega' =$",
+    "options": [
+      "$\\frac{\\omega m}{m+2M}$",
+      "$\\frac{\\omega(m+2M)}{m}$",
+      "$\\frac{\\omega(m-2M)}{m+2M}$",
+      "$\\frac{\\omega m}{m+M}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum ($L_i = L_f$):\n$$mR^2\\omega = (mR^2 + 2MR^2)\\omega' \\Rightarrow \\omega' = \\frac{m\\omega}{m+2M}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 14,
+    "question_type": "mcq",
+    "question_text": "For the given uniform square lamina $ABCD$, whose centre is $O$,",
+    "options": [
+      "$\\sqrt{2}I_{AC} = I_{EF}$",
+      "$I_{AD} = 3I_{EF}$",
+      "$I_{AC} = I_{EF}$",
+      "$I_{AC} = \\sqrt{2}I_{EF}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$I_{AC} = I_{EF}$ (from the perpendicular axis theorem and symmetry of the square lamina).",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770333/edvedum_rotational_pyq/rotational_acadxl_q14.png",
+    "marks": 4
+  },
+  {
+    "qNum": 15,
+    "question_type": "mcq",
+    "question_text": "Angular momentum of the particle rotating with a central force is constant due to",
+    "options": [
+      "Constant Force",
+      "Constant linear momentum",
+      "Zero Torque",
+      "Constant Torque"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "No Solution Available",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 16,
+    "question_type": "mcq",
+    "question_text": "A round uniform body of radius $R$, mass $M$ and moment of inertia $I$, rolls down (without slipping) an inclined plane making an angle $\\theta$ with the horizontal. Then its acceleration is",
+    "options": [
+      "$\\frac{g\\sin\\theta}{1 + \\frac{I}{MR^2}}$",
+      "$\\frac{g\\sin\\theta}{1 + \\frac{MR^2}{I}}$",
+      "$\\frac{g\\sin\\theta}{1 - \\frac{I}{MR^2}}$",
+      "$\\frac{g\\sin\\theta}{1 - \\frac{MR^2}{I}}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$Mg\\sin\\theta - f = Ma$$\n$$fR = I\\left(\\frac{a}{R}\\right) \\Rightarrow f = \\frac{Ia}{R^2}$$\nSubstituting into the force equation:\n$$Mg\\sin\\theta - \\frac{Ia}{R^2} = Ma \\Rightarrow a = \\frac{g\\sin\\theta}{1 + \\frac{I}{MR^2}}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 17,
+    "question_type": "mcq",
+    "question_text": "Consider a uniform square plate of side $a$ and mass $m$. The moment of inertia of this plate about an axis perpendicular to its plane and passing through one of its corners is",
+    "options": [
+      "$\\frac{5}{6}ma^2$",
+      "$\\frac{1}{12}ma^2$",
+      "$\\frac{7}{12}ma^2$",
+      "$\\frac{2}{3}ma^2$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$$I = I_{\\text{cm}} + m\\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{ma^2}{6} + \\frac{ma^2}{2} = \\frac{2}{3}ma^2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 18,
+    "question_type": "mcq",
+    "question_text": "A thin uniform rod of length $l$ and mass $m$ is swinging freely about a horizontal axis passing through its end. Its maximum angular speed is $\\omega$. Its centre of mass rises to a maximum height of",
+    "options": [
+      "$\\frac{1}{3}\\frac{l^2\\omega^2}{g}$",
+      "$\\frac{1}{6}\\frac{l\\omega}{g}$",
+      "$\\frac{1}{2}\\frac{l^2\\omega^2}{g}$",
+      "$\\frac{1}{6}\\frac{l^2\\omega^2}{g}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "By conservation of energy ($\\text{T.E.}_i = \\text{T.E.}_f$):\n$$\\frac{1}{2}I\\omega^2 = mgh \\Rightarrow \\frac{1}{2}\\left(\\frac{1}{3}ml^2\\right)\\omega^2 = mgh \\Rightarrow h = \\frac{1}{6}\\frac{l^2\\omega^2}{g}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 19,
+    "question_type": "mcq",
+    "question_text": "A small particle of mass $m$ is projected at an angle $\\theta$ with the $x$-axis with an initial velocity $v_0$ in the $x-y$ plane as shown in the figure. At a time $t < \\frac{v_0\\sin\\theta}{g}$, the angular momentum of the particle is (where $\\hat{i}, \\hat{j}$ and $\\hat{k}$ are unit vectors along $x, y$ and $z$-axis respectively)",
+    "options": [
+      "$-mgv_0t^2\\cos\\theta\\,\\hat{j}$",
+      "$mgv_0t\\cos\\theta\\,\\hat{k}$",
+      "$-\\frac{1}{2}mgv_0t^2\\cos\\theta\\,\\hat{k}$",
+      "$\\frac{1}{2}mgv_0t^2\\cos\\theta\\,\\hat{i}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$\\vec{L} = m(\\vec{r} \\times \\vec{v})$$\n$$\\vec{L} = m\\left[v_0\\cos\\theta\\,t\\hat{i} + \\left(v_0\\sin\\theta\\,t - \\frac{1}{2}gt^2\\right)\\hat{j}\\right] \\times \\left[v_0\\cos\\theta\\,\\hat{i} + (v_0\\sin\\theta - gt)\\hat{j}\\right]$$\n$$\\vec{L} = -\\frac{1}{2}mgv_0t^2\\cos\\theta\\,\\hat{k}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770334/edvedum_rotational_pyq/rotational_acadxl_q19.png",
+    "marks": 4
+  },
+  {
+    "qNum": 20,
+    "question_type": "mcq",
+    "question_text": "A pulley of radius $2\\text{ m}$ is rotated about its axis by a force $F = (20t - 5t^2)\\text{ N}$ (where $t$ is measured in seconds) applied tangentially. If the moment of inertia of the pulley about its axis of rotation is $10\\text{ kg}\\cdot\\text{m}^2$, the number of rotations made by the pulley before its direction of motion is reversed, is:",
+    "options": [
+      "more than 3 but less than 6",
+      "more than 6 but less than 9",
+      "more than 9",
+      "less than 3"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$r \\times F = I\\alpha \\Rightarrow 2(20t - 5t^2) = 10\\alpha \\Rightarrow \\alpha = 4t - t^2$$\n$$\\frac{d\\omega}{dt} = 4t - t^2 \\Rightarrow \\omega = 2t^2 - \\frac{t^3}{3}$$\nSetting $\\omega = 0 \\Rightarrow t = 6\\text{ s}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 21,
+    "question_type": "mcq",
+    "question_text": "A thin horizontal circular disc is rotating about a vertical axis passing through its centre. An insect is at rest at a point near the rim of the disc. The insect now moves along a diameter of the disc to reach its other end. During the journey of the insect, the angular speed of the disc:",
+    "options": [
+      "continuously decreases",
+      "continuously increases",
+      "first increases and then decreases",
+      "remains unchanged"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Since $\\tau = 0$, angular momentum is conserved: $I_1\\omega_1 = I_2\\omega_2 \\Rightarrow \\omega_2 = \\frac{I_1\\omega_1}{I_2}$. As the insect moves along the diameter, $I_2$ first decreases and then increases. Therefore, $\\omega$ first increases and then decreases.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 22,
+    "question_type": "mcq",
+    "question_text": "A mass $m$ hangs with the help of a string wrapped around a pulley on a frictionless bearing. The pulley has mass $m$ and radius $R$. Assuming the pulley to be a perfect uniform circular disc, the acceleration of the mass $m$, if the string does not slip on the pulley, is",
+    "options": [
+      "$g$",
+      "$\\frac{2}{3}g$",
+      "$\\frac{g}{3}$",
+      "$\\frac{3}{2}g$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$mg - T = ma \\quad \\text{(1)}$$\n$$T \\times R = I\\alpha = \\frac{1}{2}mR^2\\alpha \\Rightarrow T = \\frac{1}{2}ma \\quad (\\text{since } a = \\alpha R) \\quad \\text{(2)}$$\nFrom (1) and (2): $a = \\frac{2g}{3}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 23,
+    "question_type": "mcq",
+    "question_text": "A circular hole of diameter $R$ is cut from a disc of mass $M$ and radius $R$; the circumference of the cut passes through the centre of the disc. The moment of inertia of the remaining portion of the disc about an axis perpendicular to the disc and passing through its centre is",
+    "options": [
+      "$\\left(\\frac{15}{32}\\right)MR^2$",
+      "$\\left(\\frac{1}{8}\\right)MR^2$",
+      "$\\left(\\frac{3}{8}\\right)MR^2$",
+      "$\\left(\\frac{13}{32}\\right)MR^2$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "M.I. of complete disc about its centre $O$: $I_{\\text{total}} = \\frac{1}{2}MR^2$.\nMass of circular hole (radius $R/2$): $m = \\frac{M}{4}$.\nM.I. of removed hole about $O$: $I_{\\text{removed}} = \\frac{1}{2}\\left(\\frac{M}{4}\\right)\\left(\\frac{R}{2}\\right)^2 + \\frac{M}{4}\\left(\\frac{R}{2}\\right)^2 = \\frac{MR^2}{32} + \\frac{MR^2}{16} = \\frac{3MR^2}{32}$.\n$$I_{\\text{remaining}} = \\frac{MR^2}{2} - \\frac{3MR^2}{32} = \\frac{13}{32}MR^2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 24,
+    "question_type": "mcq",
+    "question_text": "A solid sphere having mass $m$ and radius $r$ rolls down an inclined plane. Then its kinetic energy is",
+    "options": [
+      "$\\frac{5}{7}$ rotational and $\\frac{2}{7}$ translational",
+      "$\\frac{2}{7}$ rotational and $\\frac{5}{7}$ translational",
+      "$\\frac{2}{5}$ rotational and $\\frac{3}{5}$ translational",
+      "$\\frac{1}{2}$ rotational and $\\frac{1}{2}$ translational"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$\\text{K.E.}_{\\text{rotational}} = \\frac{1}{2}I\\omega^2 = \\frac{1}{2}\\left(\\frac{2}{5}mr^2\\right)\\left(\\frac{v}{r}\\right)^2 = \\frac{1}{5}mv^2$$\n$$\\text{K.E.}_{\\text{translational}} = \\frac{1}{2}mv^2$$\n$$\\frac{\\text{K.E.}_{\\text{rotational}}}{\\text{K.E.}_{\\text{translational}}} = \\frac{2}{5}$$\nSo $\\frac{2}{7}$ is rotational and $\\frac{5}{7}$ is translational.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 25,
+    "question_type": "mcq",
+    "question_text": "This question has Statement 1 and Statement 2. Of the four choices given after the Statements, choose the one that best describes the two Statements.\nStatement 1: When moment of inertia $I$ of a body rotating about an axis with angular speed $\\omega$ increases, its angular momentum $L$ is unchanged but the kinetic energy $K$ increases if there is no torque applied on it.\nStatement 2: $L = I\\omega$, kinetic energy of rotation $= \\frac{1}{2}I\\omega^2$.",
+    "options": [
+      "Statement 1 is true, Statement 2 is true, Statement 2 is not the correct explanation of Statement 1.",
+      "Statement 1 is false, Statement 2 is true.",
+      "Statement 1 is true, Statement 2 is true, Statement 2 is the correct explanation of Statement 1.",
+      "Statement 1 is true, Statement 2 is false."
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "As $L = I\\omega$, if there is no external torque, $L$ is constant. Rotational kinetic energy $K = \\frac{1}{2}I\\omega^2 = \\frac{L^2}{2I}$, so if $I$ increases, $K$ decreases. Thus Statement 1 is false, and Statement 2 is true.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 26,
+    "question_type": "mcq",
+    "question_text": "A solid sphere is rolling on a surface as shown in figure, with a translational velocity $v\\text{ m s}^{-1}$. If it is to climb the inclined surface continuing to roll without slipping, then minimum velocity for this to happen is",
+    "options": [
+      "$\\sqrt{2gh}$",
+      "$\\sqrt{\\frac{7}{5}gh}$",
+      "$\\sqrt{\\frac{7}{2}gh}$",
+      "$\\sqrt{\\frac{10}{7}gh}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Minimum velocity for a body rolling without slipping:\n$$v = \\sqrt{\\frac{2gh}{1 + \\frac{K^2}{R^2}}}$$\nFor a solid sphere, $\\frac{K^2}{R^2} = \\frac{2}{5}$:\n$$v = \\sqrt{\\frac{2gh}{1 + \\frac{2}{5}}} = \\sqrt{\\frac{10}{7}gh}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770337/edvedum_rotational_pyq/rotational_acadxl_q26.png",
+    "marks": 4
+  },
+  {
+    "qNum": 27,
+    "question_type": "mcq",
+    "question_text": "A thick-walled hollow sphere has outside radius $R_0$. It rolls down an incline without slipping and its speed at the bottom is $v_0$. Now the incline is waxed, so that it is practically frictionless and the sphere is observed to slide down (without any rolling). Its speed at the bottom is observed to be $\\frac{5v_0}{4}$. The radius of gyration of the hollow sphere about an axis through its centre is",
+    "options": [
+      "$\\frac{3R_0}{2}$",
+      "$\\frac{3R_0}{4}$",
+      "$\\frac{9R_0}{16}$",
+      "$3R_0$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "When rolling down:\n$$\\text{P.E.} = \\frac{1}{2}mv_0^2 + \\frac{1}{2}I\\omega^2 = \\frac{1}{2}mv_0^2\\left(1 + \\frac{K^2}{R_0^2}\\right)$$\nWhen sliding down:\n$$\\text{P.E.} = \\frac{1}{2}m\\left(\\frac{5}{4}v_0\\right)^2$$\nEquating both:\n$$1 + \\frac{K^2}{R_0^2} = \\frac{25}{16} \\Rightarrow \\frac{K^2}{R_0^2} = \\frac{9}{16} \\Rightarrow K = \\frac{3}{4}R_0$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 28,
+    "question_type": "mcq",
+    "question_text": "A hoop of radius $r$ and mass $m$ rotating with an angular velocity $\\omega_0$ is placed on a rough horizontal surface. The initial velocity of the centre of the hoop is zero. What will be the velocity of the centre of the hoop when it ceases to slip?",
+    "options": [
+      "$\\frac{r\\omega_0}{2}$",
+      "$r\\omega_0$",
+      "$\\frac{r\\omega_0}{4}$",
+      "$\\frac{r\\omega_0}{3}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum about the point of contact:\n$$mr^2\\omega_0 = mvr + mr^2\\omega = mvr + mr^2\\left(\\frac{v}{r}\\right) \\Rightarrow r^2\\omega_0 = 2vr \\Rightarrow v = \\frac{r\\omega_0}{2}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 29,
+    "question_type": "mcq",
+    "question_text": "A uniform sphere of weight $W$ and radius $5\\text{ cm}$ is being held by a string as shown in the figure. The tension in the string will be:",
+    "options": [
+      "$\\frac{12W}{5}$",
+      "$\\frac{5W}{12}$",
+      "$\\frac{13W}{5}$",
+      "$\\frac{13W}{12}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$$PQ = \\sqrt{OP^2 - OQ^2} = \\sqrt{13^2 - 5^2} = 12\\text{ cm}$$\nTension in the string $T$ satisfies $T\\cos\\theta = W \\Rightarrow T = \\frac{W}{\\cos\\theta} = \\frac{13}{12}W$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770339/edvedum_rotational_pyq/rotational_acadxl_q29.png",
+    "marks": 4
+  },
+  {
+    "qNum": 30,
+    "question_type": "mcq",
+    "question_text": "A bullet of mass $10\\text{ g}$ and speed $500\\text{ m/s}$ is fired into a door and gets embedded exactly at the centre of the door. The door is $1.0\\text{ m}$ wide and weighs $12\\text{ kg}$. It is hinged at one end and rotates about a vertical axis practically without friction. The angular speed of the door just after the bullet embeds into it will be:",
+    "options": [
+      "$6.25\\text{ rad/sec}$",
+      "$0.625\\text{ rad/sec}$",
+      "$3.35\\text{ rad/sec}$",
+      "$0.335\\text{ rad/sec}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "No solution is given.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 31,
+    "question_type": "mcq",
+    "question_text": "A tennis ball (treated as hollow spherical shell) starting from $O$ rolls down a hill. At point $A$ the ball becomes airborne leaving at an angle of $30^{\\circ}$ with the horizontal. The ball strikes the ground at $B$. What is the value of the distance $AB$? (Moment of inertia of a spherical shell of mass $m$ and radius $R$ about its diameter $= \\frac{2}{3}mR^2$)",
+    "options": [
+      "$1.87\\text{ m}$",
+      "$2.08\\text{ m}$",
+      "$1.57\\text{ m}$",
+      "$1.77\\text{ m}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Velocity of the tennis ball at point $A$:\n$$v = \\sqrt{\\frac{2gh}{1 + \\frac{k^2}{R^2}}} \\quad \\left(\\text{where } k = \\sqrt{\\frac{2}{3}}R\\right)$$\nHorizontal range:\n$$AB = \\frac{v^2\\sin 2\\theta}{g} = \\frac{\\left(\\sqrt{\\frac{2gh}{1 + k^2/R^2}}\\right)^2 \\sin(2 \\times 30^{\\circ})}{g} \\approx 2.08\\text{ m}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770349/edvedum_rotational_pyq/rotational_acadxl_q31.png",
+    "marks": 4
+  },
+  {
+    "qNum": 32,
+    "question_type": "mcq",
+    "question_text": "A particle of mass $2\\text{ kg}$ is moving such that at time $t$, its position, in meter, is given by $\\vec{r}(t) = 5\\hat{i} - 2t^2\\hat{j}$. The angular momentum of the particle at $t = 2\\text{ s}$ about the origin in $\\text{kg}\\cdot\\text{m}^2\\text{s}^{-1}$ is:",
+    "options": [
+      "$-80\\hat{k}$",
+      "$(10\\hat{i} - 16\\hat{j})$",
+      "$-40\\hat{k}$",
+      "$40\\hat{k}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Angular momentum $\\vec{L} = m(\\vec{r} \\times \\vec{v})$:\n$$\\vec{L} = 2\\,\\left[(5\\hat{i} - 2t^2\\hat{j}) \\times (-4t\\hat{j})\\right] = 2(-20t\\hat{k})$$\nAt $t = 2\\text{ s}$:\n$$\\vec{L} = -80\\hat{k}\\text{ kg}\\cdot\\text{m}^2\\text{s}^{-1}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 33,
+    "question_type": "mcq",
+    "question_text": "A ring of mass $M$ and radius $R$ is rotating about its axis with angular velocity $\\omega$. Two identical bodies each of mass $m$ are now gently attached at the two ends of a diameter of the ring. Because of this, the kinetic energy loss will be:",
+    "options": [
+      "$\\frac{m(M+2m)}{M}\\omega^2 R^2$",
+      "$\\frac{Mm}{(M+m)}\\omega^2 R^2$",
+      "$\\frac{Mm}{(M+2m)}\\omega^2 R^2$",
+      "$\\frac{(M+m)M}{(M+2m)}\\omega^2 R^2$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum ($L_i = L_f$):\n$$MR^2\\omega = (M + 2m)R^2\\omega' \\Rightarrow \\omega' = \\frac{M\\omega}{M+2m}$$\nLoss in kinetic energy:\n$$\\Delta K = \\frac{1}{2}MR^2\\omega^2 - \\frac{1}{2}(M+2m)R^2\\omega'^2 = \\frac{Mm}{M+2m}\\omega^2 R^2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 34,
+    "question_type": "mcq",
+    "question_text": "A mass $m$ is supported by a massless string wound around a uniform hollow cylinder of mass $m$ and radius $R$. If the string does not slip on the cylinder, with what acceleration will the mass fall on release?",
+    "options": [
+      "$\\frac{2g}{3}$",
+      "$\\frac{g}{2}$",
+      "$\\frac{5g}{6}$",
+      "$g$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$mg - T = ma \\quad \\text{(1)}$$\n$$TR = I\\alpha = mR^2\\alpha \\Rightarrow T = mR\\alpha \\quad \\text{(2)}$$\nFor no slipping, $a = R\\alpha \\Rightarrow T = ma$.\nSubstituting into (1): $mg = 2ma \\Rightarrow a = \\frac{g}{2}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770369/edvedum_rotational_pyq/rotational_acadxl_q34.png",
+    "marks": 4
+  },
+  {
+    "qNum": 35,
+    "question_type": "mcq",
+    "question_text": "A cylinder of mass $M_C$ and sphere of mass $M_S$ are placed at points $A$ and $B$ of two inclines, respectively (see figure). If they roll on the incline without slipping such that their accelerations are the same, then the ratio $\\frac{\\sin\\theta_C}{\\sin\\theta_S}$ is:",
+    "options": [
+      "$\\frac{8}{7}$",
+      "$\\sqrt{\\frac{8}{7}}$",
+      "$\\sqrt{\\frac{15}{14}}$",
+      "$\\frac{15}{14}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$$a = \\frac{g\\sin\\theta}{1 + \\frac{I}{mR^2}}$$\n$$a_S = \\frac{g\\sin\\theta_S}{1 + \\frac{2}{5}} = \\frac{5}{7}g\\sin\\theta_S, \\quad a_C = \\frac{g\\sin\\theta_C}{1 + \\frac{1}{2}} = \\frac{2}{3}g\\sin\\theta_C$$\nSince $a_S = a_C$:\n$$\\frac{5}{7}\\sin\\theta_S = \\frac{2}{3}\\sin\\theta_C \\Rightarrow \\frac{\\sin\\theta_C}{\\sin\\theta_S} = \\frac{15}{14}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770372/edvedum_rotational_pyq/rotational_acadxl_q35.png",
+    "marks": 4
+  },
+  {
+    "qNum": 36,
+    "question_type": "mcq",
+    "question_text": "A particle is moving in a circular path of radius $a$, with a constant velocity $v$ as shown in the figure. The centre of circle is marked by $C$. The angular momentum from the origin $O$ can be written as:",
+    "options": [
+      "$va(1 + \\cos 2\\theta)$",
+      "$va(1 + \\cos\\theta)$",
+      "$va\\cos 2\\theta$",
+      "$va$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "No Solution Available",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797769998/edvedum_rotational_pyq/rotational_acadxl_q36.png",
+    "marks": 4
+  },
+  {
+    "qNum": 37,
+    "question_type": "mcq",
+    "question_text": "A ball of mass $160\\text{ g}$ is thrown up at an angle of $60^{\\circ}$ to the horizontal at a speed of $10\\text{ m s}^{-1}$. The angular momentum of the ball at the highest point of the trajectory with respect to the point from which the ball is thrown is nearly ($g = 10\\text{ m s}^{-2}$):",
+    "options": [
+      "$1.73\\text{ kg m}^2\\text{s}^{-1}$",
+      "$3.46\\text{ kg m}^2\\text{s}^{-1}$",
+      "$3.0\\text{ kg m}^2\\text{s}^{-1}$",
+      "$6.0\\text{ kg m}^2\\text{s}^{-1}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "At maximum height, angular momentum about $O$:\n$$L = (mv\\cos\\theta)H = mv\\cos\\theta \\cdot \\frac{v^2\\sin^2\\theta}{2g} = \\frac{mv^3\\sin^2(60^{\\circ})\\cos(60^{\\circ})}{2g} = 3\\text{ kg m}^2\\text{s}^{-1}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 38,
+    "question_type": "mcq",
+    "question_text": "Consider a cylinder of mass $M$ resting on a rough horizontal rug that is pulled out from under it with acceleration $a$ perpendicular to the axis of the cylinder. What is $F_{\\text{friction}}$ at point $P$? It is assumed that the cylinder does not slip.",
+    "options": [
+      "$Ma$",
+      "$\\frac{Ma}{2}$",
+      "$\\frac{Ma}{3}$",
+      "$Mg$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "For no slipping at $P$: $a_1 + \\alpha R = a \\quad (1)$\n$$f = Ma_1 = M(a - \\alpha R) \\quad (2)$$\n$$fR = I\\alpha = \\frac{MR^2}{2}\\alpha \\quad (3)$$\nSolving equations (2) and (3) gives $f = \\frac{Ma}{3}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770377/edvedum_rotational_pyq/rotational_acadxl_q38.png",
+    "marks": 4
+  },
+  {
+    "qNum": 39,
+    "question_type": "mcq",
+    "question_text": "From a solid sphere of mass $M$ and radius $R$, a cube of the maximum possible volume is cut. Moment of inertia of cube about an axis passing through its centre and perpendicular to one of its faces is:",
+    "options": [
+      "$\\frac{4MR^2}{3\\sqrt{3}\\pi}$",
+      "$\\frac{MR^2}{32\\sqrt{2}\\pi}$",
+      "$\\frac{MR^2}{16\\sqrt{2}\\pi}$",
+      "$\\frac{4MR^2}{9\\sqrt{3}\\pi}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "For maximum possible volume, the diagonal length of the cube is $2R$:\n$$\\sqrt{3}a = 2R \\Rightarrow a = \\frac{2R}{\\sqrt{3}}$$\nMass of the cube: $M' = \\frac{3Ma^3}{4\\pi R^3}$.\nMoment of inertia of cube about an axis through its centre:\n$$I = \\frac{M'(2a^2)}{12} = \\frac{Ma^5}{8\\pi R^3} = \\frac{M \\cdot 32R^5}{8\\pi \\cdot 9\\sqrt{3}R^3} = \\frac{4MR^2}{9\\sqrt{3}\\pi}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 40,
+    "question_type": "mcq",
+    "question_text": "Consider a thin uniform square sheet made of a rigid material. If its side is $a$, mass $m$ and moment of inertia $I$ about one of its diagonals, then:",
+    "options": [
+      "$I = \\frac{ma^2}{24}$",
+      "$\\frac{ma^2}{24} < I < \\frac{ma^2}{12}$",
+      "$I > \\frac{ma^2}{12}$",
+      "$I = \\frac{ma^2}{12}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "In a uniform square plate, due to symmetry, the moment of inertia about any axis passing through the centre and lying in the plane of the plate is the same: $I_{\\text{diagonal}} = \\frac{ma^2}{12}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 41,
+    "question_type": "mcq",
+    "question_text": "A uniform solid cylindrical roller of mass $m$ is being pulled on a horizontal surface with force $F$ parallel to the surface and applied at its centre. If the acceleration of the cylinder is $a$ and it is rolling without slipping, then the value of $F$ is:",
+    "options": [
+      "$\\frac{3}{2}ma$",
+      "$2ma$",
+      "$\\frac{5}{3}ma$",
+      "$ma$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "From the free body diagram of the cylinder:\n$$F - f_s = ma \\quad (1)$$\n$$f_s R = I_{\\text{cm}}\\alpha = \\frac{1}{2}mR^2\\alpha \\quad (2)$$\nFor rolling without slipping, $a = R\\alpha \\Rightarrow f_s = \\frac{1}{2}ma$.\nSubstituting in (1): $F - \\frac{1}{2}ma = ma \\Rightarrow F = \\frac{3}{2}ma$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 42,
+    "question_type": "mcq",
+    "question_text": "A particle of mass $2\\text{ kg}$ is on a smooth horizontal table and moves in a circular path of radius $0.6\\text{ m}$. The height of the table from the ground is $0.8\\text{ m}$. If the angular speed of the particle is $12\\text{ rad s}^{-1}$, the magnitude of its angular momentum about a point on the ground right under the center of the circle is:",
+    "options": [
+      "$14.4\\text{ kg m}^2\\text{s}^{-1}$",
+      "$11.52\\text{ kg m}^2\\text{s}^{-1}$",
+      "$20.16\\text{ kg m}^2\\text{s}^{-1}$",
+      "$8.64\\text{ kg m}^2\\text{s}^{-1}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$\\vec{p} = mv\\hat{j} = 2 \\times (0.6 \\times 12)\\hat{j} = 14.4\\hat{j}$$\n$$\\vec{r} = 0.6\\hat{i} + 0.8\\hat{k}$$\n$$\\vec{L} = \\vec{r} \\times \\vec{p} = (0.6\\hat{i} + 0.8\\hat{k}) \\times 14.4\\hat{j} = 14.4(0.6\\hat{k} - 0.8\\hat{i})$$\n$$|\\vec{L}| = 14.4\\sqrt{0.6^2 + 0.8^2} = 14.4\\text{ kg m}^2\\text{s}^{-1}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 43,
+    "question_type": "mcq",
+    "question_text": "A roller is made by joining together two cones at their vertices $O$. It is kept on two rails $AB$ and $CD$ which are placed asymmetrically (see figure), with its axis perpendicular to $CD$ and its centre $O$ at the centre of the line joining $AB$ and $CD$. It is given a light push so that it starts rolling with its centre $O$ moving parallel to $CD$ in the direction shown. As it moves, the roller will tend to:",
+    "options": [
+      "go straight.",
+      "turn left and right alternately.",
+      "turn left.",
+      "turn right."
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "As the roller moves forward, the radius of the circle of the left cone on track $AB$ decreases. Thus, the right cone travels more distance compared to the left, and the roller turns left.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770000/edvedum_rotational_pyq/rotational_acadxl_q43.png",
+    "marks": 4
+  },
+  {
+    "qNum": 44,
+    "question_type": "mcq",
+    "question_text": "A particle of mass $m$ is moving along the side of a square of side $a$, with a uniform speed $v$ in the $x-y$ plane as shown in the figure. Which of the following statements is false for the angular momentum $\\vec{L}$ about the origin?",
+    "options": [
+      "$\\vec{L} = mv\\left[\\frac{R}{\\sqrt{2}} + a\\right]\\hat{k}$ when the particle is moving from $B$ to $C$.",
+      "$\\vec{L} = \\frac{mv}{\\sqrt{2}}R\\hat{k}$ when the particle is moving from $A$ to $B$.",
+      "$\\vec{L} = -\\frac{mv}{\\sqrt{2}}R\\hat{k}$ when the particle is moving from $D$ to $A$.",
+      "$\\vec{L} = mv\\left[\\frac{R}{\\sqrt{2}} + a\\right]\\hat{k}$ when the particle is moving from $C$ to $D$."
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Using $\\vec{L} = \\vec{r} \\times \\vec{p}$:\nFor $D$ to $A$: $\\vec{L} = -\\frac{mvR}{\\sqrt{2}}\\hat{k}$\nFor $A$ to $B$: $\\vec{L} = -\\frac{mvR}{\\sqrt{2}}\\hat{k}$\nFor $B$ to $C$: $\\vec{L} = mv\\left(\\frac{R}{\\sqrt{2}} + a\\right)\\hat{k}$\nFor $C$ to $D$: $\\vec{L} = mv\\left(\\frac{R}{\\sqrt{2}} + a\\right)\\hat{k}$\nHence statement (B) is false.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770381/edvedum_rotational_pyq/rotational_acadxl_q44.png",
+    "marks": 4
+  },
+  {
+    "qNum": 45,
+    "question_type": "mcq",
+    "question_text": "A cubical block of side $30\\text{ cm}$ is moving with velocity $2\\text{ m s}^{-1}$ on a smooth horizontal surface. The surface has a bump at a point $O$ as shown in the figure. The angular velocity (in $\\text{rad/s}$) of the block immediately after it hits the bump, is:",
+    "options": [
+      "$13.3$",
+      "$5.0$",
+      "$9.4$",
+      "$6.7$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum about point $O$ ($L_{\\text{before}} = L_{\\text{after}}$):\n$$mv\\left(\\frac{a}{2}\\right) = I\\omega \\Rightarrow \\omega = \\frac{m \\times 2 \\times \\left(\\frac{a}{2}\\right)}{m\\left[\\frac{a^2}{6} + \\left(\\frac{a}{\\sqrt{2}}\\right)^2\\right]} = \\frac{12}{8a} = \\frac{3}{2 \\times 0.3} = 5.0\\text{ rad s}^{-1}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770003/edvedum_rotational_pyq/rotational_acadxl_q45.png",
+    "marks": 4
+  },
+  {
+    "qNum": 46,
+    "question_type": "mcq",
+    "question_text": "The moment of inertia of a uniform cylinder of length $l$ and radius $R$ about its perpendicular bisector is $I$. What is the ratio $l/R$ such that the moment of inertia is minimum?",
+    "options": [
+      "$\\frac{3}{\\sqrt{2}}$",
+      "$\\sqrt{\\frac{3}{2}}$",
+      "$\\frac{\\sqrt{3}}{2}$",
+      "$\\frac{2}{\\sqrt{3}}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$m = \\rho\\pi R^2 l \\Rightarrow 2Rl\\,dR = -R^2\\,dl$$\n$$I = \\frac{MR^2}{4} + \\frac{Ml^2}{12} = \\frac{M}{12}(3R^2 + l^2)$$\nFor minimum $I$, $dI = 0 \\Rightarrow 6R\\,dR + 2l\\,dl = 0 \\Rightarrow 6R\\left(\\frac{-R^2\\,dl}{2Rl}\\right) + 2l\\,dl = 0 \\Rightarrow 2l^2 = 3R^2 \\Rightarrow \\frac{l}{R} = \\sqrt{\\frac{3}{2}}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 47,
+    "question_type": "mcq",
+    "question_text": "A slender uniform rod of mass $M$ and length $l$ is pivoted at one end so that it can rotate in a vertical plane (see figure). There is negligible friction at the pivot. The free end is held vertically above the pivot and then released. The angular acceleration of the rod when it makes an angle $\\theta$ with the vertical is:",
+    "options": [
+      "$\\frac{2g}{3l}\\cos\\theta$",
+      "$\\frac{3g}{2l}\\sin\\theta$",
+      "$\\frac{2g}{3l}\\sin\\theta$",
+      "$\\frac{3g}{2l}\\cos\\theta$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Moment of force about $O$: $I\\alpha = mg\\frac{l}{2}\\sin\\theta$\n$$\\Rightarrow \\alpha = \\frac{mgl\\sin\\theta}{2\\left(\\frac{ml^2}{3}\\right)} = \\frac{3g}{2l}\\sin\\theta$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770004/edvedum_rotational_pyq/rotational_acadxl_q47.png",
+    "marks": 4
+  },
+  {
+    "qNum": 48,
+    "question_type": "mcq",
+    "question_text": "Moment of inertia of an equilateral triangular lamina $ABC$, about the axis passing through its centre $O$ and perpendicular to its plane is $I_0$ as shown in the figure. A cavity $DEF$ is cut out from the lamina, where $D, E, F$ are the mid-points of the sides. Moment of inertia of the remaining part of lamina about the same axis is:",
+    "options": [
+      "$\\frac{7}{8}I_0$",
+      "$\\frac{15}{16}I_0$",
+      "$\\frac{3}{4}I_0$",
+      "$\\frac{31}{32}I_0$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Given $AB = BC = AC = l$, $I_0 = kml^2$.\nFor $\\triangle DEF$, side $= l/2$ and mass $= m/4$:\n$$I_{DEF} = k\\left(\\frac{m}{4}\\right)\\left(\\frac{l}{2}\\right)^2 = \\frac{kml^2}{16} = \\frac{I_0}{16}$$\n$$I_{\\text{remain}} = I_0 - \\frac{I_0}{16} = \\frac{15}{16}I_0$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770007/edvedum_rotational_pyq/rotational_acadxl_q48.png",
+    "marks": 4
+  },
+  {
+    "qNum": 49,
+    "question_type": "mcq",
+    "question_text": "In a physical balance working on the principle of moments, when $5mg$ weight is placed on the left pan, the beam becomes horizontal. Both the empty pans of the balance are of equal mass. Which of the following statements is correct?",
+    "options": [
+      "Every object that is weighed using this balance appears lighter than its actual weight",
+      "Left arm is shorter than the right arm",
+      "Both the arms are of same length",
+      "Left arm is longer than the right arm"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Let $m_1 = m_2$ be the masses of the pans. Balancing torque about $O$:\n$$(5mg + m_1g)r_1 = (m_2g)r_2 \\Rightarrow \\frac{r_1}{r_2} = \\frac{m_1g}{m_1g + 5mg} < 1$$\nSo, the left arm is shorter than the right arm.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 50,
+    "question_type": "mcq",
+    "question_text": "A uniform disc of radius $R$ and mass $M$ is free to rotate only about its axis. A string is wrapped over its rim and a body of mass $m$ is tied to the free end of the string as shown in the figure. The body is released from rest. Then the acceleration of the body is:",
+    "options": [
+      "$\\frac{2Mg}{2m+M}$",
+      "$\\frac{2Mg}{2M+m}$",
+      "$\\frac{2mg}{2M+m}$",
+      "$\\frac{2mg}{2m+M}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$$mg - T = ma$$\n$$RT = I\\alpha = \\frac{MR^2}{2}\\cdot\\frac{a}{R} \\Rightarrow T = \\frac{Ma}{2}$$\n$$mg - \\frac{Ma}{2} = ma \\Rightarrow mg = a\\left(\\frac{M+2m}{2}\\right) \\Rightarrow a = \\frac{2mg}{2m+M}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770388/edvedum_rotational_pyq/rotational_acadxl_q50.png",
+    "marks": 4
+  },
+  {
+    "qNum": 51,
+    "question_type": "mcq",
+    "question_text": "A circular hole of radius $\\frac{R}{4}$ is made in a thin uniform disc having mass $M$ and radius $R$, as shown in figure. The moment of inertia of the remaining portion of the disc about an axis passing through the point $O$ and perpendicular to the plane of the disc is:",
+    "options": [
+      "$\\frac{219MR^2}{256}$",
+      "$\\frac{237MR^2}{512}$",
+      "$\\frac{197MR^2}{256}$",
+      "$\\frac{19MR^2}{512}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$I_D = \\frac{MR^2}{2}$$\nBy parallel axis theorem, moment of inertia of the removed portion (mass $\\frac{M}{16}$, radius $\\frac{R}{4}$, distance $\\frac{3R}{4}$) about $O$:\n$$I_{\\text{removed}} = \\frac{1}{2}\\left(\\frac{M}{16}\\right)\\left(\\frac{R}{4}\\right)^2 + \\left(\\frac{M}{16}\\right)\\left(\\frac{3R}{4}\\right)^2 = \\frac{MR^2 + 18MR^2}{512} = \\frac{19MR^2}{512}$$\n$$I_{\\text{remaining}} = \\frac{MR^2}{2} - \\frac{19MR^2}{512} = \\frac{237MR^2}{512}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770391/edvedum_rotational_pyq/rotational_acadxl_q51.png",
+    "marks": 4
+  },
+  {
+    "qNum": 52,
+    "question_type": "mcq",
+    "question_text": "From a uniform circular disc of radius $R$ and mass $9M$, a small disc of radius $\\frac{R}{3}$ is removed as shown in the figure. The moment of inertia of the remaining disc about an axis perpendicular to the plane of the disc and passing through the centre of the disc is:",
+    "options": [
+      "$\\frac{37}{9}MR^2$",
+      "$4MR^2$",
+      "$\\frac{40}{9}MR^2$",
+      "$10MR^2$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Mass of the smaller disc $= \\frac{9M}{\\pi R^2}\\pi\\left(\\frac{R}{3}\\right)^2 = M$.\nBy parallel axis theorem, moment of inertia of the smaller disc about the centre of the bigger disc:\n$$I_{\\text{smaller}} = \\frac{M(R/3)^2}{2} + M\\left(\\frac{2R}{3}\\right)^2 = \\frac{MR^2}{18} + \\frac{4MR^2}{9} = \\frac{MR^2}{2}$$\n$$I_{\\text{remaining}} = I_{\\text{bigger}} - I_{\\text{smaller}} = \\frac{9MR^2}{2} - \\frac{MR^2}{2} = 4MR^2$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770397/edvedum_rotational_pyq/rotational_acadxl_q52.png",
+    "marks": 4
+  },
+  {
+    "qNum": 53,
+    "question_type": "mcq",
+    "question_text": "Seven identical circular planar disks, each of mass $M$ and radius $R$, are welded symmetrically as shown. The moment of inertia of the arrangement about the axis normal to the plane and passing through the point $P$ is:",
+    "options": [
+      "$\\frac{181}{2}MR^2$",
+      "$\\frac{19}{2}MR^2$",
+      "$\\frac{55}{2}MR^2$",
+      "$\\frac{73}{2}MR^2$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "The moment of inertia of the system about its centre $O_1$:\n$$I_1 = \\frac{1}{2}MR^2 + 6\\left[\\frac{1}{2}MR^2 + M(2R)^2\\right] = \\frac{7}{2}MR^2 + 24MR^2$$\nBy parallel axis theorem, the moment of inertia about $P$ (at distance $3R$ from $O_1$):\n$$I_P = I_1 + 7M(3R)^2 = \\frac{7}{2}MR^2 + 24MR^2 + 63MR^2 = \\frac{181}{2}MR^2$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770013/edvedum_rotational_pyq/rotational_acadxl_q53.png",
+    "marks": 4
+  },
+  {
+    "qNum": 54,
+    "question_type": "mcq",
+    "question_text": "A force of $40\\text{ N}$ acts on a point $B$ at the end of an L-shaped object as shown in the figure. The angle $\\theta$ that will produce the maximum moment of the force about point $A$ is given by:",
+    "options": [
+      "$\\tan\\theta = 4$",
+      "$\\tan\\theta = \\frac{1}{4}$",
+      "$\\tan\\theta = \\frac{1}{2}$",
+      "$\\tan\\theta = 2$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Moment of force will be maximum when the line of action of force is perpendicular to line $AB$:\n$$\\tan\\theta = \\frac{2}{4} = \\frac{1}{2}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770435/edvedum_rotational_pyq/rotational_acadxl_q54.png",
+    "marks": 4
+  },
+  {
+    "qNum": 55,
+    "question_type": "mcq",
+    "question_text": "A uniform rod $AB$ is suspended from a point $X$, at a variable distance $x$ from $A$, as shown. To make the rod horizontal, a mass $m$ is suspended from its end $A$. A set of $(m, x)$ values is recorded. The appropriate variables that give a straight line, when plotted, are:",
+    "options": [
+      "$m, x^2$",
+      "$m, \\frac{1}{x^2}$",
+      "$m, \\frac{1}{x}$",
+      "$m, x$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Net torque about the point of suspension is zero:\n$$mgx = Mg\\left(\\frac{l}{2} - x\\right) \\Rightarrow mx = \\frac{Ml}{2} - Mx \\Rightarrow m = \\left(\\frac{Ml}{2}\\right)\\frac{1}{x} - M$$\nThis is a straight-line equation of the form $y = a\\left(\\frac{1}{x}\\right) - C$ in variables $m$ and $\\frac{1}{x}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770439/edvedum_rotational_pyq/rotational_acadxl_q55.png",
+    "marks": 4
+  },
+  {
+    "qNum": 56,
+    "question_type": "mcq",
+    "question_text": "A force of $40\\text{ N}$ acts on a point $B$ at the end of an L-shaped object, as shown in the figure. The angle $\\theta$ that will produce maximum moment of the force about point $A$ is given by:",
+    "options": [
+      "$\\tan\\theta = \\frac{1}{4}$",
+      "$\\tan\\theta = 2$",
+      "$\\tan\\theta = \\frac{1}{2}$",
+      "$\\tan\\theta = 4$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "To produce maximum moment of force, the line of action of force must be perpendicular to line $AB$:\n$$\\tan\\theta = \\frac{2}{4} = \\frac{1}{2}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770441/edvedum_rotational_pyq/rotational_acadxl_q56.png",
+    "marks": 4
+  },
+  {
+    "qNum": 57,
+    "question_type": "mcq",
+    "question_text": "A uniform rod $AB$ is suspended from a point $X$, at a variable distance $x$ from $A$, as shown. To make the rod horizontal, a mass $m$ is suspended from its end $A$. A set of $(m, x)$ values is recorded. The appropriate variables that give a straight line, when plotted, are:",
+    "options": [
+      "$m, \\frac{1}{x}$",
+      "$m, \\frac{1}{x^2}$",
+      "$m, x$",
+      "$m, x^2$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Balancing torque with respect to the point of suspension:\n$$mgx = Mg\\left(\\frac{l}{2} - x\\right) \\Rightarrow mx = \\frac{Ml}{2} - Mx \\Rightarrow m = \\left(\\frac{Ml}{2}\\right)\\frac{1}{x} - M$$\nThis represents a straight line between $m$ and $\\frac{1}{x}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770446/edvedum_rotational_pyq/rotational_acadxl_q57.png",
+    "marks": 4
+  },
+  {
+    "qNum": 58,
+    "question_type": "mcq",
+    "question_text": "A thin rod $MN$, free to rotate in the vertical plane about the fixed end $N$, is held horizontal. When the end $M$ is released, the speed of this end, when the rod makes an angle $\\alpha$ with the horizontal, will be proportional to (see figure):",
+    "options": [
+      "$\\sqrt{\\cos\\alpha}$",
+      "$\\cos\\alpha$",
+      "$\\sin\\alpha$",
+      "$\\sqrt{\\sin\\alpha}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "When the rod makes an angle $\\alpha$ with the horizontal, loss in potential energy equals gain in rotational kinetic energy:\n$$mg\\frac{l}{2}\\sin\\alpha = \\frac{1}{2}\\left(\\frac{ml^2}{3}\\right)\\omega^2$$\n*(Note: As printed in the official source solution, taking the projection as $\\cos\\alpha$ yields $\\omega = \\sqrt{\\frac{3g\\cos\\alpha}{l}}$ and speed $v = \\omega l = \\sqrt{3gl\\cos\\alpha} \\propto \\sqrt{\\cos\\alpha}$.)*",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770021/edvedum_rotational_pyq/rotational_acadxl_q58.png",
+    "marks": 4
+  },
+  {
+    "qNum": 59,
+    "question_type": "mcq",
+    "question_text": "A thin uniform bar of length $L$ and mass $8m$ lies on a smooth horizontal table. Two point masses $m$ and $2m$ moving in the same horizontal plane from opposite sides of the bar with speeds $2v$ and $v$ respectively stick to the bar after collision at distances $\\frac{L}{3}$ and $\\frac{L}{6}$ respectively from the centre of the bar. If the bar starts rotating about its centre of mass as a result of the collision, the angular speed of the bar will be:",
+    "options": [
+      "$\\frac{v}{6L}$",
+      "$\\frac{6v}{5L}$",
+      "$\\frac{3v}{5L}$",
+      "$\\frac{v}{5L}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "No Solution Available",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770022/edvedum_rotational_pyq/rotational_acadxl_q59.png",
+    "marks": 4
+  },
+  {
+    "qNum": 60,
+    "question_type": "mcq",
+    "question_text": "A thin circular disk is in the $xy$ plane as shown in the figure. The ratio of its moment of inertia about $z$ and $z'$ axes will be:",
+    "options": [
+      "$1:4$",
+      "$1:5$",
+      "$1:3$",
+      "$1:2$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$I_z = \\frac{mR^2}{2}$$\nBy parallel axis theorem:\n$$I_{z'} = I_z + mR^2 = \\frac{3}{2}mR^2 \\Rightarrow \\frac{I_z}{I_{z'}} = \\frac{1}{3}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770023/edvedum_rotational_pyq/rotational_acadxl_q60.png",
+    "marks": 4
+  },
+  {
+    "qNum": 61,
+    "question_type": "mcq",
+    "question_text": "An L-shaped object, made of thin rods of uniform mass density, is suspended with a string as shown in figure. If $AB = BC$, and the angle made by $AB$ with the downward vertical is $\\theta$, then:",
+    "options": [
+      "$\\tan\\theta = \\frac{2}{\\sqrt{3}}$",
+      "$\\tan\\theta = \\frac{1}{3}$",
+      "$\\tan\\theta = \\frac{1}{2}$",
+      "$\\tan\\theta = \\frac{1}{2\\sqrt{3}}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "At equilibrium, the centre of mass lies vertically below the point of suspension. Taking torque about point $A$:\n$$mg\\left(\\frac{l}{2}\\sin\\theta\\right) + mg\\left(l\\sin\\theta - \\frac{l}{2}\\cos\\theta\\right) = 0 \\Rightarrow \\frac{3l}{2}\\sin\\theta = \\frac{l}{2}\\cos\\theta \\Rightarrow \\tan\\theta = \\frac{1}{3}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770024/edvedum_rotational_pyq/rotational_acadxl_q61.png",
+    "marks": 4
+  },
+  {
+    "qNum": 62,
+    "question_type": "mcq",
+    "question_text": "Two masses $m$ and $\\frac{m}{2}$ are connected at the two ends of a massless rigid rod of length $l$. The rod is suspended by a thin wire of torsional constant $k$ at the centre of mass of the rod-mass system (see figure). Because of torsional constant $k$, the restoring torque is $\\tau = k\\theta$ for angular displacement $\\theta$. If the rod is rotated by $\\theta_0$ and released, the tension in it when it passes through its mean position will be:",
+    "options": [
+      "$\\frac{k\\theta_0^2}{l}$",
+      "$\\frac{3k\\theta_0^2}{l}$",
+      "$\\frac{2k\\theta_0^2}{l}$",
+      "$\\frac{k\\theta_0^2}{l}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Moment of inertia about the centre of mass: $I = m\\left(\\frac{l}{3}\\right)^2 + \\frac{m}{2}\\left(\\frac{2l}{3}\\right)^2 = \\frac{ml^2}{3}$.\nAngular frequency of torsional oscillations: $\\Omega = \\sqrt{\\frac{k}{I}}$.\nMaximum angular speed at mean position: $\\omega = \\theta_0 \\Omega$.\nMaximum tension in the rod:\n$$T = m\\omega^2\\left(\\frac{l}{3}\\right) = m\\theta_0^2\\left(\\frac{k}{I}\\right)\\left(\\frac{l}{3}\\right) = m\\theta_0^2\\left(\\frac{3k}{ml^2}\\right)\\left(\\frac{l}{3}\\right) = \\frac{k\\theta_0^2}{l}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770469/edvedum_rotational_pyq/rotational_acadxl_q62.png",
+    "marks": 4
+  },
+  {
+    "qNum": 63,
+    "question_type": "mcq",
+    "question_text": "A rod of length $50\\text{ cm}$ is pivoted at one end. It is raised such that it makes an angle of $30^{\\circ}$ from the horizontal as shown and released from rest. Its angular speed when it passes through the horizontal (in $\\text{rad s}^{-1}$) will be ($g = 10\\text{ m s}^{-2}$):",
+    "options": [
+      "$\\frac{\\sqrt{20}}{3}$",
+      "$\\sqrt{30}$",
+      "$\\sqrt{\\frac{30}{2}}$",
+      "$\\frac{\\sqrt{30}}{2}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "By conservation of mechanical energy:\n$$mg\\frac{l}{2}\\sin 30^{\\circ} = \\frac{1}{2}I\\omega^2 = \\frac{1}{2}\\left(\\frac{ml^2}{3}\\right)\\omega^2$$\n$$\\omega = \\sqrt{\\frac{3g}{2l}} = \\sqrt{\\frac{3 \\times 10}{2 \\times 0.5}} = \\sqrt{30}\\text{ rad/s}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770028/edvedum_rotational_pyq/rotational_acadxl_q63.png",
+    "marks": 4
+  },
+  {
+    "qNum": 64,
+    "question_type": "mcq",
+    "question_text": "To mop-clean a floor, a cleaning machine presses a circular mop of radius $R$ vertically down with a total force $F$ and rotates it with a constant angular speed about its axis. If the force $F$ is distributed uniformly over the mop and if the coefficient of friction between the mop and the floor is $\\mu$, the torque applied by the machine on the mop is:",
+    "options": [
+      "$\\frac{2\\mu FR}{3}$",
+      "$\\frac{\\mu FR}{3}$",
+      "$\\frac{\\mu FR}{6}$",
+      "$\\frac{\\mu FR}{2}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Integrating the torque on an elementary ring of radius $x$ and thickness $dx$:\n$$\\tau = \\int_0^R \\mu\\left(\\frac{F}{\\pi R^2}\\cdot 2\\pi x\\,dx\\right)x = \\frac{2\\mu F}{R^2}\\int_0^R x^2\\,dx = \\frac{2\\mu FR}{3}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 65,
+    "question_type": "mcq",
+    "question_text": "A homogeneous solid cylindrical roller of radius $R$ and mass $m$ is pulled on a cricket pitch by a horizontal force $F$. Assuming rolling without slipping, the angular acceleration of the cylinder is:",
+    "options": [
+      "$\\frac{F}{3mR}$",
+      "$\\frac{3F}{2mR}$",
+      "$\\frac{2F}{3mR}$",
+      "$\\frac{F}{2mR}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$F - f_r = ma \\quad \\text{(i)}$$\n$$f_r R = I\\alpha = \\frac{mR^2}{2}\\alpha \\quad \\text{(ii)}$$\nFor pure rolling, $a = \\alpha R \\quad \\text{(iii)}$. Substituting (ii) and (iii) into (i):\n$$F - \\frac{mR\\alpha}{2} = mR\\alpha \\Rightarrow F = \\frac{3}{2}mR\\alpha \\Rightarrow \\alpha = \\frac{2F}{3mR}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 66,
+    "question_type": "mcq",
+    "question_text": "Two identical spherical balls of mass $M$ and radius $R$ each are stuck on two ends of a rod of length $2R$ and mass $M$ (see figure). The moment of inertia of the system about the axis passing perpendicularly through the centre of the rod is:",
+    "options": [
+      "$\\frac{209}{15}MR^2$",
+      "$\\frac{152}{15}MR^2$",
+      "$\\frac{137}{15}MR^2$",
+      "$\\frac{17}{5}MR^2$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Applying parallel axis theorem for each ball:\n$$I_b = \\frac{2}{5}MR^2 + M(2R)^2$$\nTotal moment of inertia:\n$$I_{\\text{total}} = 2I_b + I_{\\text{rod}} = 2\\left[\\frac{2}{5}MR^2 + 4MR^2\\right] + \\frac{M(2R)^2}{12} = \\frac{137}{15}MR^2$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770030/edvedum_rotational_pyq/rotational_acadxl_q66.png",
+    "marks": 4
+  },
+  {
+    "qNum": 67,
+    "question_type": "mcq",
+    "question_text": "A rigid massless rod of length $3l$ has two masses attached at each end as shown in the figure. The rod is pivoted at point $P$ on the horizontal axis. When released from the initial horizontal position, its instantaneous angular acceleration will be:",
+    "options": [
+      "$\\frac{g}{2l}$",
+      "$\\frac{7g}{3l}$",
+      "$\\frac{g}{3l}$",
+      "$\\frac{g}{13l}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Taking net torque about the pivot $P$:\n$$\\tau_{\\text{net}} = I\\alpha \\Rightarrow (5M_0g)l - (2M_0g)(2l) = \\left[5M_0 l^2 + 2M_0(2l)^2\\right]\\alpha \\Rightarrow M_0gl = 13M_0l^2\\alpha \\Rightarrow \\alpha = \\frac{g}{13l}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770031/edvedum_rotational_pyq/rotational_acadxl_q67.png",
+    "marks": 4
+  },
+  {
+    "qNum": 68,
+    "question_type": "mcq",
+    "question_text": "An equilateral triangle $ABC$ is cut from a thin solid sheet of wood (see figure). $D, E$ and $F$ are the mid-points of its sides as shown and $G$ is the centre of the triangle. The moment of inertia of the triangle about an axis passing through $G$ and perpendicular to the plane of the triangle is $I_0$. If the smaller triangle $DEF$ is removed from $ABC$, the moment of inertia of the remaining figure about the same axis is $I$. Then:",
+    "options": [
+      "$I = \\frac{15}{16}I_0$",
+      "$I = \\frac{3}{4}I_0$",
+      "$I = \\frac{9}{16}I_0$",
+      "$I = \\frac{I_0}{4}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Mass of smaller triangle $= \\frac{M}{4}$ and side $= \\frac{l}{2}$.\nSince $I \\propto ml^2$:\n$$\\frac{I_{\\text{removed}}}{I_0} = \\frac{(M/4)(l/2)^2}{Ml^2} = \\frac{1}{16} \\Rightarrow I_{\\text{removed}} = \\frac{I_0}{16}$$\n$$I = I_0 - \\frac{I_0}{16} = \\frac{15}{16}I_0$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770032/edvedum_rotational_pyq/rotational_acadxl_q68.png",
+    "marks": 4
+  },
+  {
+    "qNum": 69,
+    "question_type": "mcq",
+    "question_text": "A slab is subjected to two forces $\\vec{F}_1$ and $\\vec{F}_2$ of same magnitude $F$ as shown in the figure. Force $\\vec{F}_2$ is in the $xy$-plane while force $\\vec{F}_1$ acts along the $z$-axis at the point $(2\\hat{i} + 3\\hat{j})$. The moment of these forces about point $O$ will be:",
+    "options": [
+      "$(3\\hat{i} - 2\\hat{j} + 3\\hat{k})F$",
+      "$(3\\hat{i} - 2\\hat{j} - 3\\hat{k})F$",
+      "$(3\\hat{i} + 2\\hat{j} - 3\\hat{k})F$",
+      "$(3\\hat{i} + 2\\hat{j} + 3\\hat{k})F$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$\\vec{F}_2 = \\frac{F}{2}(-\\hat{i}) + \\frac{F\\sqrt{3}}{2}(-\\hat{j}), \\quad \\vec{r}_2 = 6\\hat{j}$$\n$$\\vec{\\tau}_2 = \\vec{r}_2 \\times \\vec{F}_2 = 6\\hat{j} \\times \\left(-\\frac{F}{2}\\hat{i} - \\frac{F\\sqrt{3}}{2}\\hat{j}\\right) = 3F\\hat{k}$$\n$$\\vec{\\tau}_1 = (2\\hat{i} + 3\\hat{j}) \\times F\\hat{k} = 3F\\hat{i} - 2F\\hat{j}$$\n$$\\vec{\\tau}_{\\text{net}} = \\vec{\\tau}_1 + \\vec{\\tau}_2 = (3\\hat{i} - 2\\hat{j} + 3\\hat{k})F$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770033/edvedum_rotational_pyq/rotational_acadxl_q69.png",
+    "marks": 4
+  },
+  {
+    "qNum": 70,
+    "question_type": "mcq",
+    "question_text": "A circular disc $D_1$ of mass $M$ and radius $R$ has two identical discs $D_2$ and $D_3$ of the same mass $M$ and radius $R$ attached rigidly at its opposite ends (see figure). The moment of inertia of the system about the axis $OO'$, passing through the centre of $D_1$ as shown in the figure, will be:",
+    "options": [
+      "$MR^2$",
+      "$3MR^2$",
+      "$\\frac{4}{5}MR^2$",
+      "$\\frac{2}{3}MR^2$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Moment of inertia of disc $D_1$ about $OO'$: $I_1 = \\frac{MR^2}{2}$.\nMoments of inertia of $D_2$ and $D_3$ about $OO'$:\n$$I_2 = I_3 = \\frac{1}{2}\\left(\\frac{MR^2}{2}\\right) + MR^2 = \\frac{MR^2}{4} + MR^2$$\nResultant moment of inertia:\n$$I = I_1 + I_2 + I_3 = \\frac{MR^2}{2} + 2\\left(\\frac{MR^2}{4} + MR^2\\right) = 3MR^2$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770034/edvedum_rotational_pyq/rotational_acadxl_q70.png",
+    "marks": 4
+  },
+  {
+    "qNum": 71,
+    "question_type": "mcq",
+    "question_text": "The magnitude of torque on a particle of mass $1\\text{ kg}$ is $2.5\\text{ N}\\cdot\\text{m}$ about the origin. If the force acting on it is $1\\text{ N}$, and the distance of the particle from the origin is $5\\text{ m}$, the angle between the force and the position vector is (in radians):",
+    "options": [
+      "$\\frac{\\pi}{6}$",
+      "$\\frac{\\pi}{3}$",
+      "$\\frac{\\pi}{8}$",
+      "$\\frac{\\pi}{4}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$\\tau = rF\\sin\\theta \\Rightarrow 2.5 = 5 \\times 1 \\times \\sin\\theta \\Rightarrow \\sin\\theta = \\frac{1}{2} \\Rightarrow \\theta = \\frac{\\pi}{6}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 72,
+    "question_type": "mcq",
+    "question_text": "A string is wound around a hollow cylinder of mass $5\\text{ kg}$ and radius $0.5\\text{ m}$. If the string is now pulled with a horizontal force of $40\\text{ N}$, and the cylinder is rolling without slipping on a horizontal surface (see figure), then the angular acceleration of the cylinder will be (neglect the mass and thickness of the string):",
+    "options": [
+      "$20\\text{ rad/s}^2$",
+      "$16\\text{ rad/s}^2$",
+      "$12\\text{ rad/s}^2$",
+      "$10\\text{ rad/s}^2$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "From Newton's second law: $40 + f = m(R\\alpha) \\quad \\text{(i)}$.\nTaking torque about the centre: $40R - fR = I\\alpha = mR^2\\alpha \\Rightarrow 40 - f = mR\\alpha \\quad \\text{(ii)}$.\nAdding (i) and (ii): $80 = 2mR\\alpha \\Rightarrow \\alpha = \\frac{40}{mR} = \\frac{40}{5 \\times 0.5} = 16\\text{ rad/s}^2$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770035/edvedum_rotational_pyq/rotational_acadxl_q72.png",
+    "marks": 4
+  },
+  {
+    "qNum": 73,
+    "question_type": "mcq",
+    "question_text": "Let the moment of inertia of a hollow cylinder of length $30\\text{ cm}$ (inner radius $10\\text{ cm}$ and outer radius $20\\text{ cm}$), about its axis be $I$. The radius of a thin cylinder of the same mass such that its moment of inertia about its axis is also $I$, is:",
+    "options": [
+      "$16\\text{ cm}$",
+      "$14\\text{ cm}$",
+      "$12\\text{ cm}$",
+      "$18\\text{ cm}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$I = \\frac{m(R^2 + r^2)}{2} = mk^2 \\Rightarrow k = \\sqrt{\\frac{20^2 + 10^2}{2}} = \\sqrt{250} = 5\\sqrt{10}\\text{ cm} \\approx 16\\text{ cm}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 74,
+    "question_type": "mcq",
+    "question_text": "The moment of inertia of a solid sphere, about an axis parallel to its diameter and at a distance of $x$ from it, is $I(x)$. Which one of the graphs represents the variation of $I(x)$ with $x$ correctly?",
+    "options": [
+      "Graph (A) — see diagram",
+      "Graph (B) — see diagram",
+      "Graph (C) — see diagram",
+      "Graph (D) — see diagram"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By parallel axis theorem:\n$$I(x) = I_{\\text{cm}} + mx^2 = \\frac{2}{5}mR^2 + mx^2$$\nThis represents a parabola opening upward with a positive $I(x)$-intercept.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770037/edvedum_rotational_pyq/rotational_acadxl_q74.png",
+    "marks": 4
+  },
+  {
+    "qNum": 75,
+    "question_type": "mcq",
+    "question_text": "A particle of mass $20\\text{ g}$ is released with an initial velocity $5\\text{ m s}^{-1}$ along the curve from the point $A$, as shown in the figure. The point $A$ is at height $h$ from point $B$. The particle slides along the frictionless surface. When the particle reaches point $B$, its angular momentum about $O$ will be (take $g = 10\\text{ m s}^{-2}$):",
+    "options": [
+      "$3\\text{ kg m}^2\\text{s}^{-1}$",
+      "$2\\text{ kg m}^2\\text{s}^{-1}$",
+      "$6\\text{ kg m}^2\\text{s}^{-1}$",
+      "$8\\text{ kg m}^2\\text{s}^{-1}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Applying conservation of energy:\n$$mgh = \\frac{1}{2}mv_B^2 - \\frac{1}{2}mv_A^2 \\Rightarrow v_B = \\sqrt{2gh + v_A^2} = \\sqrt{2 \\times 10 \\times 10 + 25} = 15\\text{ m s}^{-1}$$\nAngular momentum about $O$:\n$$L_O = mv_B(h + a) = (20 \\times 10^{-3}) \\times 15 \\times 20 = 6\\text{ kg m}^2\\text{s}^{-1}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770498/edvedum_rotational_pyq/rotational_acadxl_q75.png",
+    "marks": 4
+  },
+  {
+    "qNum": 76,
+    "question_type": "mcq",
+    "question_text": "A thin circular plate of mass $M$ and radius $R$ has its density varying as $\\rho(r) = \\rho_0 r$ with $\\rho_0$ as constant and $r$ is the distance from its centre. The moment of inertia of the circular plate about an axis perpendicular to the plate and passing through its edge is $I = aMR^2$. The value of the coefficient $a$ is:",
+    "options": [
+      "$\\frac{3}{5}$",
+      "$\\frac{1}{2}$",
+      "$\\frac{8}{5}$",
+      "$\\frac{3}{2}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$dm = (2\\pi r\\,dr)\\rho_0 r = 2\\pi\\rho_0 r^2\\,dr \\Rightarrow M = 2\\pi\\rho_0 \\int_0^R r^2\\,dr = \\frac{2}{3}\\pi\\rho_0 R^3$$\n$$I_{\\text{cm}} = \\int r^2\\,dm = 2\\pi\\rho_0 \\int_0^R r^4\\,dr = \\frac{2}{5}\\pi\\rho_0 R^5 = \\frac{3}{5}MR^2$$\nBy parallel axis theorem:\n$$I = I_{\\text{cm}} + MR^2 = \\frac{8}{5}MR^2 \\Rightarrow a = \\frac{8}{5}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 77,
+    "question_type": "mcq",
+    "question_text": "A rectangular solid box of length $0.3\\text{ m}$ is held horizontally, with one of its sides on the edge of a platform of height $5\\text{ m}$. When released, it slips off the table in a very short time $\\tau = 0.01\\text{ s}$, remaining essentially horizontal. The angle by which it would rotate when it hits the ground will be (in radians) close to:",
+    "options": [
+      "$0.5$",
+      "$0.3$",
+      "$0.02$",
+      "$0.28$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Angular impulse = change in angular momentum ($\\tau\\Delta t = \\Delta L$):\n$$mg\\frac{l}{2} \\times 0.01 = \\frac{ml^2}{3}\\omega \\Rightarrow \\omega = \\frac{3g \\times 0.01}{2l} = \\frac{3 \\times 10 \\times 0.01}{2 \\times 0.3} = 0.5\\text{ rad/s}$$\nTime taken to hit the ground: $t = \\sqrt{\\frac{2h}{g}} = \\sqrt{\\frac{2 \\times 5}{10}} = 1\\text{ s}$.\nAngle rotated: $\\theta = \\omega t = 0.5 \\times 1 = 0.5\\text{ rad}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770038/edvedum_rotational_pyq/rotational_acadxl_q77.png",
+    "marks": 4
+  },
+  {
+    "qNum": 78,
+    "question_type": "mcq",
+    "question_text": "A solid sphere and a solid cylinder of identical radii approach an incline with the same linear velocity (see figure). Both roll without slipping all throughout. The two climb maximum heights $h_{\\text{sph}}$ and $h_{\\text{cyl}}$ on the incline. The ratio $\\frac{h_{\\text{sph}}}{h_{\\text{cyl}}}$ is given by:",
+    "options": [
+      "$\\frac{2}{\\sqrt{5}}$",
+      "$\\frac{4}{5}$",
+      "$\\frac{14}{15}$",
+      "$1$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "By conservation of mechanical energy:\nFor solid sphere: $\\frac{1}{2}m_{\\text{sph}}v^2 + \\frac{1}{2}I_{\\text{sph}}\\omega^2 = m_{\\text{sph}}gh_{\\text{sph}} \\Rightarrow \\frac{7v^2}{10} = gh_{\\text{sph}}$.\nFor cylinder: $\\frac{1}{2}m_{\\text{cyl}}v^2 + \\frac{1}{2}I_{\\text{cyl}}\\omega^2 = m_{\\text{cyl}}gh_{\\text{cyl}} \\Rightarrow \\frac{3v^2}{4} = gh_{\\text{cyl}}$.\nDividing gives: $\\frac{h_{\\text{sph}}}{h_{\\text{cyl}}} = \\frac{14}{15}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770500/edvedum_rotational_pyq/rotational_acadxl_q78.png",
+    "marks": 4
+  },
+  {
+    "qNum": 79,
+    "question_type": "mcq",
+    "question_text": "A stationary horizontal disc is free to rotate about its axis. When a torque is applied on it, its kinetic energy as a function of $\\theta$, where $\\theta$ is the angle by which it has rotated, is given as $k\\theta^2$. If its moment of inertia is $I$, then the angular acceleration of the disc is:",
+    "options": [
+      "$\\frac{2k}{I}\\theta$",
+      "$\\frac{k}{2I}\\theta$",
+      "$\\frac{k}{4I}\\theta$",
+      "$\\frac{k}{I}\\theta$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$\\frac{1}{2}I\\omega^2 = k\\theta^2 \\Rightarrow \\omega^2 = \\frac{2k\\theta^2}{I}$$\nDifferentiating both sides with respect to $\\theta$:\n$$2\\omega\\frac{d\\omega}{d\\theta} = \\frac{4k\\theta}{I} \\Rightarrow \\alpha = \\omega\\frac{d\\omega}{d\\theta} = \\frac{2k}{I}\\theta$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 80,
+    "question_type": "mcq",
+    "question_text": "The following bodies are made to roll up (without slipping) the same inclined plane from a horizontal plane: (i) a ring of radius $R$, (ii) a solid cylinder of radius $\\frac{R}{2}$ and (iii) a solid sphere of radius $\\frac{R}{4}$. If, in each case, the speed of the center of mass at the bottom of the incline is the same, the ratio of the maximum heights they climb is:",
+    "options": [
+      "$2:3:4$",
+      "$20:15:14$",
+      "$4:3:2$",
+      "$14:15:20$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "By conservation of mechanical energy:\nRing: $\\frac{v^2}{2} + \\frac{v^2}{2} = gh_R \\Rightarrow gh_R = v^2$\nSolid cylinder: $\\frac{v^2}{2} + \\frac{v^2}{4} = gh_d \\Rightarrow gh_d = \\frac{3}{4}v^2$\nSolid sphere: $\\frac{v^2}{2} + \\frac{v^2}{5} = gh_s \\Rightarrow gh_s = \\frac{7}{10}v^2$\n$$h_R : h_d : h_s = 1 : \\frac{3}{4} : \\frac{7}{10} = 20 : 15 : 14$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 81,
+    "question_type": "mcq",
+    "question_text": "Moment of inertia of a body about a given axis is $1.5\\text{ kg m}^2$. Initially the body is at rest. In order to produce a rotational kinetic energy of $1200\\text{ J}$, the angular acceleration of $20\\text{ rad/s}^2$ must be applied about the axis for a duration of:",
+    "options": [
+      "$3\\text{ s}$",
+      "$2\\text{ s}$",
+      "$2.5\\text{ s}$",
+      "$5\\text{ s}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$K = \\frac{1}{2}I\\omega^2 \\Rightarrow 1200 = \\frac{1}{2}(1.5)\\omega^2 \\Rightarrow \\omega = 40\\text{ rad s}^{-1}$$\n$$\\omega = \\alpha t \\Rightarrow t = \\frac{40}{20} = 2\\text{ s}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 82,
+    "question_type": "mcq",
+    "question_text": "A thin smooth rod of length $L$ and mass $M$ is rotating freely with angular speed $\\omega_0$ about an axis perpendicular to the rod and passing through its center. Two beads of mass $m$ and negligible size are at the center of the rod initially. The beads are free to slide along the rod. The angular speed of the system, when the beads reach the opposite ends of the rod, will be:",
+    "options": [
+      "$\\frac{M\\omega_0}{M+3m}$",
+      "$\\frac{M\\omega_0}{M+2m}$",
+      "$\\frac{M\\omega_0}{M+6m}$",
+      "$\\frac{M\\omega_0}{M+m}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum:\n$$\\frac{ML^2}{12}\\omega_0 = \\left[\\frac{ML^2}{12} + m\\left(\\frac{L}{2}\\right)^2 + m\\left(\\frac{L}{2}\\right)^2\\right]\\omega' = \\left(\\frac{ML^2}{12} + \\frac{mL^2}{2}\\right)\\omega' \\Rightarrow \\omega' = \\frac{M\\omega_0}{M+6m}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 83,
+    "question_type": "mcq",
+    "question_text": "A thin disc of mass $M$ and radius $R$ has mass per unit area $\\sigma(r) = kr^2$, where $r$ is the distance from its centre. Its moment of inertia about an axis going through its centre of mass and perpendicular to its plane is:",
+    "options": [
+      "$\\frac{MR^2}{3}$",
+      "$\\frac{MR^2}{2}$",
+      "$\\frac{MR^2}{6}$",
+      "$\\frac{2MR^2}{3}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "$$dm = \\sigma\\,dA = 2\\pi kr^3\\,dr \\Rightarrow M = 2\\pi k\\int_0^R r^3\\,dr = \\frac{\\pi kR^4}{2}$$\n$$I = \\int r^2\\,dm = 2\\pi k\\int_0^R r^5\\,dr = \\frac{\\pi kR^6}{3} = \\frac{2MR^2}{3}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 84,
+    "question_type": "mcq",
+    "question_text": "Two coaxial discs, having moments of inertia $I_1$ and $\\frac{I_1}{2}$, are rotating with respective angular velocities $\\omega_1$ and $\\frac{\\omega_1}{2}$ about their common axis. They are brought in contact with each other and thereafter they rotate with a common angular velocity. If $E_f$ and $E_i$ are the final and initial total energies, then $(E_f - E_i)$ is:",
+    "options": [
+      "$\\frac{I_1\\omega_1^2}{6}$",
+      "$\\frac{3}{8}I_1\\omega_1^2$",
+      "$-\\frac{I_1\\omega_1^2}{12}$",
+      "$-\\frac{I_1\\omega_1^2}{24}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum:\n$$I_1\\omega_1 + \\frac{I_1}{2}\\frac{\\omega_1}{2} = \\left(I_1 + \\frac{I_1}{2}\\right)\\omega \\Rightarrow \\omega = \\frac{5\\omega_1}{6}$$\n$$E_f - E_i = \\frac{1}{2}\\left(\\frac{3I_1}{2}\\right)\\left(\\frac{5}{6}\\omega_1\\right)^2 - \\frac{1}{2}I_1\\omega_1^2 - \\frac{1}{2}\\left(\\frac{I_1}{2}\\right)\\left(\\frac{\\omega_1}{2}\\right)^2 = \\frac{75I_1\\omega_1^2 - 81I_1\\omega_1^2}{144} = -\\frac{I_1\\omega_1^2}{24}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 85,
+    "question_type": "mcq",
+    "question_text": "A particle of mass $m$ is moving along a trajectory given by $x = x_0 + a\\cos\\omega_1 t$, $y = y_0 + b\\sin\\omega_2 t$. The torque acting on the particle about the origin at $t = 0$ is:",
+    "options": [
+      "$+my_0 a\\omega_1^2\\hat{k}$",
+      "$-m(x_0 b\\omega_2^2 - y_0 a\\omega_1^2)\\hat{k}$",
+      "Zero",
+      "$m(-x_0 b + y_0 a)\\omega_1^2\\hat{k}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$a_x = -a\\omega_1^2\\cos(\\omega_1 t), \\quad a_y = -b\\omega_2^2\\sin(\\omega_2 t)$$\nAt $t = 0$: $\\vec{F} = m\\vec{a} = -ma\\omega_1^2\\hat{i}$ and $\\vec{r} = (x_0 + a)\\hat{i} + y_0\\hat{j}$.\n$$\\vec{\\tau} = \\vec{r} \\times \\vec{F} = [(x_0 + a)\\hat{i} + y_0\\hat{j}] \\times (-ma\\omega_1^2\\hat{i}) = +my_0 a\\omega_1^2\\hat{k}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 86,
+    "question_type": "mcq",
+    "question_text": "A solid sphere of mass $M$ and radius $R$ is divided into two unequal parts. The first part has a mass of $\\frac{7M}{8}$ and is converted into a uniform disc of radius $2R$. The second part is converted into a uniform solid sphere. Let $I_1$ be the moment of inertia of the disc about its axis and $I_2$ be the moment of inertia of the new sphere about its axis. The ratio $I_1/I_2$ is given by:",
+    "options": [
+      "$140$",
+      "$185$",
+      "$65$",
+      "$285$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$I_1 = \\frac{\\left(\\frac{7M}{8}\\right)(2R)^2}{2} = \\frac{7MR^2}{4}$$\nFor the small sphere (mass $\\frac{M}{8}$), $r = \\frac{R}{2}$, so:\n$$I_2 = \\frac{2}{5}\\left(\\frac{M}{8}\\right)\\left(\\frac{R}{2}\\right)^2 = \\frac{MR^2}{80}$$\n$$\\frac{I_1}{I_2} = \\frac{7}{4} \\times 80 = 140$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 87,
+    "question_type": "mcq",
+    "question_text": "A metal coin of mass $5\\text{ g}$ and radius $1\\text{ cm}$ is fixed to a thin stick $AB$ of negligible mass as shown in the figure. The system is initially at rest. The constant torque that will make the system rotate about $AB$ at $25$ rotations per second in $5\\text{ s}$ is close to:",
+    "options": [
+      "$1.6 \\times 10^{-5}\\text{ N m}$",
+      "$2.0 \\times 10^{-5}\\text{ N m}$",
+      "$7.9 \\times 10^{-6}\\text{ N m}$",
+      "$4.0 \\times 10^{-6}\\text{ N m}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$\\tau = \\frac{\\omega I}{t} = \\frac{(2\\pi n)\\left(\\frac{5}{4}mr^2\\right)}{t} = \\frac{(2\\pi \\times 25) \\times \\frac{5}{4} \\times 5 \\times 10^{-3} \\times (10^{-2})^2}{5} \\approx 2.0 \\times 10^{-5}\\text{ N m}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770040/edvedum_rotational_pyq/rotational_acadxl_q87.png",
+    "marks": 4
+  },
+  {
+    "qNum": 88,
+    "question_type": "mcq",
+    "question_text": "The time dependence of the position of a particle of mass $m = 2$ is given by $\\vec{r}(t) = 2t\\hat{i} - 3t^2\\hat{j}$. Its angular momentum, with respect to the origin, at time $t = 2$ is:",
+    "options": [
+      "$36\\hat{k}$",
+      "$48(\\hat{i} + \\hat{j})$",
+      "$-48\\hat{k}$",
+      "$-34(\\hat{k} - \\hat{i})$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$\\vec{v} = 2\\hat{i} - 6t\\hat{j} \\Rightarrow \\vec{p} = m\\vec{v} = 4\\hat{i} - 12t\\hat{j}$$\n$$\\vec{L} = \\vec{r} \\times \\vec{p} = (2t\\hat{i} - 3t^2\\hat{j}) \\times (4\\hat{i} - 12t\\hat{j}) = -24t^2\\hat{k} + 12t^2\\hat{k} = -12t^2\\hat{k}$$\nAt $t = 2$: $\\vec{L} = -48\\hat{k}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 89,
+    "question_type": "mcq",
+    "question_text": "A circular disc of radius $b$ has a hole of radius $a$ at its centre (see figure). If the mass per unit area of the disc varies as $\\left(\\frac{\\sigma_0}{r}\\right)$, then the radius of gyration of the disc about its axis passing through the center is:",
+    "options": [
+      "$\\frac{a+b}{3}$",
+      "$\\sqrt{\\frac{a^2 + b^2 + ab}{3}}$",
+      "$\\frac{a+b}{2}$",
+      "$\\sqrt{\\frac{a^2 + b^2 + ab}{2}}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$dm = \\frac{\\sigma_0}{r}(2\\pi r\\,dr) = 2\\pi\\sigma_0\\,dr \\Rightarrow m = 2\\pi\\sigma_0(b - a)$$\n$$I = 2\\pi\\sigma_0 \\int_a^b r^2\\,dr = \\frac{2}{3}\\pi\\sigma_0(b^3 - a^3)$$\n$$k = \\sqrt{\\frac{I}{m}} = \\sqrt{\\frac{b^3 - a^3}{3(b - a)}} = \\sqrt{\\frac{a^2 + b^2 + ab}{3}}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770041/edvedum_rotational_pyq/rotational_acadxl_q89.png",
+    "marks": 4
+  },
+  {
+    "qNum": 90,
+    "question_type": "mcq",
+    "question_text": "A person of mass $M$ is sitting on a swing of length $L$ and swinging with an angular amplitude $\\theta_0$. If the person stands up when the swing passes through its lowest point, the work done by him, assuming that his centre of mass moves by a distance $l$ ($l \\ll L$), is close to:",
+    "options": [
+      "$Mgl(1 - \\theta_0^2)$",
+      "$Mgl\\left(1 + \\frac{\\theta_0^2}{2}\\right)$",
+      "$Mgl$",
+      "$Mgl(1 + \\theta_0^2)$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "From angular momentum conservation: $MV_0 L = MV(L - l) \\Rightarrow V = V_0\\left(\\frac{L}{L - l}\\right)$.\n$$W = Mgl + \\frac{1}{2}M\\left[V_0^2\\left(1 - \\frac{l}{L}\\right)^{-2} - V_0^2\\right] \\approx Mgl + M V_0^2\\left(\\frac{l}{L}\\right)$$\nSince $V_0 = \\sqrt{gL}\\theta_0$, we get:\n$$W = Mgl(1 + \\theta_0^2)$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 91,
+    "question_type": "mcq",
+    "question_text": "The radius of gyration of a uniform rod of length $l$, about an axis passing through a point $\\frac{l}{4}$ away from the centre of the rod, and perpendicular to it, is:",
+    "options": [
+      "$\\frac{1}{4}l$",
+      "$\\frac{1}{8}l$",
+      "$\\sqrt{\\frac{7}{48}}l$",
+      "$\\sqrt{\\frac{3}{8}}l$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$\\frac{Ml^2}{12} + M\\left(\\frac{l}{4}\\right)^2 = MK^2 \\Rightarrow K^2 = \\frac{l^2}{12} + \\frac{l^2}{16} = \\frac{7l^2}{48} \\Rightarrow K = \\sqrt{\\frac{7}{48}}l$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 92,
+    "question_type": "mcq",
+    "question_text": "As shown in the figure, a bob of mass $m$ is tied to a massless string whose other end portion is wound on a flywheel (disc) of radius $r$ and mass $m$. When released from rest, the bob starts falling vertically. When it has covered a distance of $h$, the angular speed of the wheel will be:",
+    "options": [
+      "$\\frac{1}{r}\\sqrt{\\frac{4gh}{3}}$",
+      "$r\\sqrt{\\frac{3}{2gh}}$",
+      "$\\frac{1}{r}\\sqrt{\\frac{2gh}{3}}$",
+      "$r\\sqrt{\\frac{3}{4gh}}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Using the work-energy theorem:\n$$mgh = \\frac{1}{2}mv^2 + \\frac{1}{2}I\\omega^2 = \\frac{1}{2}m\\omega^2 r^2 + \\frac{1}{2}\\left(\\frac{mr^2}{2}\\right)\\omega^2 = \\frac{3}{4}m\\omega^2 r^2 \\Rightarrow \\omega = \\frac{1}{r}\\sqrt{\\frac{4gh}{3}}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770505/edvedum_rotational_pyq/rotational_acadxl_q92.png",
+    "marks": 4
+  },
+  {
+    "qNum": 93,
+    "question_type": "mcq",
+    "question_text": "Mass per unit area of a circular disc of radius $a$ depends on the distance $r$ from its centre as $\\sigma(r) = A + Br$. The moment of inertia of the disc about the axis perpendicular to the plane and passing through its centre is:",
+    "options": [
+      "$2\\pi a^4\\left(\\frac{A}{4} + \\frac{aB}{5}\\right)$",
+      "$2\\pi a^4\\left(\\frac{aA}{4} + \\frac{B}{5}\\right)$",
+      "$\\pi a^4\\left(\\frac{A}{4} + \\frac{aB}{5}\\right)$",
+      "$2\\pi a^4\\left(\\frac{A}{4} + \\frac{B}{5}\\right)$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$I = \\int_0^a (A + Br)(2\\pi r\\,dr)r^2 = 2\\pi\\int_0^a (Ar^3 + Br^4)\\,dr = 2\\pi a^4\\left(\\frac{A}{4} + \\frac{aB}{5}\\right)$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 94,
+    "question_type": "mcq",
+    "question_text": "Consider a uniform rod of mass $M = 4m$ and length $l$ pivoted about its centre. A mass $m$ moving with velocity $v$ making an angle $\\theta = \\frac{\\pi}{4}$ to the rod's long axis collides with one end of the rod and sticks to it. The angular speed of the rod-mass system just after the collision is:",
+    "options": [
+      "$\\frac{3}{7\\sqrt{2}}\\frac{v}{l}$",
+      "$\\frac{3}{7}\\frac{v}{l}$",
+      "$\\frac{3\\sqrt{2}}{7}\\frac{v}{l}$",
+      "$\\frac{4}{7}\\frac{v}{l}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum about the pivot:\n$$mv\\left(\\frac{l}{2}\\sin 45^{\\circ}\\right) = \\left[\\frac{4ml^2}{12} + m\\left(\\frac{l}{2}\\right)^2\\right]\\omega \\Rightarrow \\frac{mvl}{2\\sqrt{2}} = \\frac{7ml^2}{12}\\omega \\Rightarrow \\omega = \\frac{3\\sqrt{2}}{7}\\frac{v}{l}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770042/edvedum_rotational_pyq/rotational_acadxl_q94.png",
+    "marks": 4
+  },
+  {
+    "qNum": 95,
+    "question_type": "mcq",
+    "question_text": "A uniform sphere of mass $500\\text{ g}$ rolls without slipping on a plane horizontal surface with its centre moving at a speed of $5.00\\text{ cm s}^{-1}$. Its kinetic energy is:",
+    "options": [
+      "$8.75 \\times 10^{-4}\\text{ J}$",
+      "$8.75 \\times 10^{-3}\\text{ J}$",
+      "$6.25 \\times 10^{-4}\\text{ J}$",
+      "$1.13 \\times 10^{-3}\\text{ J}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$E = \\frac{1}{2}mv^2\\left(1 + \\frac{K^2}{R^2}\\right) = \\frac{1}{2}(0.5)(0.05)^2\\left(1 + \\frac{2}{5}\\right) = \\frac{35}{4} \\times 10^{-4}\\text{ J} = 8.75 \\times 10^{-4}\\text{ J}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 96,
+    "question_type": "mcq",
+    "question_text": "Three solid spheres each of mass $m$ and diameter $d$ are stuck together such that the lines connecting the centres form an equilateral triangle of side of length $d$. The ratio $\\frac{I_O}{I_A}$ of moment of inertia $I_O$ of the system about an axis passing through the centroid $O$ and about the center of any of the spheres $I_A$, perpendicular to the plane of the triangle, is:",
+    "options": [
+      "$\\frac{13}{23}$",
+      "$\\frac{15}{13}$",
+      "$\\frac{23}{13}$",
+      "$\\frac{13}{15}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$I_O = 3\\left[\\frac{2}{5}m\\left(\\frac{d}{2}\\right)^2 + m\\left(\\frac{d}{\\sqrt{3}}\\right)^2\\right] = \\frac{13}{10}md^2$$\n$$I_A = 2\\left[\\frac{2}{5}m\\left(\\frac{d}{2}\\right)^2 + md^2\\right] + \\frac{2}{5}m\\left(\\frac{d}{2}\\right)^2 = \\frac{23}{10}md^2$$\n$$\\frac{I_O}{I_A} = \\frac{13}{23}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770508/edvedum_rotational_pyq/rotational_acadxl_q96.png",
+    "marks": 4
+  },
+  {
+    "qNum": 97,
+    "question_type": "numerical",
+    "question_text": "One end of a straight uniform $1\\text{ m}$ long bar is pivoted on a horizontal table. It is released from rest when it makes an angle $30^{\\circ}$ from the horizontal (see figure). Its angular speed when it hits the table is given as $\\sqrt{n}\\text{ rad s}^{-1}$, where $n$ is an integer. The value of $n$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 15,
+    "solution": "By conservation of energy:\n$$mg\\frac{l}{2}\\sin 30^{\\circ} = \\frac{1}{2}\\left(\\frac{ml^2}{3}\\right)\\omega^2 \\Rightarrow \\omega^2 = \\frac{3g\\sin 30^{\\circ}}{l} = \\frac{3 \\times 10 \\times 0.5}{1} = 15 \\Rightarrow \\omega = \\sqrt{15}\\text{ rad s}^{-1}$$\nThus, $n = 15$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770043/edvedum_rotational_pyq/rotational_acadxl_q97.png",
+    "marks": 4
+  },
+  {
+    "qNum": 98,
+    "question_type": "mcq",
+    "question_text": "A uniformly thick wheel with moment of inertia $I$ and radius $R$ is free to rotate about its centre of mass (see figure). A massless string is wrapped over its rim and two blocks of masses $m_1$ and $m_2$ ($m_1 > m_2$) are attached to the ends of the string. The system is released from rest. The angular speed of the wheel when $m_1$ descends by a distance $h$ is:",
+    "options": [
+      "$\\left[\\frac{2(m_1 - m_2)gh}{(m_1 + m_2)R^2 + I}\\right]^{\\frac{1}{2}}$",
+      "$\\left[\\frac{2(m_1 + m_2)gh}{(m_1 + m_2)R^2 + I}\\right]^{\\frac{1}{2}}$",
+      "$\\left[\\frac{m_1 - m_2}{(m_1 + m_2)R^2 + I}\\right]^{\\frac{1}{2}}gh$",
+      "$\\left[\\frac{m_1 + m_2}{(m_1 + m_2)R^2 + I}\\right]^{\\frac{1}{2}}gh$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By conservation of mechanical energy:\n$$(m_1 - m_2)gh = \\frac{1}{2}m_1 v^2 + \\frac{1}{2}m_2 v^2 + \\frac{1}{2}I\\omega^2 = \\frac{1}{2}\\left[(m_1 + m_2)R^2 + I\\right]\\omega^2$$\n$$\\omega = \\left[\\frac{2(m_1 - m_2)gh}{(m_1 + m_2)R^2 + I}\\right]^{\\frac{1}{2}}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770510/edvedum_rotational_pyq/rotational_acadxl_q98.png",
+    "marks": 4
+  },
+  {
+    "qNum": 99,
+    "question_type": "mcq",
+    "question_text": "Shown in the figure is a rigid and uniform one meter long rod $AB$ held in a horizontal position by two strings tied to its ends and attached to the ceiling. The rod is of mass $m$ and has another weight of mass $2m$ hung at a distance of $75\\text{ cm}$ from $A$. The tension in the string at $A$ is:",
+    "options": [
+      "$0.5mg$",
+      "$2mg$",
+      "$0.75mg$",
+      "$1mg$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Net torque about $B$ is zero at equilibrium:\n$$T_A \\times 100 - mg \\times 50 - 2mg \\times 25 = 0 \\Rightarrow 100T_A = 100mg \\Rightarrow T_A = 1mg$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770511/edvedum_rotational_pyq/rotational_acadxl_q99.png",
+    "marks": 4
+  },
+  {
+    "qNum": 100,
+    "question_type": "mcq",
+    "question_text": "A uniform cylinder of mass $M$ and radius $R$ is to be pulled over a step of height $a$ ($a < R$) by applying a force $F$ at its centre $O$ perpendicular to the plane through the axes of the cylinder on the edge of the step (see figure). The minimum value of $F$ required is:",
+    "options": [
+      "$Mg\\sqrt{1 - \\left(\\frac{R-a}{R}\\right)^2}$",
+      "$Mg\\sqrt{\\left(\\frac{R}{R-a}\\right)^2 - 1}$",
+      "$Mg\\frac{a}{R}$",
+      "$Mg\\sqrt{1 - \\frac{a^2}{R^2}}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Taking torque about the edge of the step:\n$$FR > MgR\\cos\\theta \\Rightarrow F > Mg\\frac{\\sqrt{R^2 - (R-a)^2}}{R} = Mg\\sqrt{1 - \\left(\\frac{R-a}{R}\\right)^2}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770046/edvedum_rotational_pyq/rotational_acadxl_q100.png",
+    "marks": 4
+  },
+  {
+    "qNum": 101,
+    "question_type": "mcq",
+    "question_text": "Two uniform circular discs are rotating independently in the same direction around their common axis passing through their centres. The moment of inertia and angular velocity of the first disc are $0.1\\text{ kg}\\cdot\\text{m}^2$ and $10\\text{ rad s}^{-1}$ respectively while those for the second one are $0.2\\text{ kg}\\cdot\\text{m}^2$ and $5\\text{ rad s}^{-1}$ respectively. At some instant they get stuck together and start rotating as a single system about their common axis with some angular speed. The kinetic energy of the combined system is:",
+    "options": [
+      "$\\frac{10}{3}\\text{ J}$",
+      "$\\frac{20}{3}\\text{ J}$",
+      "$\\frac{5}{3}\\text{ J}$",
+      "$\\frac{2}{3}\\text{ J}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "From conservation of angular momentum, the common angular velocity is:\n$$\\omega = \\frac{I_1\\omega_1 + I_2\\omega_2}{I_1 + I_2} = \\frac{0.1 \\times 10 + 0.2 \\times 5}{0.1 + 0.2} = \\frac{20}{3}\\text{ rad s}^{-1}$$\nFinal kinetic energy:\n$$K_f = \\frac{1}{2}(I_1 + I_2)\\omega^2 = \\frac{1}{2}(0.1 + 0.2)\\left(\\frac{20}{3}\\right)^2 = \\frac{20}{3}\\text{ J}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 102,
+    "question_type": "mcq",
+    "question_text": "Moment of inertia of a cylinder of mass $M$, length $L$ and radius $R$ about an axis passing through its centre and perpendicular to the axis of the cylinder is $I = M\\left(\\frac{R^2}{4} + \\frac{L^2}{12}\\right)$. If such a cylinder is to be made for a given mass of a material, the ratio $\\frac{L}{R}$ for it to have minimum possible $I$ is:",
+    "options": [
+      "$\\frac{2}{3}$",
+      "$\\frac{3}{2}$",
+      "$\\sqrt{\\frac{3}{2}}$",
+      "$\\sqrt{\\frac{2}{3}}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Since volume $V = \\pi R^2 L$ is constant, $R^2 = \\frac{V}{\\pi L}$.\n$$I = M\\left(\\frac{V}{4\\pi L} + \\frac{L^2}{12}\\right)$$\nFor minimum $I$, set $\\frac{dI}{dL} = 0$:\n$$-\\frac{MV}{4\\pi L^2} + \\frac{2ML}{12} = 0 \\Rightarrow V = \\frac{2}{3}\\pi L^3 \\Rightarrow \\pi R^2 L = \\frac{2}{3}\\pi L^3 \\Rightarrow \\frac{L}{R} = \\sqrt{\\frac{3}{2}}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 103,
+    "question_type": "numerical",
+    "question_text": "A person of $80\\text{ kg}$ mass is standing on the rim of a circular platform of mass $200\\text{ kg}$ rotating about its axis at $5$ revolutions per minute (rpm). The person now starts moving towards the centre of the platform. What will be the rotational speed (in rpm) of the platform when the person reaches its centre?",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 9,
+    "solution": "Applying conservation of angular momentum:\n$$\\left(mR^2 + \\frac{MR^2}{2}\\right)\\omega = \\frac{MR^2}{2}\\omega'$$\n$$\\left(80 + \\frac{200}{2}\\right) \\times 5 = \\frac{200}{2}\\omega' \\Rightarrow 180 \\times 5 = 100\\omega' \\Rightarrow \\omega' = 9\\text{ rpm}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 104,
+    "question_type": "mcq",
+    "question_text": "A block of mass $m = 1\\text{ kg}$ slides with velocity $v = 6\\text{ m s}^{-1}$ on a frictionless horizontal surface and collides with a uniform vertical rod and sticks to it as shown. The rod is pivoted about $O$ and swings as a result of the collision making angle $\\theta$ before momentarily coming to rest. If the rod has mass $M = 2\\text{ kg}$ and length $l = 1\\text{ m}$, the value of $\\theta$ is approximately (take $g = 10\\text{ m s}^{-2}$):",
+    "options": [
+      "$63^{\\circ}$",
+      "$55^{\\circ}$",
+      "$69^{\\circ}$",
+      "$49^{\\circ}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum about $O$:\n$$mvl = \\left(ml^2 + \\frac{Ml^2}{3}\\right)\\omega = \\left(ml^2 + \\frac{2ml^2}{3}\\right)\\omega = \\frac{5}{3}ml^2\\omega \\Rightarrow \\omega = \\frac{3v}{5l}$$\nBy conservation of mechanical energy:\n$$\\frac{1}{2}I\\omega^2 = 2mg\\frac{l}{2}(1 - \\cos\\theta) + mgl(1 - \\cos\\theta) = 2mgl(1 - \\cos\\theta)$$\n$$\\frac{1}{2}\\left(\\frac{5}{3}ml^2\\right)\\frac{9v^2}{25l^2} = 2mgl(1 - \\cos\\theta) \\Rightarrow \\frac{3}{10} \\times \\frac{36}{20} = 1 - \\cos\\theta$$\n$$\\cos\\theta = 1 - \\frac{27}{50} = \\frac{23}{50} = 0.46 \\Rightarrow \\theta = \\cos^{-1}(0.46) \\approx 63^{\\circ}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770047/edvedum_rotational_pyq/rotational_acadxl_q104.png",
+    "marks": 4
+  },
+  {
+    "qNum": 105,
+    "question_type": "numerical",
+    "question_text": "A massless equilateral triangle $EFG$ of side $a$ (as shown in figure) has three particles of mass $m$ situated at its vertices. The moment of inertia of the system about the line $EX$ perpendicular to $EG$ in the plane of $EFG$ is $\\frac{N}{20}ma^2$, where $N$ is an integer. The value of $N$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 25,
+    "solution": "$$I = m(0)^2 + ma^2 + m\\left(\\frac{a}{2}\\right)^2 = \\frac{5}{4}ma^2 = \\frac{25}{20}ma^2$$\nTherefore, $N = 25$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770048/edvedum_rotational_pyq/rotational_acadxl_q105.png",
+    "marks": 4
+  },
+  {
+    "qNum": 106,
+    "question_type": "mcq",
+    "question_text": "A uniform rod of length $l$ is pivoted at one of its ends on a vertical shaft of negligible radius. When the shaft rotates at angular speed $\\omega$ the rod makes an angle $\\theta$ with it (see figure). To find $\\theta$, equate the rate of change of angular momentum (direction going into the paper) $\\frac{ml^2}{12}\\omega^2\\sin\\theta\\cos\\theta$ about the centre of mass (CM) to the torque provided by the horizontal and vertical forces $F_H$ and $F_v$ about the CM. The value of $\\theta$ is then such that:",
+    "options": [
+      "$\\cos\\theta = \\frac{2g}{3l\\omega^2}$",
+      "$\\cos\\theta = \\frac{g}{2l\\omega^2}$",
+      "$\\cos\\theta = \\frac{g}{l\\omega^2}$",
+      "$\\cos\\theta = \\frac{3g}{2l\\omega^2}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Torque of centrifugal force about the pivot:\n$$\\tau_{cf} = \\int_0^l \\left(\\frac{m}{l}dx\\right)(x\\sin\\theta)\\omega^2(x\\cos\\theta) = \\frac{m}{l}\\omega^2\\sin\\theta\\cos\\theta \\int_0^l x^2\\,dx = \\frac{ml^2\\omega^2\\sin\\theta\\cos\\theta}{3}$$\nEquating with gravitational torque $\\tau_{mg} = \\tau_{cf}$:\n$$mg\\frac{l}{2}\\sin\\theta = \\frac{ml^2\\omega^2\\sin\\theta\\cos\\theta}{3} \\Rightarrow \\cos\\theta = \\frac{3g}{2l\\omega^2}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770515/edvedum_rotational_pyq/rotational_acadxl_q106.png",
+    "marks": 4
+  },
+  {
+    "qNum": 107,
+    "question_type": "numerical",
+    "question_text": "$ABC$ is a plane lamina of the shape of an equilateral triangle. $D, E$ are mid-points of $AB, AC$ and $G$ is the centroid of the lamina. Moment of inertia of the lamina about an axis passing through $G$ and perpendicular to the plane $ABC$ is $I_0$. If part $ADE$ is removed, the moment of inertia of the remaining part about the same axis is $\\frac{NI_0}{16}$, where $N$ is an integer. Value of $N$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 11,
+    "solution": "Let $I_0 = kml^2$. For the central equilateral triangle $DEF$ of side $l/2$ and mass $m/4$, $I_1 = I_{DEF} = \\frac{I_0}{16}$.\nBy symmetry, $I_{ADE} = I_{BDF} = I_{EFC} = I_2$.\n$$3I_2 + I_1 = I_0 \\Rightarrow 3I_2 + \\frac{I_0}{16} = I_0 \\Rightarrow I_2 = \\frac{5I_0}{16}$$\nMoment of inertia of the remaining part $DECB$:\n$$I = 2I_2 + I_1 = 2\\left(\\frac{5I_0}{16}\\right) + \\frac{I_0}{16} = \\frac{11I_0}{16} \\Rightarrow N = 11$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770049/edvedum_rotational_pyq/rotational_acadxl_q107.png",
+    "marks": 4
+  },
+  {
+    "qNum": 108,
+    "question_type": "numerical",
+    "question_text": "A circular disc of mass $M$ and radius $R$ is rotating about its axis with angular speed $\\omega_1$. If another stationary disc having radius $\\frac{R}{2}$ and same mass $M$ is dropped co-axially on to the rotating disc, gradually both discs attain constant angular speed $\\omega_2$. The energy lost in the process is $p\\%$ of the initial energy. Value of $p$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 20,
+    "solution": "By conservation of angular momentum:\n$$I_1\\omega_1 = (I_1 + I_2)\\omega_2 \\Rightarrow \\frac{MR^2}{2}\\omega_1 = \\left(\\frac{MR^2}{2} + \\frac{MR^2}{8}\\right)\\omega_2 = \\frac{5MR^2}{8}\\omega_2 \\Rightarrow \\omega_2 = \\frac{4}{5}\\omega_1$$\nInitial kinetic energy: $K_i = \\frac{1}{2}\\left(\\frac{MR^2}{2}\\right)\\omega_1^2 = \\frac{MR^2\\omega_1^2}{4}$.\nFinal kinetic energy: $K_f = \\frac{1}{2}\\left(\\frac{5MR^2}{8}\\right)\\left(\\frac{4}{5}\\omega_1\\right)^2 = \\frac{MR^2\\omega_1^2}{5}$.\nPercentage loss in kinetic energy:\n$$p = \\frac{K_i - K_f}{K_i} \\times 100 = \\frac{\\frac{1}{4} - \\frac{1}{5}}{\\frac{1}{4}} \\times 100 = 20\\%$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 109,
+    "question_type": "mcq",
+    "question_text": "For a uniform rectangular sheet shown in the figure, the ratio of moments of inertia about the axes perpendicular to the sheet and passing through $O$ (the centre of mass) and $O'$ (corner point) is:",
+    "options": [
+      "$2/3$",
+      "$1/4$",
+      "$1/8$",
+      "$1/2$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Using the parallel axis theorem, distance $OO' = \\frac{1}{2}\\sqrt{a^2 + b^2} = \\sqrt{\\frac{a^2}{4} + \\frac{b^2}{4}}$.\n$$\\frac{I_O}{I_{O'}} = \\frac{\\frac{M}{12}(a^2 + b^2)}{\\frac{M}{12}(a^2 + b^2) + M\\left(\\frac{a^2}{4} + \\frac{b^2}{4}\\right)} = \\frac{\\frac{M}{12}(a^2 + b^2)}{\\frac{M}{3}(a^2 + b^2)} = \\frac{1}{4}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770517/edvedum_rotational_pyq/rotational_acadxl_q109.png",
+    "marks": 4
+  },
+  {
+    "qNum": 110,
+    "question_type": "mcq",
+    "question_text": "Consider two uniform discs of the same thickness and different radii $R_1 = R$ and $R_2 = \\alpha R$ made of the same material. If the ratio of their moments of inertia $I_1$ and $I_2$ respectively, about their axes is $I_1 : I_2 = 1 : 16$, then the value of $\\alpha$ is:",
+    "options": [
+      "$2\\sqrt{2}$",
+      "$\\sqrt{2}$",
+      "$2$",
+      "$4$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Moment of inertia of a disc is $I = \\frac{MR^2}{2} = \\frac{[\\rho(\\pi R^2)t]R^2}{2} \\propto R^4$.\n$$\\frac{I_2}{I_1} = \\left(\\frac{R_2}{R_1}\\right)^4 \\Rightarrow \\frac{16}{1} = \\alpha^4 \\Rightarrow \\alpha = 2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 111,
+    "question_type": "numerical",
+    "question_text": "A force $\\vec{F} = (\\hat{i} + 2\\hat{j} + 3\\hat{k})\\text{ N}$ acts at a point $(4\\hat{i} + 3\\hat{j} - \\hat{k})\\text{ m}$. Then the magnitude of torque about the point $(\\hat{i} + 2\\hat{j} + \\hat{k})\\text{ m}$ will be $\\sqrt{x}\\text{ N}\\cdot\\text{m}$. The value of $x$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 195,
+    "solution": "$$\\vec{r} = (4 - 1)\\hat{i} + (3 - 2)\\hat{j} + (-1 - 1)\\hat{k} = 3\\hat{i} + \\hat{j} - 2\\hat{k}$$\n$$\\vec{\\tau} = \\vec{r} \\times \\vec{F} = \\begin{vmatrix} \\hat{i} & \\hat{j} & \\hat{k} \\\\ 3 & 1 & -2 \\\\ 1 & 2 & 3 \\end{vmatrix} = 7\\hat{i} - 11\\hat{j} + 5\\hat{k}$$\n$$|\\vec{\\tau}| = \\sqrt{49 + 121 + 25} = \\sqrt{195}\\text{ N}\\cdot\\text{m} \\Rightarrow x = 195$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 112,
+    "question_type": "mcq",
+    "question_text": "A wheel is rotating freely with an angular speed $\\omega$ on a shaft. The moment of inertia of the wheel is $I$ and the moment of inertia of the shaft is negligible. Another wheel of moment of inertia $3I$ initially at rest is suddenly coupled to the same shaft. The resultant fractional loss in the kinetic energy of the system is:",
+    "options": [
+      "$\\frac{5}{6}$",
+      "$\\frac{1}{4}$",
+      "$0$",
+      "$\\frac{3}{4}$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "From angular momentum conservation:\n$$I\\omega + 0 = (I + 3I)\\omega_c \\Rightarrow \\omega_c = \\frac{\\omega}{4}$$\nLoss of kinetic energy:\n$$\\Delta K = \\frac{1}{2}I\\omega^2 - \\frac{1}{2}(4I)\\left(\\frac{\\omega}{4}\\right)^2 = \\frac{1}{2}I\\omega^2 - \\frac{1}{8}I\\omega^2 = \\frac{3}{8}I\\omega^2$$\nFractional loss:\n$$\\frac{\\Delta K}{K_i} = \\frac{3/8}{1/2} = \\frac{3}{4}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 113,
+    "question_type": "numerical",
+    "question_text": "A thin rod of mass $0.9\\text{ kg}$ and length $1\\text{ m}$ is suspended, at rest, from one end so that it can freely oscillate in the vertical plane. A particle of mass $0.1\\text{ kg}$ moving in a straight line with velocity $80\\text{ m s}^{-1}$ hits the rod at its bottom most point and sticks to it (see figure). The angular speed (in $\\text{rad s}^{-1}$) of the rod immediately after the collision will be:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 20,
+    "solution": "Since no external torque acts about the suspension point, angular momentum is conserved ($L_i = L_f$):\n$$mvl = \\left(\\frac{Ml^2}{3} + ml^2\\right)\\omega$$\n$$0.1 \\times 80 \\times 1 = \\left(\\frac{0.9 \\times 1^2}{3} + 0.1 \\times 1^2\\right)\\omega \\Rightarrow 8 = 0.4\\omega \\Rightarrow \\omega = 20\\text{ rad s}^{-1}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770050/edvedum_rotational_pyq/rotational_acadxl_q113.png",
+    "marks": 4
+  },
+  {
+    "qNum": 114,
+    "question_type": "mcq",
+    "question_text": "Shown in the figure is a hollow ice-cream cone (it is open at top). If its mass is $M$, radius of its top is $R$ and height $H$, then its moment of inertia about its axis is:",
+    "options": [
+      "$\\frac{MR^2}{2}$",
+      "$\\frac{M(R^2 + H^2)}{4}$",
+      "$\\frac{MH^2}{3}$",
+      "$\\frac{MR^2}{3}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Integrating the moment of inertia of elementary circular rings of radius $r = \\frac{R}{H}y$ along the slant surface of the hollow cone yields:\n$$I = \\frac{MR^2}{2}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770518/edvedum_rotational_pyq/rotational_acadxl_q114.png",
+    "marks": 4
+  },
+  {
+    "qNum": 115,
+    "question_type": "mcq",
+    "question_text": "Four point masses, each of mass $m$, are fixed at the corners of a square of side $l$. The square is rotating with angular frequency $\\omega$, about an axis passing through one of the corners of the square and parallel to its diagonal, as shown in the figure. The angular momentum of the square about the axis is:",
+    "options": [
+      "$ml^2\\omega$",
+      "$4ml^2\\omega$",
+      "$3ml^2\\omega$",
+      "$2ml^2\\omega$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Moment of inertia about the given axis:\n$$I = m(0)^2 + m\\left(\\frac{l}{\\sqrt{2}}\\right)^2 + m\\left(\\frac{l}{\\sqrt{2}}\\right)^2 + m(\\sqrt{2}l)^2 = ml^2 + 2ml^2 = 3ml^2$$\nAngular momentum:\n$$L = I\\omega = 3ml^2\\omega$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770052/edvedum_rotational_pyq/rotational_acadxl_q115.png",
+    "marks": 4
+  },
+  {
+    "qNum": 116,
+    "question_type": "mcq",
+    "question_text": "The linear mass density of a thin rod $AB$ of length $L$ varies from $A$ to $B$ as $\\lambda(x) = \\lambda_0\\left(1 + \\frac{x}{L}\\right)$, where $x$ is the distance from $A$. If $M$ is the mass of the rod then its moment of inertia about an axis passing through $A$ and perpendicular to the rod is:",
+    "options": [
+      "$\\frac{5}{12}ML^2$",
+      "$\\frac{7}{18}ML^2$",
+      "$\\frac{2}{5}ML^2$",
+      "$\\frac{3}{7}ML^2$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$M = \\int_0^L \\lambda_0\\left(1 + \\frac{x}{L}\\right)dx = \\frac{3\\lambda_0 L}{2}$$\n$$I = \\int_0^L x^2 \\lambda_0\\left(1 + \\frac{x}{L}\\right)dx = \\lambda_0\\left[\\frac{L^3}{3} + \\frac{L^3}{4}\\right] = \\frac{7\\lambda_0 L^3}{12}$$\n$$\\frac{I}{M} = \\frac{7L^2/12}{3/2} = \\frac{7L^2}{18} \\Rightarrow I = \\frac{7}{18}ML^2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 117,
+    "question_type": "mcq",
+    "question_text": "Moment of inertia (M.I.) of four bodies, having same mass and radius, are reported as:\n$I_1 =$ M.I. of thin circular ring about its diameter,\n$I_2 =$ M.I. of circular disc about an axis perpendicular to disc and going through the centre,\n$I_3 =$ M.I. of solid cylinder about its axis, and\n$I_4 =$ M.I. of solid sphere about its diameter.\nThen:",
+    "options": [
+      "$I_1 + I_2 = I_3 + \\frac{5}{2}I_4$",
+      "$I_1 + I_3 < I_2 + I_4$",
+      "$I_1 = I_2 = I_3 > I_4$",
+      "$I_1 = I_2 = I_3 < I_4$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Ring about diameter: $I_1 = \\frac{MR^2}{2}$.\nDisc about central perpendicular axis: $I_2 = \\frac{MR^2}{2}$.\nSolid cylinder about its axis: $I_3 = \\frac{MR^2}{2}$.\nSolid sphere about diameter: $I_4 = \\frac{2}{5}MR^2$.\nHence, $I_1 = I_2 = I_3 > I_4$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 118,
+    "question_type": "numerical",
+    "question_text": "A uniform thin bar of mass $6\\text{ kg}$ and length $2.4\\text{ m}$ is bent to make an equilateral hexagon. The moment of inertia about an axis passing through the centre of mass and perpendicular to the plane of the hexagon is ____ $\\times 10^{-1}\\text{ kg}\\cdot\\text{m}^2$.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 8,
+    "solution": "Each side has mass $m = \\frac{6}{6} = 1\\text{ kg}$ and length $l = \\frac{2.4}{6} = 0.4\\text{ m}$.\nPerpendicular distance of each side from the centre: $r = l\\sin 60^{\\circ} = \\frac{l\\sqrt{3}}{2}$.\n$$I = 6\\left[\\frac{ml^2}{12} + mr^2\\right] = 6\\left[\\frac{ml^2}{12} + \\frac{3ml^2}{4}\\right] = 5ml^2 = 5 \\times 1 \\times (0.4)^2 = 0.8 = 8 \\times 10^{-1}\\text{ kg}\\cdot\\text{m}^2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 119,
+    "question_type": "mcq",
+    "question_text": "A sphere of radius $a$ and mass $m$ rolls along a horizontal plane with constant speed $v_0$. It encounters an inclined plane at angle $\\theta$ and climbs upward. Assuming that it rolls without slipping, how far up the incline will the sphere travel?",
+    "options": [
+      "$\\frac{2}{5}\\frac{v_0^2}{g\\sin\\theta}$",
+      "$\\frac{7v_0^2}{10g\\sin\\theta}$",
+      "$\\frac{v_0^2}{5g\\sin\\theta}$",
+      "$\\frac{v_0^2}{2g\\sin\\theta}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "By conservation of energy:\n$$mgh = \\frac{1}{2}mv_0^2 + \\frac{1}{2}\\left(\\frac{2}{5}ma^2\\right)\\left(\\frac{v_0}{a}\\right)^2 = \\frac{7}{10}mv_0^2 \\Rightarrow h = \\frac{7v_0^2}{10g}$$\nSince $h = l\\sin\\theta$, the distance travelled up the incline is:\n$$l = \\frac{7v_0^2}{10g\\sin\\theta}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770053/edvedum_rotational_pyq/rotational_acadxl_q119.png",
+    "marks": 4
+  },
+  {
+    "qNum": 120,
+    "question_type": "mcq",
+    "question_text": "Four identical solid spheres each of mass $m$ and radius $a$ are placed with their centres on the four corners of a square of side $b$. The moment of inertia of the system about one side of the square where the axis of rotation is parallel to the plane of the square is:",
+    "options": [
+      "$\\frac{8}{5}ma^2 + mb^2$",
+      "$\\frac{4}{5}ma^2 + 2mb^2$",
+      "$\\frac{8}{5}ma^2 + 2mb^2$",
+      "$\\frac{4}{5}ma^2$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$I = 2 \\times \\left(\\frac{2}{5}ma^2\\right) + 2 \\times \\left(\\frac{2}{5}ma^2 + mb^2\\right) = \\frac{8}{5}ma^2 + 2mb^2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 121,
+    "question_type": "mcq",
+    "question_text": "A cord is wound round the circumference of a wheel of radius $r$. The axis of the wheel is horizontal and the moment of inertia about it is $I$. A weight $mg$ is attached to the cord at the end. The weight falls from rest. After falling through a distance $h$, the square of angular velocity of the wheel will be:",
+    "options": [
+      "$\\frac{2mgh}{I + mr^2}$",
+      "$\\frac{2mgh}{I + 2mr^2}$",
+      "$2gh$",
+      "$\\frac{2gh}{I + mr^2}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By conservation of energy:\n$$mgh = \\frac{1}{2}I\\omega^2 + \\frac{1}{2}mv^2 = \\frac{1}{2}I\\omega^2 + \\frac{1}{2}m\\omega^2 r^2 \\Rightarrow \\omega^2 = \\frac{2mgh}{I + mr^2}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 122,
+    "question_type": "mcq",
+    "question_text": "Four equal masses, $m$ each, are placed at the corners of a square of length $l$ as shown in the figure. The moment of inertia of the system about an axis passing through $A$ and parallel to $DB$ would be:",
+    "options": [
+      "$ml^2$",
+      "$2ml^2$",
+      "$3ml^2$",
+      "$\\sqrt{3}ml^2$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$I = m(0)^2 + m(l\\sqrt{2})^2 + m\\left(\\frac{l}{\\sqrt{2}}\\right)^2 + m\\left(\\frac{l}{\\sqrt{2}}\\right)^2 = 2ml^2 + \\frac{ml^2}{2} + \\frac{ml^2}{2} = 3ml^2$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770054/edvedum_rotational_pyq/rotational_acadxl_q122.png",
+    "marks": 4
+  },
+  {
+    "qNum": 123,
+    "question_type": "numerical",
+    "question_text": "Consider a $20\\text{ kg}$ uniform circular disk of radius $0.2\\text{ m}$. It is pin supported at its center and is at rest initially. The disk is acted upon by a constant force $F = 20\\text{ N}$ through a massless string wrapped around its periphery as shown in the figure. Suppose the disk makes $n$ number of revolutions to attain an angular speed of $50\\text{ rad s}^{-1}$. The value of $n$, to the nearest integer, is ____. [Given: In one complete revolution, the disk rotates by $6.28\\text{ rad}$]",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 20,
+    "solution": "$$\\alpha = \\frac{\\tau}{I} = \\frac{FR}{\\frac{1}{2}mR^2} = \\frac{2F}{mR} = \\frac{2 \\times 20}{20 \\times 0.2} = 10\\text{ rad/s}^2$$\n$$\\omega^2 = \\omega_0^2 + 2\\alpha\\Delta\\theta \\Rightarrow 50^2 = 0 + 2(10)\\Delta\\theta \\Rightarrow \\Delta\\theta = 125\\text{ rad}$$\n$$n = \\frac{125}{2\\pi} \\approx 20\\text{ revolutions}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770055/edvedum_rotational_pyq/rotational_acadxl_q123.png",
+    "marks": 4
+  },
+  {
+    "qNum": 124,
+    "question_type": "numerical",
+    "question_text": "A force $\\vec{F} = 4\\hat{i} + 3\\hat{j} + 4\\hat{k}$ is applied on an intersection point of $x = 2$ plane and $x$-axis. The magnitude of torque of this force about a point $(2, 3, 4)$ is ____. (Round off to the Nearest Integer)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 20,
+    "solution": "$$\\vec{r} = (2\\hat{i}) - (2\\hat{i} + 3\\hat{j} + 4\\hat{k}) = -3\\hat{j} - 4\\hat{k}$$\n$$\\vec{\\tau} = \\vec{r} \\times \\vec{F} = \\begin{vmatrix} \\hat{i} & \\hat{j} & \\hat{k} \\\\ 0 & -3 & -4 \\\\ 4 & 3 & 4 \\end{vmatrix} = -16\\hat{j} + 12\\hat{k}$$\n$$|\\vec{\\tau}| = \\sqrt{(-16)^2 + 12^2} = 20$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 125,
+    "question_type": "numerical",
+    "question_text": "A solid disc of radius $a$ and mass $m$ rolls down without slipping on an inclined plane making an angle $\\theta$ with the horizontal. The acceleration of the disc will be $\\frac{2}{b}g\\sin\\theta$, where $b$ is ____. (Round off to the Nearest Integer)",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 3,
+    "solution": "$$a = \\frac{g\\sin\\theta}{1 + \\frac{I}{mR^2}} = \\frac{g\\sin\\theta}{1 + \\frac{1}{2}} = \\frac{2}{3}g\\sin\\theta \\Rightarrow b = 3$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770056/edvedum_rotational_pyq/rotational_acadxl_q125.png",
+    "marks": 4
+  },
+  {
+    "qNum": 126,
+    "question_type": "mcq",
+    "question_text": "A triangular plate is shown. A force $\\vec{F} = 4\\hat{i} - 3\\hat{j}$ is applied at point $P$. The torque at point $P$ with respect to point $O$ and $Q$ are:",
+    "options": [
+      "$-15 - 20\\sqrt{3},\\; 15 - 20\\sqrt{3}$",
+      "$15 + 20\\sqrt{3},\\; 15 - 20\\sqrt{3}$",
+      "$15 - 20\\sqrt{3},\\; 15 + 20\\sqrt{3}$",
+      "$-15 + 20\\sqrt{3},\\; 15 + 20\\sqrt{3}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$\\vec{F} = 4\\hat{i} - 3\\hat{j}, \\quad \\vec{r}_1 = 5\\hat{i} + 5\\sqrt{3}\\hat{j}, \\quad \\vec{r}_2 = -5\\hat{i} + 5\\sqrt{3}\\hat{j}$$\nTorque about $O$: $\\vec{\\tau}_O = \\vec{r}_1 \\times \\vec{F} = (-15 - 20\\sqrt{3})\\hat{k}$.\nTorque about $Q$: $\\vec{\\tau}_Q = \\vec{r}_2 \\times \\vec{F} = (15 - 20\\sqrt{3})\\hat{k}$.",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770525/edvedum_rotational_pyq/rotational_acadxl_q126.png",
+    "marks": 4
+  },
+  {
+    "qNum": 127,
+    "question_type": "numerical",
+    "question_text": "The angular speed of a truck wheel is increased from $900\\text{ rpm}$ to $2460\\text{ rpm}$ in $26\\text{ seconds}$. The number of revolutions by the truck engine during this time is ____. (Assuming the acceleration to be uniform).",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 728,
+    "solution": "$$\\theta = \\left(\\frac{\\omega_1 + \\omega_2}{2}\\right)t \\Rightarrow 2\\pi N = 2\\pi\\left(\\frac{900 + 2460}{60 \\times 2}\\right) \\times 26 \\Rightarrow N = 728$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 128,
+    "question_type": "numerical",
+    "question_text": "The following bodies, (1) a ring, (2) a disc, (3) a solid cylinder, (4) a solid sphere, of same mass $m$ and radius $R$ are allowed to roll down without slipping simultaneously from the top of the inclined plane. The body which will reach first at the bottom of the inclined plane is [Mark the body as per their respective numbering given in the question]:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 4,
+    "solution": "$$a = \\frac{g\\sin\\theta}{1 + \\frac{k^2}{R^2}}, \\quad t = \\sqrt{\\frac{2s}{a}} = \\sqrt{\\frac{2s}{g\\sin\\theta}\\left(1 + \\frac{k^2}{R^2}\\right)}$$\nFor the least time, $k$ should be least, which is for the solid sphere (body 4).",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770058/edvedum_rotational_pyq/rotational_acadxl_q128.png",
+    "marks": 4
+  },
+  {
+    "qNum": 129,
+    "question_type": "mcq",
+    "question_text": "A sphere of mass $2\\text{ kg}$ and radius $0.5\\text{ m}$ is rolling with an initial speed of $1\\text{ m s}^{-1}$ and goes up an inclined plane which makes an angle of $30^{\\circ}$ with the horizontal plane, without slipping. How long will the sphere take to return to the starting point $A$?",
+    "options": [
+      "$0.60\\text{ s}$",
+      "$0.52\\text{ s}$",
+      "$0.56\\text{ s}$",
+      "$0.80\\text{ s}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$a = \\frac{g\\sin\\theta}{1 + \\frac{I}{mR^2}} = \\frac{5}{7} \\times \\frac{10}{2} = \\frac{25}{7}\\text{ m s}^{-2}$$\n$$t = \\frac{2v_0}{a} = \\frac{2 \\times 1 \\times 7}{25} = 0.56\\text{ s}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770527/edvedum_rotational_pyq/rotational_acadxl_q129.png",
+    "marks": 4
+  },
+  {
+    "qNum": 130,
+    "question_type": "mcq",
+    "question_text": "A thin circular ring of mass $M$ and radius $r$ is rotating about its axis with an angular speed $\\omega$. Two particles having mass $m$ each are now attached at diametrically opposite points. The angular speed of the ring will become:",
+    "options": [
+      "$\\omega\\frac{M}{M+m}$",
+      "$\\omega\\frac{M+2m}{M}$",
+      "$\\omega\\frac{M}{M+2m}$",
+      "$\\omega\\frac{M-2m}{M+2m}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Using conservation of angular momentum:\n$$(Mr^2)\\omega = (Mr^2 + 2mr^2)\\omega' \\Rightarrow \\omega' = \\frac{M\\omega}{M+2m}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 131,
+    "question_type": "mcq",
+    "question_text": "Consider a uniform wire of mass $M$ and length $L$. It is bent into a semicircle. Its moment of inertia about a line perpendicular to the plane of the wire passing through the centre is:",
+    "options": [
+      "$\\frac{1}{4}\\frac{ML^2}{\\pi^2}$",
+      "$\\frac{2}{5}\\frac{ML^2}{\\pi^2}$",
+      "$\\frac{ML^2}{\\pi^2}$",
+      "$\\frac{1}{2}\\frac{ML^2}{\\pi^2}$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "$$\\pi r = L \\Rightarrow r = \\frac{L}{\\pi}$$\n$$I = Mr^2 = \\frac{ML^2}{\\pi^2}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 132,
+    "question_type": "mcq",
+    "question_text": "A solid cylinder of mass $m$ is wrapped with an inextensible light string and is placed on a rough inclined plane as shown in the figure. The frictional force acting between the cylinder and the inclined plane is [The coefficient of static friction, $\\mu_s$, is $0.4$]:",
+    "options": [
+      "$\\frac{7}{2}mg$",
+      "$5mg$",
+      "$\\frac{mg}{5}$",
+      "$0$"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "Assuming equilibrium: $T + f = mg\\sin 60^{\\circ}$ and $TR - fR = 0 \\Rightarrow f_{\\text{req}} = \\frac{mg\\sin 60^{\\circ}}{2}$.\nSince limiting friction $\\mu mg\\cos 60^{\\circ} < f_{\\text{req}}$, the cylinder will not remain in equilibrium. Hence:\n$$f = \\mu_k N = \\mu_k mg\\cos 60^{\\circ} = 0.4 \\times mg \\times \\frac{1}{2} = \\frac{mg}{5}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770528/edvedum_rotational_pyq/rotational_acadxl_q132.png",
+    "marks": 4
+  },
+  {
+    "qNum": 133,
+    "question_type": "numerical",
+    "question_text": "A circular disc reaches from top to bottom of an inclined plane of length $L$. When it slips down the plane, it takes time $t_1$. When it rolls down the plane, it takes time $t_2$. The value of $\\frac{t_2}{t_1}$ is $\\sqrt{\\frac{3}{x}}$. The value of $x$ will be:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 2,
+    "solution": "When slipping: $a_1 = g\\sin\\theta \\Rightarrow t_1 = \\sqrt{\\frac{2L}{a_1}}$.\nWhen rolling: $a_2 = \\frac{g\\sin\\theta}{1 + \\frac{1}{2}} = \\frac{2}{3}g\\sin\\theta \\Rightarrow t_2 = \\sqrt{\\frac{2L}{a_2}}$.\n$$\\frac{t_2}{t_1} = \\sqrt{\\frac{a_1}{a_2}} = \\sqrt{\\frac{3}{2}} \\Rightarrow x = 2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 134,
+    "question_type": "numerical",
+    "question_text": "A body rotating with an angular speed of $600\\text{ rpm}$ is uniformly accelerated to $1800\\text{ rpm}$ in $10\\text{ sec}$. The number of rotations made in the process is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 200,
+    "solution": "Initial speed $= \\frac{600}{60} = 10\\text{ rps}$, final speed $= \\frac{1800}{60} = 30\\text{ rps}$.\nNumber of rotations $N = \\left(\\frac{10 + 30}{2}\\right) \\times 10 = 200$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 135,
+    "question_type": "mcq",
+    "question_text": "A body rolls down an inclined plane without slipping. The kinetic energy of rotation is $50\\%$ of its translational kinetic energy. The body is:",
+    "options": [
+      "solid sphere",
+      "solid cylinder",
+      "hollow cylinder",
+      "ring"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "$$\\frac{1}{2}I\\omega^2 = \\frac{1}{2}\\left(\\frac{1}{2}mv^2\\right) \\Rightarrow I = \\frac{1}{2}mR^2$$\nTherefore, the body is a solid cylinder.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 136,
+    "question_type": "numerical",
+    "question_text": "Two bodies, a ring and a solid cylinder of same material are rolling down without slipping an inclined plane. The radii of the bodies are same. The ratio of velocity of the centre of mass at the bottom of the inclined plane of the ring to that of the cylinder is $\\frac{\\sqrt{x}}{2}$. Then, the value of $x$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 3,
+    "solution": "For the ring: $mgh = \\frac{1}{2}(2mR^2)\\frac{v_R^2}{R^2} \\Rightarrow v_R = \\sqrt{gh}$.\nFor the solid cylinder: $mgh = \\frac{1}{2}\\left(\\frac{3}{2}mR^2\\right)\\frac{v_C^2}{R^2} \\Rightarrow v_C = \\sqrt{\\frac{4gh}{3}}$.\n$$\\frac{v_R}{v_C} = \\frac{\\sqrt{3}}{2} \\Rightarrow x = 3$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 137,
+    "question_type": "numerical",
+    "question_text": "The centre of a wheel rolling on a plane surface moves with a speed $v_0$. A particle on the rim of the wheel at the same level as the centre will be moving at a speed $\\sqrt{x}v_0$. Then the value of $x$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 2,
+    "solution": "For pure rolling, $v_0 = \\omega R$. At the horizontal level of the centre, the particle has both horizontal velocity $v_0$ and vertical velocity $\\omega R = v_0$.\n$$v = \\sqrt{v_0^2 + (\\omega R)^2} = \\sqrt{2}v_0 \\Rightarrow x = 2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 138,
+    "question_type": "mcq",
+    "question_text": "Consider a situation in which a ring, a solid cylinder and a solid sphere roll down on the same inclined plane without slipping. Assume that they start rolling from rest and have identical diameter. The correct statement for this situation is:",
+    "options": [
+      "The sphere has the greatest and the ring has the least velocity of the centre of mass at the bottom of the inclined plane.",
+      "The ring has the greatest and the cylinder has the least velocity of the centre of mass at the bottom of the inclined plane.",
+      "All of them will have same velocity.",
+      "The cylinder has the greatest and the sphere has the least velocity of the centre of mass at the bottom of the inclined plane."
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "$$a = \\frac{g\\sin\\theta}{1 + \\frac{I}{mR^2}}$$\nSince $I_{\\text{ring}} > I_{\\text{solid cylinder}} > I_{\\text{solid sphere}}$, we have $a_{\\text{ring}} < a_{\\text{solid cylinder}} < a_{\\text{solid sphere}}$, and therefore $v_{\\text{ring}} < v_{\\text{solid cylinder}} < v_{\\text{solid sphere}}$.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 139,
+    "question_type": "mcq",
+    "question_text": "Given below are two statements: one is labelled as Assertion A and the other is labelled as Reason R.\nAssertion A: Moment of inertia of a circular disc of mass $M$ and radius $R$ about $X, Y$ axes (passing through its plane) and $Z$-axis which is perpendicular to its plane were found to be $I_x, I_y$ and $I_z$ respectively. The respective radii of gyration about all the three axes will be the same.\nReason R: A rigid body making rotational motion has fixed mass and shape.\nIn the light of the above statements, choose the most appropriate answer from the options given below:",
+    "options": [
+      "Both A and R are correct but R is not the correct explanation of A.",
+      "A is not correct but R is correct.",
+      "A is correct but R is not correct.",
+      "Both A and R are correct and R is the correct explanation of A."
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "By perpendicular axis theorem, $I_z = I_x + I_y \\Rightarrow mK_z^2 = mK_x^2 + mK_y^2 \\Rightarrow K_z^2 = K_x^2 + K_y^2$. Thus the radii of gyration about $x, y$ and $z$ are not the same. Assertion A is incorrect, while Reason R is correct.",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 140,
+    "question_type": "numerical",
+    "question_text": "A particle of mass $m$ is moving in time $t$ on a trajectory given by $\\vec{r} = 10\\alpha t^2\\hat{i} + 5\\beta(t - 5)\\hat{j}$, where $\\alpha$ and $\\beta$ are dimensional constants. The angular momentum of the particle becomes the same as it was for $t = 0$ at time $t =$ ____ seconds.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 10,
+    "solution": "$$\\vec{v} = 20\\alpha t\\hat{i} + 5\\beta\\hat{j}$$\n$$\\vec{L} = m(\\vec{r} \\times \\vec{v}) = m\\left[50\\alpha\\beta t^2\\hat{k} - 100\\alpha\\beta(t^2 - 5t)\\hat{k}\\right]$$\nAt $t = 0$, $\\vec{L} = 0$. Setting $\\vec{L} = 0$:\n$$50\\alpha\\beta t^2 - 100\\alpha\\beta(t^2 - 5t) = 0 \\Rightarrow t - 2(t - 5) = 0 \\Rightarrow t = 10\\text{ sec}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 141,
+    "question_type": "numerical",
+    "question_text": "A solid disc of radius $20\\text{ cm}$ and mass $10\\text{ kg}$ is rotating with an angular velocity of $600\\text{ rpm}$, about an axis normal to its circular plane and passing through its centre of mass. The retarding torque required to bring the disc at rest in $10\\text{ s}$ is ____ $\\pi \\times 10^{-1}\\text{ N}\\cdot\\text{m}$.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 4,
+    "solution": "$$\\tau = \\frac{|\\Delta L|}{\\Delta t} = \\frac{I\\omega_i}{\\Delta t} = \\frac{\\frac{1}{2}mR^2 \\omega_i}{\\Delta t} = \\frac{10 \\times (0.2)^2}{2} \\times \\frac{600 \\times 2\\pi}{60 \\times 10} = 0.4\\pi = 4\\pi \\times 10^{-1}\\text{ N}\\cdot\\text{m}$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 142,
+    "question_type": "mcq",
+    "question_text": "The figure shows two solid discs with radius $R$ and $r$ respectively. If mass per unit area is the same for both, what is the ratio of M.I. of bigger disc around axis $AB$ (which is perpendicular to the plane of the disc and passing through its centre) to M.I. of smaller disc around one of its diameters lying on its plane?",
+    "options": [
+      "$R^2 : r^2$",
+      "$R^4 : r^4$",
+      "$2R^2 : r^2$",
+      "$2R^4 : r^4$"
+    ],
+    "correct_index": 3,
+    "numeric_answer": null,
+    "solution": "Let $\\sigma$ be the mass per unit area.\n$$I_{\\text{big}} = \\frac{1}{2}(\\sigma\\pi R^2)R^2 = \\frac{1}{2}\\sigma\\pi R^4, \\quad I_{\\text{small}} = \\frac{1}{4}(\\sigma\\pi r^2)r^2 = \\frac{1}{4}\\sigma\\pi r^4$$\n$$\\frac{I_{\\text{big}}}{I_{\\text{small}}} = \\frac{2R^4}{r^4}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770061/edvedum_rotational_pyq/rotational_acadxl_q142.png",
+    "marks": 4
+  },
+  {
+    "qNum": 143,
+    "question_type": "mcq",
+    "question_text": "Match List-I with List-II:\nList-I:\n(a) MI of the rod (length $L$, mass $M$, about an axis perpendicular to the rod passing through the midpoint)\n(b) MI of the rod (length $L$, mass $2M$, about an axis perpendicular to the rod passing through one of its ends)\n(c) MI of the rod (length $2L$, mass $M$, about an axis perpendicular to the rod passing through its midpoint)\n(d) MI of the rod (length $2L$, mass $2M$, about an axis perpendicular to the rod passing through one of its ends)\nList-II:\n(i) $\\frac{8ML^2}{3}$\n(ii) $\\frac{2ML^2}{3}$\n(iii) $\\frac{ML^2}{12}$\n(iv) $\\frac{ML^2}{3}$\nChoose the correct answer from the options given below:",
+    "options": [
+      "(a)–(ii), (b)–(iii), (c)–(i), (d)–(iv)",
+      "(a)–(ii), (b)–(i), (c)–(iii), (d)–(iv)",
+      "(a)–(iii), (b)–(ii), (c)–(iv), (d)–(i)",
+      "(a)–(iii), (b)–(iv), (c)–(ii), (d)–(i)"
+    ],
+    "correct_index": 2,
+    "numeric_answer": null,
+    "solution": "(a) $I = \\frac{ML^2}{12}$ $\\rightarrow$ (iii)\n(b) $I = \\frac{(2M)L^2}{3} = \\frac{2ML^2}{3}$ $\\rightarrow$ (ii)\n(c) $I = \\frac{M(2L)^2}{12} = \\frac{ML^2}{3}$ $\\rightarrow$ (iv)\n(d) $I = \\frac{(2M)(2L)^2}{3} = \\frac{8ML^2}{3}$ $\\rightarrow$ (i)",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 144,
+    "question_type": "numerical",
+    "question_text": "In the given figure, two wheels $P$ and $Q$ are connected by a belt $B$. The radius of $P$ is three times that of $Q$. In the case of the same rotational kinetic energy, the ratio of rotational inertias $\\frac{I_P}{I_Q}$ will be $x : 1$. The value of $x$ is:",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 9,
+    "solution": "Since the belt moves with the same linear speed $v = \\omega_P r_P = \\omega_Q r_Q$ and $r_P = 3r_Q$:\n$$\\frac{1}{2}I_P\\left(\\frac{v}{r_P}\\right)^2 = \\frac{1}{2}I_Q\\left(\\frac{v}{r_Q}\\right)^2 \\Rightarrow \\frac{I_P}{I_Q} = \\left(\\frac{r_P}{r_Q}\\right)^2 = 3^2 = 9$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770530/edvedum_rotational_pyq/rotational_acadxl_q144.png",
+    "marks": 4
+  },
+  {
+    "qNum": 145,
+    "question_type": "numerical",
+    "question_text": "Consider a badminton racket with length scales as shown in the figure. If the mass of the linear and circular portions are the same ($M$) and the mass of the threads is negligible, the moment of inertia of the racket about an axis perpendicular to the handle and in the plane of the ring at $\\frac{r}{2}$ distance from the end $A$ of the handle will be ____ $Mr^2$.",
+    "options": [],
+    "correct_index": null,
+    "numeric_answer": 52,
+    "solution": "Using the parallel axis theorem for the handle and the circular ring:\n$$I_A = \\frac{M(6r)^2}{12} + M\\left(3r - \\frac{r}{2}\\right)^2 + \\frac{Mr^2}{2} + M\\left(7r - \\frac{r}{2}\\right)^2 = 3Mr^2 + \\frac{25}{4}Mr^2 + \\frac{1}{2}Mr^2 + \\frac{169}{4}Mr^2 = 52Mr^2$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770062/edvedum_rotational_pyq/rotational_acadxl_q145.png",
+    "marks": 4
+  },
+  {
+    "qNum": 146,
+    "question_type": "mcq",
+    "question_text": "A solid cylinder of length $80\\text{ cm}$ and mass $M$ has a radius of $20\\text{ cm}$. Calculate the density of the material used if the moment of inertia of the cylinder about an axis $CD$ parallel to $AB$ as shown in the figure is $2.7\\text{ kg}\\cdot\\text{m}^2$.",
+    "options": [
+      "$1.49 \\times 10^2\\text{ kg m}^{-3}$",
+      "$7.5 \\times 10^1\\text{ kg m}^{-3}$",
+      "$14.9\\text{ kg m}^{-3}$",
+      "$7.5 \\times 10^2\\text{ kg m}^{-3}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "Using parallel axis theorem:\n$$I_{CD} = \\frac{MR^2}{4} + \\frac{ML^2}{12} + M\\left(\\frac{L}{2}\\right)^2 = M\\left(\\frac{R^2}{4} + \\frac{L^2}{3}\\right)$$\nWith $M = \\rho\\pi R^2 L$ and substituting $I_{CD} = 2.7\\text{ kg}\\cdot\\text{m}^2$, $R = 0.2\\text{ m}$, $L = 0.8\\text{ m}$:\n$$\\rho = 1.49 \\times 10^2\\text{ kg m}^{-3}$$",
+    "image_url": "https://res.cloudinary.com/fyxpnmdh/image/upload/v1797770532/edvedum_rotational_pyq/rotational_acadxl_q146.png",
+    "marks": 4
+  },
+  {
+    "qNum": 147,
+    "question_type": "mcq",
+    "question_text": "Moment of inertia of a square plate of side $l$ about the axis passing through one of the corners and perpendicular to the plane of the square plate is given by:",
+    "options": [
+      "$\\frac{Ml^2}{6}$",
+      "$\\frac{2}{3}Ml^2$",
+      "$Ml^2$",
+      "$\\frac{Ml^2}{12}$"
+    ],
+    "correct_index": 1,
+    "numeric_answer": null,
+    "solution": "Using the parallel axis theorem:\n$$I = I_{\\text{cm}} + M\\left(\\frac{l}{\\sqrt{2}}\\right)^2 = \\frac{Ml^2}{6} + \\frac{Ml^2}{2} = \\frac{2}{3}Ml^2$$",
+    "image_url": null,
+    "marks": 4
+  },
+  {
+    "qNum": 148,
+    "question_type": "mcq",
+    "question_text": "Two discs have moments of inertia $I_1$ and $I_2$ about their respective axes perpendicular to the plane and passing through the centre. They are rotating with angular speeds $\\omega_1$ and $\\omega_2$ respectively and are brought into contact face to face with their axes of rotation coaxial. The loss in kinetic energy of the system in the process is given by:",
+    "options": [
+      "$\\frac{I_1 I_2 (\\omega_1 - \\omega_2)^2}{2(I_1 + I_2)}$",
+      "$\\frac{I_1 I_2 (\\omega_1 - \\omega_2)^2}{(I_1 + I_2)}$",
+      "$\\frac{(\\omega_1 - \\omega_2)^2}{2(I_1 + I_2)}$",
+      "$\\frac{(I_1 - I_2)^2\\omega_1\\omega_2}{2(I_1 + I_2)}$"
+    ],
+    "correct_index": 0,
+    "numeric_answer": null,
+    "solution": "By conservation of angular momentum:\n$$\\omega = \\frac{I_1\\omega_1 + I_2\\omega_2}{I_1 + I_2}$$\nLoss in kinetic energy:\n$$E_i - E_f = \\frac{1}{2}I_1\\omega_1^2 + \\frac{1}{2}I_2\\omega_2^2 - \\frac{1}{2}(I_1 + I_2)\\left(\\frac{I_1\\omega_1 + I_2\\omega_2}{I_1 + I_2}\\right)^2 = \\frac{I_1 I_2 (\\omega_1 - \\omega_2)^2}{2(I_1 + I_2)}$$",
+    "image_url": null,
+    "marks": 4
+  }
+]
